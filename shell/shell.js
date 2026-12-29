@@ -84,7 +84,7 @@
   const gatesOf = j => {
     let no = 0;   // số thứ tự ải, chỉ đếm ải chính
     return j.gates.map((gate, i) => ({
-      key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, helps: gate.helps, why: gate.why, mini: !!gate.mini, no: gate.mini ? 0 : ++no,
+      key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, helps: gate.helps, why: gate.why, color: gate.color, mini: !!gate.mini, no: gate.mini ? 0 : ++no,
       after: gate.after || null, spot: gate.spot, journey: j, index: i,
       url: `#/gate/${encodeURIComponent(j.id)}/${encodeURIComponent(gate.game)}`,
       game: games.find(g => g.id === gate.game) || null
@@ -372,10 +372,10 @@
       const after = nextOf(u, gates);
       next.replaceChildren(...(after ? [h('a', { class: 'btn sun', href: after.url }, `Tiếp: ${after.title} →`)]
         : u.mini && u === gates.filter(x => x.game).at(-1) ? [h('a', { class: 'btn sun', href: '#/' }, 'Về bản đồ →')] : []));
-      // Cả lộ trình luôn hiện trên thanh: ải chính có số, minigame là mốc nhỏ có hình.
+      // Cả lộ trình luôn hiện trên thanh: ải chính có số, chữ trắng, gạch chân dày; minigame có hình, chữ màu của game, gạch chân mỏng.
       steps.replaceChildren(...gates.filter(x => x.game).map(x => {
         const open = x !== u && isOpen(x, gates), name = x.mini ? `Minigame ${x.title}, tùy chọn` : x.title;
-        return h(open ? 'a' : 'span', { class: x.mini ? 'step extra' : 'step', href: open ? x.url : null, title: name, 'aria-current': x === u ? 'step' : null },
+        return h(open ? 'a' : 'span', { class: x.mini ? 'step extra' : 'step', href: open ? x.url : null, title: name, style: x.mini && x.color ? `--game:${x.color}` : null, 'aria-current': x === u ? 'step' : null },
           h('b', { class: played(x) && x.mini ? 'seen' : null }, x.mini ? x.game.icon : done(x) && x !== u ? '✓' : String(x.no)), h('span', {}, x.title));
       }));
     }
