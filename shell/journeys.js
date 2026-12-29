@@ -15,7 +15,7 @@ window.JOURNEYS = [
       title: 'Mở khóa phòng test',
       intro: 'Tính năng Nạp tiền vừa được giao cho bạn. Muốn vào phòng test thì phải biết cần test những gì. Đạt từ 70% mỗi ải để lấy đủ 3 chìa khóa mở cửa. Minigame để luyện thêm, chơi hay không tùy bạn.',
       done: 'Đủ 3 chìa khóa rồi, mời vào phòng test!',
-      door: { title: 'Phòng test', spot: [91, 24, 27, 740] }
+      door: { title: 'Phòng test', spot: [91, 24, 27, 965] }
     },
     gates: [
       { game: 'gan-nhan', title: 'Gắn nhãn', skill: 'Phân tích requirement', key: 'Hiểu đề', spot: [14, 29, 27, 70] },
@@ -28,11 +28,11 @@ window.JOURNEYS = [
       { game: 'cho-ca', mini: true, after: 'viet-scenario', title: 'Chợ cá', skill: 'Rút gọn scenario',
         color: '#7FE0DA',
         helps: 'Bỏ từ thừa trong câu scenario mà vẫn đủ hành động, kết quả và điều kiện.',
-        why: 'Câu dài dòng thì người đọc dễ hiểu sai. Cắt quá tay thì mất luôn điều cần kiểm tra.', spot: [58, 71, 75, 570] },
+        why: 'Câu dài dòng thì người đọc dễ hiểu sai. Cắt quá tay thì mất luôn điều cần kiểm tra.', spot: [69, 71, 75, 735] },
       { game: 'scenario-inspector', mini: true, title: 'Trùm Review', skill: 'Review scenario',
         color: '#FFD25E',
         helps: 'Soát lỗi một bộ scenario: trùng lặp, thiếu điều kiện, sai nghiệp vụ, nằm ngoài requirement.',
-        why: 'Viết xong chưa chắc đã đúng và đủ. Biết soát lại thì bắt được chỗ sai, chỗ thiếu trước khi đem đi test.', spot: [80, 71, 75, 780] }
+        why: 'Viết xong chưa chắc đã đúng và đủ. Biết soát lại thì bắt được chỗ sai, chỗ thiếu trước khi đem đi test.', spot: [90, 71, 75, 965] }
     ]
   }
 ];
