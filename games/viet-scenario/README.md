@@ -1,0 +1,45 @@
+# Viết test scenario
+
+- **Người làm:** chưa ghi
+- **Thể loại:** ghép câu
+- **Giai đoạn kiểm thử:** Thiết kế kiểm thử (`design`)
+- **Kỹ năng luyện:** viết đủ scenario cho từng điều kiện, ràng buộc
+
+Là ải 3 của hành trình Nạp tiền điện thoại. Cách chơi lấy từ bước viết scenario của prototype v7, cố ý không thêm yếu tố game.
+
+## Cách chơi
+
+Người chơi chọn hành động, kết quả và điều kiện để ghép thành một câu, ví dụ "Nạp tiền thất bại khi số dư nhỏ hơn mệnh giá", rồi bấm Thêm. Điều kiện chọn ngay trên mindmap của ải 2. Điều kiện không nhắc tới trong câu thì coi như đã đạt.
+
+Các câu đã viết nằm trong một danh sách cuộn riêng, câu mới nhất ở trên cùng.
+
+Mindmap nằm trong một khung nhìn:
+
+- **Toàn cảnh:** thấy mọi nhánh, mỗi thẻ ghi đã có mấy scenario.
+- **Mở một nhánh:** bấm vào nhánh hoặc tên nhánh phía trên khung. Khung phóng tới nhánh đó và hiện các điều kiện để chọn.
+- **Tự di chuyển:** kéo nền, nút − và +, hoặc Ctrl + lăn chuột. Trên màn hình cảm ứng, vuốt dọc vẫn cuộn trang cho tới khi bấm − hoặc +.
+
+Phía trên là requirement đã gắn nhãn, kế thừa từ ải 1, bấm để mở. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
+
+## Thắng, thua và tính điểm
+
+- **Điểm:** mỗi scenario trong bộ mẫu được viết đúng kết quả là 1 điểm, tối đa 10. Thẻ có mốc số (số dư, hạn mức ngày) cần đủ ba câu nhỏ hơn, bằng và lớn hơn.
+- **Câu ngoài bộ mẫu:** không cộng, không trừ, chỉ được nhận xét.
+- **Qua khi:** đủ từ 70% bộ mẫu (`DATA.passRate`), tức 7/10.
+- **Thua khi:** không có.
+
+Màn kết quả gom bộ mẫu theo đối tượng và thẻ trên mindmap, mỗi thẻ ghi đúng mấy câu. Có câu sai hoặc sót thì mặc định chỉ hiện các thẻ cần xem lại, mở sẵn kèm lý do. Thẻ đúng hết thì thu gọn, để danh sách không dài theo số scenario.
+
+## Các màn
+
+| Màn | Nội dung | Trạng thái |
+|---|---|---|
+| 1 | Nạp tiền điện thoại: 10 scenario | Xong |
+
+## Dữ liệu và file
+
+- `data.js`: mỗi bài trong `levels` có `id` trùng id hành trình, `requirement`, `labels` (các đoạn đã gắn nhãn, giống ải 1), `goal`, `objects`, `behaviors` (gốc, nhánh và hành vi trên mindmap, giống ải 2), `actions`, `results`, `cards` (id trùng `games/gan-nhan/data.js`) và `conditions`. Ý nghĩa từng trường của điều kiện ghi ngay trong file.
+- `id` của điều kiện cũng là id ghi bằng `SkillLab.note`. `games/cho-ca/data.js` dùng lại qua trường `ghi`.
+- `main.js`: luật chơi. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
+- Trạng thái lưu bằng `SkillLab.save`: `list` là các câu đã viết (`action`, `result`, `cond`), `done` là đã kiểm tra hay chưa.
+- Thư viện ngoài: không. Font: Dela Gothic One và Lexend, chép từ `games/xep-mindmap/fonts.css`.

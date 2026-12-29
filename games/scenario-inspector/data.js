@@ -1,0 +1,85 @@
+const TYPES = {
+  dup: {name: 'Trùng lặp', d: 'Trùng với một scenario đã trình bày trước đó.'},
+  miss: {name: 'Thiếu điều kiện', d: 'Chưa ghi đủ điều kiện để biết chắc kết quả.'},
+  logic: {name: 'Sai nghiệp vụ', d: 'Ghi thành công mà đúng ra phải thất bại, hoặc ngược lại.'},
+  mis: {name: 'Nằm ngoài requirement', d: 'Kiểm tra điều mà requirement không hề nói tới.'}};
+const CASES = [
+ {tier: 'Tập Sự', hearts: 3, note: '5 scenario, requirement 3 câu.',
+  title: 'Cấp 1 · Đăng ký tài khoản', opp: ['🧑‍💻', '😰', 'Bảo', 'Dev kiêm Test'],
+  open: 'Anh là dev nhưng test cũng được nha. Bộ này anh viết trong lúc chờ build, <b>chắc chắn ổn</b>.',
+  req: ['Mật khẩu dài từ 8 đến 20 ký tự.',
+    'Mật khẩu phải có ít nhất 1 chữ số.',
+    'Email đăng ký chưa được dùng cho tài khoản nào khác.'],
+  sc: [
+   {A: 'Đăng ký tài khoản', C: 'Mật khẩu có 7 ký tự, có chữ số', R: 'F|Báo "Mật khẩu phải từ 8 đến 20 ký tự"', pitch: 'Mở đầu bằng biên dưới: 7 ký tự là chặn.', issue: null, why: 'Câu 1 bắt mật khẩu từ 8 ký tự trở lên. 7 ký tự là thiếu nên thất bại là đúng.'},
+   {A: 'Đăng ký tài khoản', C: 'Email đã được một tài khoản khác dùng', R: 'F|Báo "Email đã được sử dụng"', pitch: 'Email trùng với tài khoản khác thì chặn.', issue: null, why: 'Câu 3 bắt email chưa được dùng. Email này đã có tài khoản khác dùng nên thất bại là đúng.'},
+   {A: 'Đăng ký tài khoản', C: 'Email mới, mật khẩu đúng 20 ký tự, có chữ số', R: 'F|Báo "Mật khẩu quá dài"', pitch: 'Mật khẩu dài kịch 20 ký tự, case biên đó.', issue: {type: 'logic', ev: [0], fixR: 'S|Tạo tài khoản, chuyển vào trang chủ'}, why: '20 ký tự vẫn nằm trong khoảng 8 đến 20 (câu 1). Kết quả phải là thành công.', caught: 'Ơ… "đến 20" là tính cả 20 ha. Anh tưởng phải dưới 20.', escaped: 'Mật khẩu dài quá cũng khó nhớ, chặn luôn cho khách đỡ khổ.'},
+   {A: 'Đăng ký tài khoản', C: 'Email mới, mật khẩu 10 ký tự có chữ số nhưng không có ký tự đặc biệt', R: 'F|Báo "Mật khẩu phải có ký tự đặc biệt"', pitch: 'Mật khẩu phải có ký tự đặc biệt, chuẩn bảo mật mà.', issue: {type: 'mis', ev: ['none']}, why: 'Requirement chỉ bắt có chữ số, không có câu nào nói về ký tự đặc biệt.', caught: 'Chỗ khác bắt… nhưng requirement này đâu có ghi.', escaped: 'Thêm cho an toàn, PO chắc vui lắm.'},
+   {A: 'Đăng ký tài khoản', C: 'Dùng email của một tài khoản đang hoạt động', R: 'F|Báo "Email đã được sử dụng"', pitch: 'Lấy email của tài khoản đang có để đăng ký thì chặn.', issue: {type: 'dup', ev: ['s1']}, why: 'Cùng trường hợp email đã có người dùng như scenario 2, chỉ khác cách viết.', caught: 'Viết khác chữ thôi mà… ờ, vẫn là một trường hợp.', escaped: 'Hai scenario, chắc ăn gấp đôi!'}],
+  final: {multi: true, q: 'Xong rồi đó. Bộ này đủ hết rồi đúng không?', opts: ['Mật khẩu không có chữ số bị chặn', 'Mật khẩu dưới 8 ký tự bị chặn', 'Mật khẩu trên 20 ký tự bị chặn', 'Email đã được dùng thì bị chặn'], ok: [0, 2], notes: ['Câu 2. Scenario nào cũng có chữ số.', 'Đã có ở scenario 1.', 'Câu 1. Scenario 3 chỉ thử đúng 20 ký tự, chưa thử 21.', 'Đã có ở scenario 2.'], why: 'Không scenario nào thử mật khẩu không có chữ số (câu 2), cũng không scenario nào thử mật khẩu trên 20 ký tự (câu 1).', caught: 'Thôi được rồi, em thắng. Anh quay về code đây…', escaped: 'Đủ rồi mà, anh nói rồi!'}},
+ {tier: 'Chính Thức', hearts: 3, note: '6 scenario, có scenario đúng mà trông như sai.',
+  title: 'Cấp 2 · Mã giảm giá khi đặt hàng', opp: ['👩‍💼', '😰', 'Chị Lan', 'QC Intern'],
+  open: 'Bộ scenario này chị viết trong 10 phút, chắc chắn <b>không có lỗi nào</b>. Em cứ nghe chị trình bày nha.',
+  req: ['Mã GIAM50 giảm 50.000đ cho đơn hàng từ 300.000đ trở lên, tính trước phí giao hàng.',
+    'Mỗi tài khoản chỉ được dùng mã một lần.',
+    'Mã hết hạn sau ngày 31/12.',
+    'Không dùng chung với mã giảm giá khác trong cùng đơn hàng.',
+    'Áp mã thành công thì tổng tiền giảm 50.000đ.'],
+  sc: [
+   {A: 'Áp mã GIAM50', C: 'Tiền hàng 280.000đ, phí giao hàng 30.000đ', R: 'F|Báo "Đơn hàng chưa đủ 300.000đ"', pitch: 'Tiền hàng 280 nghìn, phí giao 30 nghìn, chị cho Thất bại.', issue: null, why: 'Câu 1 tính trước phí giao hàng: 280.000đ chưa tới 300.000đ nên thất bại là đúng. Cộng cả phí giao thì được 310.000đ, nhưng phí giao không được tính.'},
+   {A: 'Áp mã GIAM50', C: 'Tiền hàng 500.000đ, tài khoản đã dùng mã ở đơn trước', R: 'F|Báo "Bạn đã dùng mã này rồi"', pitch: 'Dùng mã lần thứ hai thì chặn.', issue: null, why: 'Câu 2 chỉ cho mỗi tài khoản dùng mã một lần. Tài khoản này đã dùng rồi nên thất bại là đúng.'},
+   {A: 'Áp mã GIAM50', C: 'Tiền hàng đúng 300.000đ, chưa dùng mã, còn hạn, không áp mã khác', R: 'F|Báo "Đơn hàng chưa đủ điều kiện"', pitch: 'Đơn vừa đúng 300 nghìn, biên đó em.', issue: {type: 'logic', ev: [0], fixR: 'S|Tổng tiền còn 250.000đ'}, why: '"Từ 300.000đ trở lên" là tính cả 300.000đ (câu 1). Kết quả phải là thành công.', caught: 'Trở lên… là có cả 300 nghìn. Chị đọc nhanh quá.', escaped: 'Thiếu một đồng cũng là thiếu, chặn cho chắc.'},
+   {A: 'Áp mã GIAM50', C: 'Tiền hàng 400.000đ', R: 'S|Tổng tiền còn 350.000đ', pitch: 'Luồng chính: đơn 400 nghìn, giảm còn 350.', issue: {type: 'miss', ev: [1, 2, 3], fixC: 'Tiền hàng 400.000đ, chưa dùng mã, còn hạn, không áp mã khác'}, why: 'Không ghi tài khoản đã dùng mã chưa, mã còn hạn không, có áp mã khác không (câu 2, 3, 4). Thiếu những điều đó thì không biết Thành công hay Thất bại.', caught: 'Luồng chính mà cũng thiếu… chị viết vội quá.', escaped: 'Luồng chính thì ai mà chả biết, ghi chi cho dài.'},
+   {A: 'Áp mã GIAM50', C: 'Tiền hàng 350.000đ, mã đã được tài khoản này dùng hôm qua', R: 'F|Báo "Bạn đã dùng mã này rồi"', pitch: 'Hôm qua dùng rồi, nay dùng lại thì chặn.', issue: {type: 'dup', ev: ['s1']}, why: 'Cùng trường hợp tài khoản đã dùng mã như scenario 2, chỉ khác số tiền và thời điểm.', caught: 'Ơ… ờ thì… khác ngày mà, nhưng đúng là cùng một trường hợp.', escaped: 'Thêm một scenario cho bộ test dày dặn.'},
+   {A: 'Áp mã GIAM50', C: 'Tiền hàng 600.000đ, chọn thanh toán khi nhận hàng', R: 'F|Báo "Mã chỉ áp dụng khi thanh toán online"', pitch: 'Thanh toán khi nhận hàng thì không áp mã, thực tế vậy mà.', issue: {type: 'mis', ev: ['none']}, why: 'Nghe thực tế, nhưng requirement không có câu nào nói về cách thanh toán.', caught: 'Thực tế là vậy… nhưng requirement không nói. Chị chịu.', escaped: 'Kinh nghiệm thực tế đó em, ghi vào luôn.'}],
+  final: {multi: true, q: 'Chị trình bày xong rồi đó. Bộ này test <b>đủ hết</b> requirement rồi đúng không?', opts: ['Mã hết hạn thì bị chặn', 'Dùng chung với mã khác thì bị chặn', 'Đơn dưới 300.000đ bị chặn', 'Tài khoản đã dùng mã thì bị chặn', 'Đơn đúng 300.000đ vẫn được giảm'], ok: [0, 1], notes: ['Câu 3. Chưa scenario nào dùng mã sau ngày 31/12.', 'Câu 4. Chưa scenario nào áp thêm mã khác.', 'Đã có ở scenario 1.', 'Đã có ở scenario 2.', 'Đã có ở scenario 3 (sau khi sửa).'], why: 'Chưa có scenario cho mã hết hạn (câu 3) và dùng chung với mã khác (câu 4). Các rule còn lại đã có scenario 1, 2 và 3 (sau khi sửa).', caught: 'Hai chỗ… thôi, em thắng rồi.', escaped: 'Đó, chị đã nói là đủ mà!'}},
+ {tier: 'Trùm Review', hearts: 2, boss: true, note: '7 scenario, lỗi tinh vi.',
+  title: 'Cấp 3 · Mượn sách thư viện', opp: ['👩‍🏫', '😱', 'Chị Hằng', 'QC Fresher'],
+  open: 'Bộ này chị <b>đã tự review hai lần</b> rồi, đọc requirement kỹ lắm. Em mà tìm ra lỗi thì chị mời cả team đi ăn.',
+  req: ['Thẻ thư viện còn hiệu lực mới được mượn sách.',
+    'Mỗi thẻ mượn tối đa 5 cuốn cùng lúc.',
+    'Thời hạn mượn là 14 ngày. Mỗi lần mượn được gia hạn tối đa 1 lần, thêm 7 ngày.',
+    'Không được gia hạn nếu sách đã có người đặt trước.',
+    'Thẻ đang có sách quá hạn thì không được mượn thêm.',
+    'Trả sách quá hạn bị phạt 5.000đ cho mỗi ngày trễ.',
+    'Mượn thành công thì hệ thống ghi hạn trả lên phiếu mượn.'],
+  sc: [
+   {A: 'Mượn sách', C: 'Thẻ còn hiệu lực, đang mượn 5 cuốn, mượn thêm 1 cuốn', R: 'F|Báo "Đã mượn tối đa 5 cuốn"', pitch: 'Mở màn bằng biên: đủ 5 cuốn rồi, mượn thêm là chặn.', issue: null, why: 'Câu 2 cho mượn tối đa 5 cuốn. Đang mượn đủ 5 cuốn mà mượn thêm là vượt mức, nên thất bại là đúng.'},
+   {A: 'Gia hạn', C: 'Đây là lần gia hạn đầu, sách chưa ai đặt trước', R: 'S|Hạn trả lùi thêm 7 ngày', pitch: 'Gia hạn lần đầu, cộng thêm 7 ngày.', issue: null, why: 'Câu 3 cho gia hạn tối đa 1 lần, đây là lần đầu nên vẫn còn lượt. Câu 4 chỉ chặn khi sách đã có người đặt trước, mà sách này chưa ai đặt. Không câu nào chặn nên gia hạn thành công là đúng.'},
+   {A: 'Gia hạn', C: 'Đã gia hạn 1 lần, sách chưa ai đặt trước', R: 'S|Hạn trả lùi thêm 7 ngày', pitch: 'Chưa ai đặt trước thì cho gia hạn tiếp, hợp lý mà.', issue: {type: 'logic', ev: [2], fixR: 'F|Báo "Chỉ được gia hạn 1 lần"'}, why: 'Câu 3 cho gia hạn tối đa 1 lần. Đã gia hạn 1 lần rồi thì lần này là lần thứ hai, vượt mức tối đa, nên kết quả phải là thất bại.', caught: 'Tối đa 1 lần… chị tưởng chưa ai đặt là gia hạn hoài được.', escaped: 'Linh hoạt chút, độc giả vui là được.'},
+   {A: 'Trả sách', C: 'Trễ 3 ngày so với hạn', R: 'S|Thu phạt 15.000đ, ghi nhận đã trả', pitch: 'Trễ 3 ngày thì phạt 15 nghìn.', issue: null, why: '3 ngày × 5.000đ = 15.000đ (câu 6), kết quả đúng.'},
+   {A: 'Mượn sách', C: 'Thẻ còn hiệu lực, đang giữ 5 cuốn chưa trả, mượn thêm 2 cuốn', R: 'F|Báo "Đã mượn tối đa 5 cuốn"', pitch: 'Đang giữ 5 cuốn mà đòi mượn thêm 2 thì chặn.', issue: {type: 'dup', ev: ['s0']}, why: 'Cùng trường hợp đã mượn đủ 5 cuốn như scenario 1, mượn thêm 1 hay 2 cuốn đều như nhau.', caught: 'Một cuốn với hai cuốn… ờ, cùng một trường hợp. Chị thử em thôi.', escaped: 'Hai scenario, độ phủ gấp đôi!'},
+   {A: 'Mượn sách', C: 'Thẻ còn hiệu lực, mượn sách thuộc tủ tham khảo', R: 'F|Báo "Sách tham khảo chỉ đọc tại chỗ"', pitch: 'Sách tham khảo thì chỉ đọc tại chỗ, thư viện nào cũng vậy.', issue: {type: 'mis', ev: ['none']}, why: 'Nghe rất thực tế, nhưng requirement không nói gì về sách tham khảo.', caught: 'Thực tế thì đúng… nhưng requirement không có thật. Chị chịu.', escaped: 'Đó, phải đọc nhiều tài liệu lắm mới nghĩ ra được.'},
+   {A: 'Mượn sách', C: 'Thẻ còn hiệu lực, đang mượn 2 cuốn, mượn thêm 1 cuốn', R: 'S|Ghi hạn trả sau 14 ngày lên phiếu mượn', pitch: 'Luồng chính: đang mượn 2, mượn thêm 1.', issue: {type: 'miss', ev: [4], fixC: 'Thẻ còn hiệu lực, đang mượn 2 cuốn, không cuốn nào quá hạn, mượn thêm 1 cuốn'}, why: 'Thiếu điều kiện không có sách quá hạn (câu 5). Không có nó thì không biết Thành công hay Thất bại.', caught: 'Sách quá hạn… chị quên mất câu đó. Không thể tin được…', escaped: 'Gọn gàng mà, cần gì ghi thêm.'}],
+  final: {multi: true, q: 'Chị review hai lần rồi, <b>không thể thiếu</b> được. Em chọn hết những rule chưa có scenario nào xem nào?', opts: ['Thẻ hết hiệu lực thì không mượn được', 'Sách đã có người đặt trước thì không gia hạn được', 'Đã mượn đủ 5 cuốn thì không mượn thêm', 'Trả quá hạn bị phạt 5.000đ mỗi ngày', 'Gia hạn lần thứ hai bị chặn', 'Đang có sách quá hạn thì không mượn thêm'], ok: [0, 1, 5], notes: ['Câu 1. Scenario nào cũng ghi thẻ còn hiệu lực.', 'Câu 4. Chưa scenario nào có sách đã được đặt trước.', 'Đã có ở scenario 1.', 'Đã có ở scenario 4.', 'Đã có ở scenario 3 (sau khi sửa).', 'Câu 5. Scenario 7 chỉ thử trường hợp không có sách quá hạn.'], why: 'Chưa có scenario cho thẻ hết hiệu lực (câu 1), sách đã có người đặt trước (câu 4), và thẻ đang có sách quá hạn (câu 5). Scenario 7 sau khi sửa chỉ thử trường hợp không có sách quá hạn.', caught: 'Ba chỗ… thôi chị đi đặt bàn cho cả team…', escaped: 'Thấy chưa, review hai lần đâu phải đùa.'}}];
+const PT = {agree: 10, type: 10, ev: 10, final: 20};
+const LINES = {
+  agreeOk: ['Đúng không, chuẩn mà!', 'Thấy chưa, scenario này đẹp.', 'Biết ngay mà.'],
+  wrongObj: ['Phản đối cái gì? Scenario này đúng mà!', 'Ủa, chỗ nào sai đâu? Chỉ ra coi!', 'Hông có đâu nha, đọc lại requirement đi.'],
+  badEv: ['Bằng chứng đó đâu có liên quan!', 'Câu đó nói chuyện khác mà?', 'Không thuyết phục nha.'],
+  badType: ['Lỗi kiểu đó hả? Hông phải đâu.', 'Gọi tên sai rồi, không nhận!']};
+
+// Bài dùng khi game là một ải trong hành trình của cổng, theo id hành trình. Cấu trúc giống một cấp trong CASES.
+// req phải giống requirement trong shell/journeys.js.
+const LESSONS = {
+ 'nap-tien': {tier: 'Trùm Review', hearts: 3, boss: true, note: '7 scenario.',
+  title: 'Trùm Review · Nạp tiền điện thoại', opp: ['👩‍🏫', '😱', 'Chị Hằng', 'QC Fresher'],
+  open: 'Đề nạp tiền điện thoại đó em. Bộ này chị viết <b>đủ hết, không sai chỗ nào</b>. Tìm ra lỗi thì chị mời cả team đi ăn.',
+  req: ['Để người dùng nạp tiền điện thoại nhanh mà không cần ra cửa hàng, người dùng ví đã xác thực tài khoản có thể nạp tiền cho số di động của mình hoặc của người khác.',
+    'Người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ.',
+    'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày.',
+    'Giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán.',
+    'Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.'],
+  sc: [
+   {A: 'Nạp tiền', C: 'Tài khoản đã xác thực, số dư bằng mệnh giá, tổng nạp trong ngày tính cả lần này chưa tới 2.000.000đ', R: 'S|Trừ tiền ví, gửi thông báo', pitch: 'Mở màn bằng mốc số dư: vừa bằng mệnh giá là nạp được.', issue: null, why: 'Số dư bằng mệnh giá là vẫn đủ để thanh toán (câu 4). Tài khoản đã xác thực (câu 1), chưa tới hạn mức (câu 3), nên thành công là đúng.'},
+   {A: 'Nạp tiền', C: 'Tài khoản chưa xác thực', R: 'F|Không trừ tiền ví', pitch: 'Chưa xác thực thì khỏi nạp.', issue: null, why: 'Câu 1 chỉ cho người đã xác thực nạp tiền. Chưa xác thực là đủ để chắc chắn thất bại, không cần ghi thêm số dư hay hạn mức.'},
+   {A: 'Nạp tiền', C: 'Tài khoản đã xác thực, số dư đủ, tổng nạp trong ngày tính cả lần này đúng 2.000.000đ', R: 'F|Không trừ tiền ví', pitch: 'Chạm mốc 2 triệu là chặn, hạn mức mà.', issue: {type: 'logic', ev: [2], fixR: 'S|Trừ tiền ví, gửi thông báo'}, why: 'Câu 3 cho nạp tối đa 2.000.000đ mỗi ngày, tức là đúng 2.000.000đ vẫn được. Kết quả phải là thành công.', caught: 'Tối đa là tính cả mốc đó luôn hả… chị nhớ nhầm thành dưới 2 triệu.', escaped: 'Chạm mốc là chặn cho an toàn chớ.'},
+   {A: 'Nạp tiền', C: 'Người dùng ví chưa hoàn tất xác thực tài khoản', R: 'F|Không trừ tiền ví', pitch: 'Thêm một trường hợp chưa hoàn tất xác thực nữa cho chắc.', issue: {type: 'dup', ev: ['s1']}, why: 'Chưa hoàn tất xác thực cũng là chưa xác thực, trùng với scenario 2, chỉ khác cách viết.', caught: 'Đổi chữ chút mà em cũng nhận ra…', escaped: 'Nhiều scenario thì độ phủ càng cao!'},
+   {A: 'Nạp tiền', C: 'Nhập số của người khác, số dư đủ', R: 'S|Trừ tiền ví, gửi thông báo', pitch: 'Nạp cho người khác, ví đủ tiền thì chạy ngon.', issue: {type: 'miss', ev: [0, 2], fixC: 'Nhập số của người khác, tài khoản đã xác thực, số dư đủ, tổng nạp trong ngày tính cả lần này chưa tới 2.000.000đ'}, why: 'Thiếu điều kiện đã xác thực tài khoản (câu 1) và chưa vượt hạn mức ngày (câu 3). Thiếu một trong hai thì vẫn có thể thất bại.', caught: 'Ví đủ tiền mà vẫn bị chặn được… chị quên mất hai điều kiện kia.', escaped: 'Ví có tiền là nạp được chớ gì nữa.'},
+   {A: 'Nạp tiền', C: 'Nhập sai mã PIN 3 lần', R: 'F|Khóa ví 24 giờ', pitch: 'Bảo mật nữa nè: sai PIN 3 lần là khóa ví.', issue: {type: 'mis', ev: ['none']}, why: 'Nghe rất thực tế, nhưng requirement không nói gì về mã PIN hay khóa ví.', caught: 'App nào cũng vậy… nhưng requirement không có thật. Chị chịu.', escaped: 'Đó, phải có kinh nghiệm mới nghĩ ra được.'},
+   {A: 'Nạp tiền', C: 'Tài khoản đã xác thực, số dư đủ, tổng nạp trong ngày tính cả lần này vượt 2.000.000đ', R: 'F|Không trừ tiền ví', pitch: 'Ví còn tiền mà lố hạn mức thì vẫn chặn.', issue: null, why: 'Câu 3 giới hạn tối đa 2.000.000đ mỗi ngày. Số dư đủ nên biết chắc thất bại là do vượt hạn mức.'}],
+  final: {multi: true, q: 'Rồi, sửa hết rồi đó. Bộ này giờ <b>không thể thiếu</b> được nữa. Em chọn hết những rule chưa có scenario nào xem nào?',
+   opts: ['Số dư nhỏ hơn mệnh giá thì thất bại', 'Tài khoản chưa xác thực thì thất bại', 'Tổng nạp trong ngày vượt 2.000.000đ thì thất bại', 'Nạp được cho số của người khác', 'Nạp được cho số của chính mình', 'Số dư vừa bằng mệnh giá thì thành công'],
+   ok: [0, 4], notes: ['Câu 4. Chưa scenario nào có số dư không đủ.', 'Đã có ở scenario 2.', 'Đã có ở scenario 7.', 'Đã có ở scenario 5 (sau khi sửa).', 'Câu 1. Các scenario thành công khác không ghi nạp cho số của ai.', 'Đã có ở scenario 1.'],
+   why: 'Chưa có scenario cho số dư nhỏ hơn mệnh giá (câu 4) và nạp cho số của chính mình (câu 1).', caught: 'Thiếu ngay cái thiếu tiền… thôi chị đi đặt bàn cho cả team…', escaped: 'Thấy chưa, bộ của chị đâu dễ bắt lỗi.'}}
+};
