@@ -124,15 +124,18 @@ tr.me{background:#FFF6CC;font-weight:700}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 12px;background:var(--ink);color:#fff}
 .bar .btn.quiet{color:#fff}
 .bar .btn.sun{min-height:36px;background:var(--sun);border-color:var(--sun);color:var(--ink)}
+/* Ải chính: chữ trắng, gạch chân dày. Minigame (.extra): chữ và gạch chân mỏng theo --game, màu khai báo ở shell/journeys.js. */
 .steps{display:flex;align-items:center;gap:4px}
-.step{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 6px;border-radius:99px;color:#C9D3EC;font-weight:700;text-decoration:none}
+.step{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 6px;border-bottom:4px solid;border-radius:8px 8px 0 0;color:#fff;font-weight:700;text-decoration:none}
 .step b{display:grid;place-items:center;width:24px;height:24px;border-radius:99px;background:#3A4780;color:#fff;font-size:13px}
-a.step:hover{background:#33407A}
-.step[aria-current]{background:#fff;color:var(--ink)}
-.step[aria-current] b{background:var(--acc)}
-.extra{gap:6px;padding:0 6px;font-size:13px}.extra b{border:2px dashed #7F8DC0;background:none;font-size:12px}.extra .seen{border-style:solid;border-color:var(--sun)}
-.extra[aria-current]{padding-right:12px}.extra[aria-current] b{background:#E6EEFD;border-color:var(--acc)}
-@media (max-width:1439px){.extra:not([aria-current])>span{display:none}}
+a.step:hover{background:#2A3568}
+.step[aria-current]{background:#3A4780}
+.step[aria-current] b{background:#fff;color:var(--ink)}
+.extra{gap:6px;padding:0 6px;border-bottom-width:1px;color:var(--game,#C9D3EC);font-size:13px}.extra b{border:2px dashed #7F8DC0;background:none;font-size:12px}.extra .seen{border-style:solid;border-color:var(--game,#C9D3EC)}
+.extra[aria-current]{padding-right:10px}.extra[aria-current] b{border-color:var(--game,#C9D3EC);background:none}
+/* Màn hình vừa: đủ chỗ cho tên minigame, trừ lúc thanh đang hiện thông báo kết quả. */
+@media (max-width:1439px){.bar:has(.note:not(:empty)) .extra:not([aria-current])>span{display:none}}
+@media (max-width:1199px){.extra:not([aria-current])>span{display:none}}
 @media (max-width:759px){.step:not([aria-current])>span{display:none}.step:not([aria-current]){padding:0 6px}}
 /* Màn giới thiệu minigame */
 .opening{flex:1;display:flex;align-items:center;min-width:0;overflow:auto;padding:24px clamp(16px,6vw,110px);background:#CFEAEA right center/cover}
