@@ -33,7 +33,7 @@ Người chơi là sĩ quan cửa khẩu. Dòng người tị nạn xếp hàng 
 - **Qua một bài khi:** xét hết hàng, không bị đánh bom và đạt từ 70% điểm (`DATA.passRate`), tức 13/18.
 - **Thua khi:** duyệt nhầm đủ 4 người (`DATA.plotters`). Thành phố bị đánh bom, ván dừng ngay, người chưa xét không có điểm. Điểm đã có vẫn được ghi, nhưng bài không được tính là qua dù đủ 13 điểm.
 - **Điểm gửi cổng sau mỗi ván:** `score` là tổng điểm tốt nhất của mọi bài, `maxScore` là tổng điểm tối đa của mọi bài (hiện là 36). `passed` là `true` khi mọi bài đều đã qua.
-- **Khi là minigame trong hành trình:** chỉ chơi bài có `id` trùng `lesson`, không có thẻ chọn bài. Mỗi ván gửi điểm của chính ván đó, tối đa 18. Hết ván, cả 18 mệnh đề kèm loại đúng được ghi lại cho các ải sau, kể cả khi thua sớm.
+- **Khi là minigame trong hành trình:** chỉ chơi bài có `id` trùng `lesson`, không có thẻ chọn bài. Cổng đã hướng dẫn ở trang mở đầu nên vào thẳng ca trực, chơi lại cũng vậy. Mỗi ván gửi điểm của chính ván đó, tối đa 18. Hết ván, cả 18 mệnh đề kèm loại đúng được ghi lại cho các ải sau, kể cả khi thua sớm.
 
 Hết ván, trước màn tổng kết có một thông báo:
 
@@ -60,6 +60,7 @@ Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi li
   - `requirement`: mỗi phần tử là một đoạn văn.
   - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần đúng 6 mệnh đề (bằng `perOrder`).
   - `about` (không bắt buộc): `id` của ý trong `games/gan-nhan/data.js` mà mệnh đề nói tới, để gắn mệnh đề vào ý đó.
+- Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `viewIntro` trong `main.js`.
 - `main.js`: luật chơi, bàn làm việc và tổng kết. `scene.js`: cảnh cửa khẩu, người và thành phố, vẽ bằng SVG. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64. `assets/cover.svg`: hình trên thẻ game.
 - Trạng thái lưu bằng `SkillLab.save`:
   - `level`: thứ tự bài đang mở, tính từ 0. `screen`: `intro`, `play` hoặc `result`.

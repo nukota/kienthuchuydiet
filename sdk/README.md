@@ -26,6 +26,16 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 | `cover` | Không | Hình minh họa trên thẻ game ở trang chủ, là đường dẫn tính từ thư mục game, ví dụ `'assets/cover.svg'`. Nên dùng tỉ lệ 8:5, từ 640×400, không chứa chữ quan trọng |
 | `icon` | Không | Một emoji, hiện thay hình minh họa khi game chưa có hình hoặc hình bị lỗi |
 | `author` | Không | Người làm |
+| `how` | Không | Cách chơi, hiện ở trang mở đầu khi game là minigame trong hành trình. Xem bên dưới |
+
+`how` là một mảng, mỗi phần tử là một bước. Chỉ `title` là bắt buộc:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `title` | Tên bước, nói ngắn gọn phải làm gì |
+| `text` | Một, hai câu giải thích |
+| `sample` | Câu ví dụ: `{ words: [{ text, color, cut }], note }`. `cut: true` là chữ bị gạch, `note` là dòng nhỏ bên dưới |
+| `kinds` | Các loại cần phân biệt: `[{ name, text, color, ink }]`. `color` là màu nền của tên, `ink` là màu chữ, mặc định trắng |
 
 ## Lệnh SDK
 
@@ -68,6 +78,8 @@ Hành trình khai báo ở `shell/journeys.js`. Khi mở game từ hành trình,
 
 - `lesson`: id của hành trình, ví dụ `'nap-tien'`. Game chọn bài có cùng id và chỉ chơi bài đó.
 - `notes`: mảng ghi chú của các ải trước, đã gộp theo `id`. Mảng có thể rỗng, game vẫn phải chơi được.
+
+Minigame khi có `lesson` thì vào thẳng ván, không hiện trang hướng dẫn riêng, vì cổng đã hiện `how` ở trang mở đầu. Mở riêng game thì vẫn tự hướng dẫn.
 
 Mỗi lượt gửi `finish` bằng điểm của chính lượt đó, không gửi điểm cộng dồn, để trang Tiến độ so được các lần làm.
 

@@ -84,7 +84,7 @@
   const gatesOf = j => {
     let no = 0;   // số thứ tự ải, chỉ đếm ải chính
     return j.gates.map((gate, i) => ({
-      key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, helps: gate.helps, why: gate.why, color: gate.color, mini: !!gate.mini, no: gate.mini ? 0 : ++no,
+      key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, intro: gate.intro, color: gate.color, mini: !!gate.mini, no: gate.mini ? 0 : ++no,
       after: gate.after || null, spot: gate.spot, journey: j, index: i,
       url: `#/gate/${encodeURIComponent(j.id)}/${encodeURIComponent(gate.game)}`,
       game: games.find(g => g.id === gate.game) || null
@@ -343,15 +343,24 @@
     return after && (u.mini || done(u)) && isOpen(after, gates) ? after : null;
   }
 
-  // Màn giới thiệu minigame: tranh phủ kín màn hình, nói luyện gì, vì sao đáng chơi, và là phần không bắt buộc.
+  // Một bước trong cách chơi, game khai báo ở trường how của game.js. Cấu trúc: xem sdk/README.md.
+  function howStep({ title, text, sample, kinds }) {
+    return h('li', {}, h('h3', {}, title), text && h('p', {}, text),
+      sample && h('p', { class: 'how-sample' },
+        sample.words.map(w => [h(w.cut ? 's' : 'span', { style: w.color && `color:${w.color}` }, w.text), ' ']),
+        sample.note && h('small', {}, sample.note)),
+      kinds && h('dl', {}, kinds.map(k => h('div', {}, h('dt', { style: `background:${k.color};color:${k.ink || '#fff'}` }, k.name), h('dd', {}, k.text)))));
+  }
+
+  // Trang mở đầu minigame: tranh phủ kín màn hình, giới thiệu và cách chơi ở cùng một thẻ. Bấm chơi là vào thẳng ván.
   function openingPage(u, gates, play) {
     const after = nextOf(u, gates);
     return h('section', { class: 'opening', style: `background-image:url(shell/opening/${encodeURIComponent(u.game.id)}.svg)` },
       h('div', { class: 'opening-text' },
         h('span', { class: 'opening-tag' }, 'Minigame, không bắt buộc'),
         h('h1', {}, u.title),
-        h('h2', {}, 'Luyện gì?'), h('p', {}, u.helps),
-        h('h2', {}, 'Vì sao đáng chơi?'), h('p', {}, u.why),
+        h('p', {}, u.intro),
+        u.game.how && [h('h2', {}, 'Cách chơi'), h('ol', { class: 'how' }, u.game.how.map(howStep))],
         h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.'),
         h('div', { class: 'opening-acts' },
           h('button', { type: 'button', class: 'btn play-now', onclick: play }, played(u) ? 'Vào chơi lại' : 'Chơi thử'),
