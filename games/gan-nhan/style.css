@@ -33,6 +33,8 @@ aside.card{gap:8px}
 .seg.miss{border-bottom:3px dashed #C5382C}
 .flag.wrong{background:#A64B00}.flag.miss{background:#C5382C}
 .edit{display:grid;gap:8px;padding:12px;border:2px solid var(--acc);border-radius:12px;background:#ECF2FE}
+.btn.to{border-color:var(--k);background:var(--b);color:var(--k)}.btn.to:hover{background:var(--k);color:#fff}
+.btn.remove{border-color:#B32D22;background:#fff;color:#B32D22}.btn.remove:hover{background:#B32D22;color:#fff}
 .hint{color:var(--mut);font-size:14px}
 .count{display:flex;justify-content:space-between;padding:8px 14px;border-radius:10px;background:var(--b);color:var(--k);font-weight:700}
 .warning{padding:8px 12px;border-radius:10px;background:#FFF1E2;color:#853503}

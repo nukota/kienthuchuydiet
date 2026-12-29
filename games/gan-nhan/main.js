@@ -97,8 +97,8 @@
           </div>
           <p class="req">${text}</p>
           ${edit ? `<div class="edit" role="group" aria-label="Sửa nhãn"><p>"${range(edit)}" đang là <b>${edit.name}</b></p><div class="row">
-            ${DATA.labels.filter(l => l.name !== edit.name).map(l => `<button class="btn line small" data-act="change" data-to="${l.name}">Đổi thành ${l.name}</button>`).join('')}
-            <button class="btn line small" data-act="remove">Gỡ nhãn</button><button class="btn text small" data-act="close">Đóng</button></div></div>` : ''}
+            ${DATA.labels.filter(l => l.name !== edit.name).map(l => `<button class="btn small to" data-act="change" data-to="${l.name}" style="${colors(l.name)}">Đổi thành ${l.name}</button>`).join('')}
+            <button class="btn small remove" data-act="remove">Gỡ nhãn</button><button class="btn text small" data-act="close">Đóng</button></div></div>` : ''}
           <p class="hint">${anchor !== null ? '<b>Đã chọn từ đầu.</b> Bấm từ cuối của đoạn, hoặc bấm lại chính từ đó nếu đoạn chỉ có một từ. <button class="btn text small" data-act="close">Hủy chọn</button>'
             : 'Kéo chuột qua đoạn cần gắn, hoặc bấm từ đầu rồi bấm từ cuối. Bấm vào đoạn đã tô để đổi hoặc gỡ nhãn.'}</p>
         </section>
