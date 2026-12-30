@@ -35,14 +35,14 @@ const DATA = {
       },
       actions: ['Nạp tiền', 'Chọn mệnh giá'],
       results: ['thành công', 'thất bại'],
-      // Mindmap kế thừa từ ải 2, giống games/ve-mindmap/data.js: gốc, các nhánh đối tượng và hành vi có sẵn.
+      // Mindmap kế thừa từ ải 2, giống games/ve-mindmap/data.js: gốc, các nhánh đối tượng và hành vi. id trùng với thẻ ở ải 2.
       goal: 'Nạp tiền nhanh, không cần ra cửa hàng',
       objects: ['Người dùng ví', 'Số di động được nạp', 'Giao dịch nạp tiền'],
       behaviors: [
-        { object: 'Giao dịch nạp tiền', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá' },
-        { object: 'Giao dịch nạp tiền', text: 'Trừ tiền ví, gửi thông báo qua SMS' },
-        { object: 'Giao dịch nạp tiền', text: 'Chọn sai nhà mạng thì tự đổi theo số' },
-        { object: 'Giao dịch nạp tiền', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví' }
+        { id: 'hv1', object: 'Giao dịch nạp tiền', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá' },
+        { id: 'hv2', object: 'Giao dịch nạp tiền', text: 'Trừ tiền ví, gửi thông báo qua SMS' },
+        { id: 'hv3', object: 'Giao dịch nạp tiền', text: 'Chọn sai nhà mạng thì tự đổi theo số' },
+        { id: 'hv4', object: 'Giao dịch nạp tiền', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví' }
       ],
       // Các thẻ trên mindmap, id trùng với games/gan-nhan/data.js. quote là đoạn requirement của thẻ.
       cards: [
