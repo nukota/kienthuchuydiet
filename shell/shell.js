@@ -202,11 +202,11 @@
     return svg;
   }
 
-  // Đích cuối đường, mở khi đã đủ chìa của các ải chính.
-  function doorStop({ title, spot: [x, y, nx, ny] }, missing) {
-    return h('li', { class: 'stop door', style: `--x:${x}%;--y:${y}%;--nx:${nx}%;--ny:${ny}px` }, h('div', { 'aria-disabled': missing ? 'true' : null },
-      h('img', { src: `shell/map/door-${missing ? 'locked' : 'open'}.svg`, alt: '' }),
-      h('span', { class: 'plate' }, h('strong', {}, title), h('span', { class: 'small state' }, missing ? `Còn thiếu ${missing} chìa` : 'Cửa đã mở'))));
+  // Cánh cửa cuối đường. Chặng sau cửa chưa có nên luôn đóng, kể cả khi đủ chìa.
+  function doorStop({ title, spot: [x, y, nx, ny] }) {
+    return h('li', { class: 'stop door', style: `--x:${x}%;--y:${y}%;--nx:${nx}%;--ny:${ny}px` }, h('div', { 'aria-disabled': 'true' },
+      h('img', { src: 'shell/map/door-soon.svg', alt: '' }),
+      h('span', { class: 'plate' }, h('strong', {}, title))));
   }
 
   function journeyMap(j) {
@@ -218,7 +218,7 @@
     const stops = new Map(gates.map(u => [u.key, gateStop(u, gates, current)]));
     const news = h('p', { class: 'sr', role: 'status' });
     const map = h('div', { class: 'map' }, [0, 1].map(layout => roadMap(j, gates.filter(u => u.mini), layout)),
-      h('ol', { class: 'stops', 'aria-label': 'Bản đồ' }, [...stops.values()], doorStop(j.story.door, main.length - got)));
+      h('ol', { class: 'stops', 'aria-label': 'Bản đồ' }, [...stops.values()], doorStop(j.story.door)));
     // Minigame vừa mở mà người chơi chưa thấy trên bản đồ: chạy hiệu ứng một lần. Rời trang giữa chừng thì lần sau chạy lại.
     const player = store.player;
     const fresh = gates.filter(u => u.mini && u.after && !recordOf(u).seen && needOf(u, gates));

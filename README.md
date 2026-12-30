@@ -43,7 +43,7 @@ Cổng mở game trong `iframe`. CSS, biến và vòng lặp của game không �
 
 Trang chủ là bản đồ một hành trình: một đề đi qua 3 ải chính, từ đọc requirement tới bộ test scenario, kèm 3 minigame tùy chọn. Khai báo trong `shell/journeys.js`.
 
-Bối cảnh: người chơi được giao tính năng Nạp tiền và cần 3 chìa khóa để vào phòng test. Đạt từ 70% ở mỗi ải chính được một chìa, chưa đạt thì làm lại bao nhiêu lần cũng được. Bối cảnh chỉ nằm ở trang chủ (`story` và `key`), không ảnh hưởng luật chơi hay điểm. Minigame không cho chìa.
+Bối cảnh: người chơi được giao tính năng Nạp tiền và thu thập đủ 3 chìa khóa. Cánh cửa cuối bản đồ ghi "Sắp ra mắt" và luôn đóng vì chặng sau chưa có. Đạt từ 70% ở mỗi ải chính được một chìa, chưa đạt thì làm lại bao nhiêu lần cũng được. Bối cảnh chỉ nằm ở trang chủ (`story` và `key`), không ảnh hưởng luật chơi hay điểm. Minigame không cho chìa.
 
 | Phần | Kỹ năng | Game |
 |---|---|---|
