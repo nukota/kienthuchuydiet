@@ -8,7 +8,7 @@ const Scene = (function () {
   const COAT = ['#B5573F', '#4F7A86', '#7D8B4E', '#C9963F', '#7A5C74', '#5B6C8F', '#A3785A'];
   const PANTS = ['#3C4450', '#584A42', '#4A5546'];
 
-  let box, W, B, corner, people, extra;
+  let box, W, B, corner, people, extra, misses;
 
   // Ngoại hình chỉ phụ thuộc số thứ tự và seed của ván, không liên quan tới loại thông tin, để không lộ đáp án.
   function look(n) {
@@ -118,6 +118,7 @@ const Scene = (function () {
     corner: [corner.x + p.at * corner.gap, 254],
     town: [W + 40, 272],
     back: [-60, 284],
+    plea: [B - 62, 278],                 // bước ra trước hàng để than, chừa chỗ cho người kế tiếp
     raid: [W * .8 + p.at * 16, 262]
   })[p.place];
 
@@ -133,8 +134,10 @@ const Scene = (function () {
   }
 
   // list: [{ id, n, place: 'queue' | 'corner', at }]. n quyết định ngoại hình.
-  function mount(el, list) {
+  // denied: số người đã bị từ chối nhầm trong ván.
+  function mount(el, list, denied) {
     box = el;
+    misses = denied;
     people = new Map(list.map(p => [p.id, { ...p }]));
     extra = '';
     draw();
@@ -149,7 +152,8 @@ const Scene = (function () {
     corner = { x: B + (slim ? 100 : 156), gap, w: gap * (DATA.plotters - 1) + 26 };
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${backdrop()}<g class="people"></g>
       <g class="blast"><circle cx="${W * .7}" cy="190" r="60"/><circle cx="${W * .86}" cy="160" r="80"/><circle cx="${W * .79}" cy="210" r="46"/></g></svg>
-      <div class="flash"></div><div class="talk"></div><p class="count" style="left:${(corner.x - 20 + corner.w / 2 + 13) / W * 100}%"></p>`;
+      <div class="flash"></div><div class="talk"></div><p class="count" style="left:${(corner.x - 20 + corner.w / 2 + 13) / W * 100}%"></p>
+      <p class="count missed" style="left:max(10px, calc(${(B - 190) / W * 100}% - 64px))"></p>`;
     box.className = 'scene ' + extra;
     const layer = box.querySelector('.people');
     for (const p of people.values()) {
@@ -167,6 +171,15 @@ const Scene = (function () {
     const el = box.querySelector('.count');
     el.textContent = `Hang ổ tội phạm: ${n}/${DATA.plotters}`;
     el.classList.toggle('hot', n >= DATA.plotters - 1);
+    const miss = box.querySelector('.missed');
+    miss.textContent = `Từ chối nhầm: ${misses}`;
+    miss.classList.toggle('hot', misses > 0);
+  }
+
+  function missed(n) {
+    misses = n;
+    count();
+    box.querySelector('.missed').animate([{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], 350);
   }
 
   function move(id, place, at, ms) {
@@ -207,6 +220,9 @@ const Scene = (function () {
     setTimeout(() => el.remove(), ms);
   }
 
+  // Bấm nhanh thì câu của người trước còn treo, bỏ đi để không tưởng là của người vừa xét. Câu mưu mô thì giữ.
+  const hush = () => box.querySelectorAll('.bubble:not(.evil)').forEach(b => b.remove());
+
   function raid() {
     for (const p of people.values()) if (p.place === 'corner') { p.place = 'raid'; put(p, 1100); }
   }
@@ -215,10 +231,10 @@ const Scene = (function () {
     for (const p of [...people.values()]) if (p.place === 'raid') { p.el.remove(); people.delete(p.id); }
     extra = 'ruined';
     box.classList.add('ruined', 'boom');
-    box.querySelector('.count').textContent = '';
+    box.querySelectorAll('.count').forEach(el => { el.textContent = ''; });
     box.querySelector('.talk').textContent = '';
   }
 
   addEventListener('resize', draw);
-  return { mount, move, advance, gate, say, raid, blast, portrait };
+  return { mount, move, missed, advance, gate, say, hush, raid, blast, portrait };
 })();

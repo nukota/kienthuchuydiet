@@ -43,8 +43,11 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 | Trường | Ý nghĩa |
 |---|---|
 | `goal` | Chơi để học được gì, hiện trên cùng |
-| `role`, `task` | Người chơi đóng vai ai, và việc cần làm |
-| `steps` | Các bước chơi: `{ title, text, kinds }`. `kinds` giống `kinds` của `how` |
+| `role` | Người chơi đóng vai ai và làm việc gì, một câu |
+| `steps` | Các bước chơi, mỗi bước một ô, nên có 3 bước: `{ title, text, says, kinds, order }`. Chỉ `title` là bắt buộc, `text` là dòng nhỏ dưới ô |
+| `steps[].says` | Lời khai mẫu, hiện trong bong bóng trên hình hàng người chờ nhập cảnh |
+| `steps[].kinds` | Các loại cần phân biệt, giống `kinds` của `how` |
+| `steps[].order` | Bảng lệnh và hai con dấu: `{ title, kind: { name, color, ink }, yes: [dấu, khi nào], no: [dấu, khi nào] }` |
 | `warn` | Một câu cảnh báo nổi bật, không bắt buộc |
 | `win`, `lose` | Khi nào thắng, khi nào thua |
 

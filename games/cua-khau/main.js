@@ -8,7 +8,7 @@
   //           marks: { statementId: 'in' | 'out' }, best: { levelId: điểm }, passed: { levelId: true } }
   // Người thứ i trong queue được xét theo orders[floor(i / perOrder)]. Vị trí hiện tại là số phần tử của marks.
   let state;
-  let busy = false;      // đang đóng dấu hoặc đang chờ xác nhận chỉ định, chưa nhận quyết định mới
+  let busy = false;      // đang đóng dấu hoặc đang chờ xác nhận lệnh, chưa nhận quyết định mới
   let lesson = null;     // id bài khi chơi trong hành trình của cổng: chỉ chơi bài đó, null thì chơi mọi bài
   let round = 0;         // tăng khi rời màn chơi, để các bước hẹn giờ của ván cũ tự bỏ
 
@@ -71,8 +71,8 @@
     save(); render(); scrollTo(0, 0);
   }
 
-  // Mỗi mệnh đề xuất hiện đúng một lần. grid[i][j] là số người loại orders[j] trong chỉ định i,
-  // mỗi hàng và mỗi cột cộng lại bằng perOrder, đường chéo là số người đúng chỉ định.
+  // Mỗi mệnh đề xuất hiện đúng một lần. grid[i][j] là số người loại orders[j] trong lệnh i,
+  // mỗi hàng và mỗi cột cộng lại bằng perOrder, đường chéo là số người đúng lệnh.
   function deal() {
     const n = DATA.perOrder;
     const orders = shuffle(DATA.types).map(t => t.id);
@@ -120,9 +120,10 @@
     live.textContent = `Hồ sơ ${index() + 1} trên ${state.queue.length}. ${statement(state.queue[index()]).text}`;
   }
 
-  // Người vừa được đóng dấu rời văn phòng. Từ chối nhầm không có dấu hiệu gì khác, tới lúc tổng kết mới biết.
+  // Người vừa được đóng dấu rời văn phòng. Người bị từ chối nhầm bước ra than một câu rồi mới quay về, lý do sai để ở màn tổng kết.
   function leave(id) {
     const v = verdict(id);
+    Scene.hush();
     if (v === 'approved') {
       Scene.gate();
       Scene.move(id, 'town', 0, 2600);
@@ -133,6 +134,13 @@
       Scene.gate();
       Scene.move(id, 'corner', n - 1, 1200);
       wait(1100, () => { Scene.say(id, line, 3200, true); live.textContent = `Người vừa qua cổng vào hang ổ tội phạm và nói: ${line}`; });
+    } else if (v === 'denied') {
+      const n = having('denied').length;
+      const line = DATA.pleas[(n - 1) % DATA.pleas.length];
+      Scene.move(id, 'plea', 0, 420);
+      Scene.missed(n);
+      wait(420, () => { Scene.say(id, line, 1900); live.textContent = `Từ chối nhầm. Người vừa bị từ chối nói: ${line}`; });
+      wait(2320, () => Scene.move(id, 'back', 0, 2600));
     } else {
       Scene.move(id, 'back', 0, 2600);
     }
@@ -222,7 +230,7 @@
           <h2>Nhiệm vụ của sĩ quan</h2>
           <p>Mỗi người tị nạn trong hàng mang một mệnh đề về requirement. Loại thông tin của mệnh đề chính là quốc tịch của họ:</p>
           <dl>${DATA.types.map(t => `<dt><span class="tag ${t.id}">${t.name}</span></dt><dd>${t.desc}</dd>`).join('')}</dl>
-          <p>Hồ sơ không ghi quốc tịch, bạn phải tự suy ra. Duyệt người đúng quốc tịch đang được cho phép, từ chối những người còn lại. Cứ ${DATA.perOrder} người thì có chỉ định mới.</p>
+          <p>Hồ sơ không ghi quốc tịch, bạn phải tự suy ra. Duyệt người đúng quốc tịch đang được cho phép, từ chối những người còn lại. Cứ ${DATA.perOrder} người thì có lệnh mới.</p>
           <p>Người bị duyệt nhầm là khủng bố trà trộn. Đủ ${DATA.plotters} người trong hang ổ tội phạm thì thành phố bị đánh bom và ván kết thúc.</p>
           <p>Mỗi quyết định đúng được 1 điểm. Đạt ${need(level())}/${level().statements.length} điểm là qua bài. Không giới hạn thời gian.</p>
           <button class="btn" data-act="round">Bắt đầu ca trực</button>
@@ -251,7 +259,7 @@
     const inCorner = having('leaked');
     Scene.mount(root.querySelector('.scene'), state.queue.map((id, i) => ({ id, n: state.seed + i, i }))
       .filter(p => p.i >= at || inCorner.includes(p.id))
-      .map(p => p.i >= at ? { ...p, place: 'queue', at: p.i - at } : { ...p, place: 'corner', at: inCorner.indexOf(p.id) }));
+      .map(p => p.i >= at ? { ...p, place: 'queue', at: p.i - at } : { ...p, place: 'corner', at: inCorner.indexOf(p.id) }), having('denied').length);
     drawFile();
     showOrder(at % DATA.perOrder === 0);
   }
@@ -259,7 +267,7 @@
   function drawOrder() {
     const t = typeOf(orderAt(index()));
     root.querySelector('.order').innerHTML = `
-      <header class="${t.id}"><p>Chỉ định cấp trên số ${Math.floor(index() / DATA.perOrder) + 1}/${state.orders.length}: chỉ cho phép quốc tịch</p>
+      <header class="${t.id}"><p>Lệnh cấp trên số ${Math.floor(index() / DATA.perOrder) + 1}/${state.orders.length}: chỉ cho phép quốc tịch</p>
         <h2>${t.name}</h2><p>${t.desc}</p></header>
       <div class="req" tabindex="0" role="region" aria-label="Requirement"><h3>Requirement: ${level().title}</h3>${requirement()}</div>${legend()}`;
   }
@@ -275,7 +283,7 @@
       </article>`;
   }
 
-  // Công điện che bàn làm việc cho tới khi người chơi xác nhận, để không ai bỏ lỡ lúc đổi chỉ định.
+  // Công điện che bàn làm việc cho tới khi người chơi xác nhận, để không ai bỏ lỡ lúc đổi lệnh.
   function showOrder(fresh) {
     busy = true;
     const t = typeOf(orderAt(index()));
@@ -283,11 +291,11 @@
     root.querySelector('.stamps').classList.add('off');
     drawOrder();
     notice(`<div class="wire ${t.id}" role="dialog" aria-modal="true" aria-labelledby="wire">
-      <p class="from">${fresh ? 'Công điện khẩn' : 'Chỉ định đang có hiệu lực'} · Ban Quản lý Cửa khẩu</p>
+      <p class="from">${fresh ? 'Công điện khẩn' : 'Lệnh đang có hiệu lực'} · Ban Quản lý Cửa khẩu</p>
       <p>Người số ${from + 1} đến ${from + DATA.perOrder}: chỉ cho phép nhập cảnh quốc tịch</p>
       <h2 id="wire">${t.name}</h2>
       <button class="btn" data-act="ack">Rõ, thi hành</button>${SEAL}</div>`);
-    live.textContent = `Chỉ định mới: chỉ cho phép quốc tịch ${t.name}.`;
+    live.textContent = `Lệnh mới: chỉ cho phép quốc tịch ${t.name}.`;
   }
 
   function notice(html) {
@@ -343,7 +351,7 @@
       <section class="review"><h2>${title}${ids.length ? ` (${ids.length})` : ''}</h2>
         ${ids.length ? `<ul>${ids.map(id => { const s = statement(id); return `
           <li><p class="said">${s.text}</p>
-            <p>Quốc tịch thật: <span class="tag ${s.type}">${typeOf(s.type).name}</span>${verdict(id) === 'leaked' ? `<span class="then">Chỉ định lúc đó: ${typeOf(orderAt(state.queue.indexOf(id))).name}</span>` : ''}</p>
+            <p>Quốc tịch thật: <span class="tag ${s.type}">${typeOf(s.type).name}</span>${verdict(id) === 'leaked' ? `<span class="then">Lệnh lúc đó: ${typeOf(orderAt(state.queue.indexOf(id))).name}</span>` : ''}</p>
             <p>${s.reason}</p></li>`; }).join('')}</ul>` : `<p>${none}</p>`}
       </section>`;
     return `
@@ -358,7 +366,7 @@
           ${lesson ? '<button class="btn" data-act="exit">Về bản đồ</button>' : `<button class="btn ${ok ? '' : 'line'}" data-act="level" data-i="${next ? state.level + 1 : 0}">${next ? 'Bài tiếp theo' : 'Về bài 1'}</button>`}
         </div>
       </header>
-      <p class="headline">${denied.length ? `Bạn đã từ chối nhầm <strong>${denied.length} người</strong> đúng yêu cầu chỉ định.` : 'Bạn không từ chối nhầm ai đúng yêu cầu chỉ định.'}</p>
+      <p class="headline">${denied.length ? `Bạn đã từ chối nhầm <strong>${denied.length} người</strong> đúng yêu cầu của lệnh.` : 'Bạn không từ chối nhầm ai đúng yêu cầu của lệnh.'}</p>
       <dl class="tally">
         <div><dt>Duyệt đúng</dt><dd>${having('approved').length}</dd></div>
         <div><dt>Từ chối đúng</dt><dd>${having('refused').length}</dd></div>

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const root = document.getElementById('game');
+  const box = document.getElementById('box');   // modal requirement và danh sách đã viết
   let level;
   let found = [];     // ghi chú của các ải trước, rỗng khi mở riêng game
   // state = { list: [{ action, result, cond: id điều kiện }], done }
@@ -10,7 +11,7 @@
   let onlyFixes = null;   // màn kết quả: chỉ hiện thẻ cần xem lại. null là chưa chọn, tự bật khi có câu sai hoặc sót
   // Khung nhìn mindmap: at là số thứ tự nhánh đang mở (null là toàn cảnh), cam là vị trí và độ phóng,
   // free là người chơi đang tự kéo hoặc phóng nên không căn lại.
-  let at = null, cam = null, free = false, tall = '';
+  let at = 0, cam = null, free = false, tall = '';
 
   const save = () => SkillLab.save(state);
   const cond = id => level.conditions.find(c => c.id === id);
@@ -54,7 +55,7 @@
     render(); scrollTo(0, 0);
   }
   function restart() {
-    state = { list: [], done: false }; pick = {}; warning = ''; at = null; free = false;
+    state = { list: [], done: false }; pick = {}; warning = ''; at = 0; free = false;
     save(); SkillLab.note(null); render(); scrollTo(0, 0);
   }
   function writeNotes() {
@@ -63,7 +64,6 @@
 
   /* ---------- Vẽ ---------- */
   const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
-  let showLabels = false;
   // Requirement đầy đủ đã gắn nhãn: phần gốc từ ải 1 và phần bổ sung sau khi hỏi BA/PO. focus là id đoạn cần làm nổi.
   function paint(text, labels, focus) {
     let html = '', from = 0;
@@ -73,16 +73,67 @@
     });
     return `<p class="req">${html}${text.slice(from)}</p>`;
   }
-  function labelled(focus) {
+  function openRequirement() {
     const { requirement, labels, more } = level, used = new Set([...labels, ...more.labels].map(x => x[1]));
-    return `<details class="card given" data-labels ${showLabels ? 'open' : ''}><summary>Requirement đầy đủ, đã gắn nhãn</summary>${paint(requirement, labels, focus)}
-      <h3 class="more">Bổ sung sau khi hỏi BA/PO</h3>${paint(more.text, more.labels, focus)}
-      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul></details>`;
+    const focus = pick.cond && cond(pick.cond).card;
+    box.innerHTML = `${boxHead('Requirement đầy đủ, đã gắn nhãn')}
+      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>
+      <div class="scroll" tabindex="0">${paint(requirement, labels, focus)}<h3 class="extra">Bổ sung sau khi hỏi BA/PO</h3>${paint(more.text, more.labels, focus)}</div>`;
+    box.className = 'reading';
+    box.showModal();
+    const seg = box.querySelector('.focus');
+    if (seg) seg.scrollIntoView({ block: 'center' });
   }
-  root.addEventListener('toggle', ev => { if (ev.target.matches('[data-labels]')) showLabels = ev.target.open; }, true);
+  const boxHead = title => `<div class="head"><h2 id="box-title">${title}</h2><form method="dialog"><button class="btn line">Đóng</button></form></div>`;
+
+  // Danh sách đã viết, gom theo mindmap. filter: 'all', 'empty' (thẻ chưa có câu nào) hoặc số thứ tự nhánh.
+  function openList(filter) {
+    const all = branches(), blank = level.cards.filter(c => !written(c)).length;
+    const item = s => `<li><span>${s.action} <b>${s.result}</b> ${cond(s.cond).text}</span>${removeButton(s)}</li>`;
+    const group = (list, c) => `<div class="group-of">${c ? `<p class="from ${c.label === 'Điều kiện' ? 'cond' : 'rule'}"><b>${c.text}</b></p>` : ''}
+      ${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="hint">Chưa có scenario</p>'}</div>`;
+    const section = b => {
+      const cards = filter === 'empty' ? b.cards.filter(c => !written(c)) : b.cards;
+      if (filter === 'empty' && !cards.length) return '';
+      const loose = state.list.filter(s => !cond(s.cond).card);
+      const count = b.loose ? loose.length : b.cards.reduce((t, c) => t + written(c), 0);
+      return `<section><h3>${esc(b.name)}<span>${count} câu</span></h3>${b.loose ? group(loose) : cards.map(c => group(state.list.filter(s => cond(s.cond).card === c.id), c)).join('')}</section>`;
+    };
+    const tab = (value, text) => `<button data-filter="${value}" aria-pressed="${filter === value}">${text}</button>`;
+    const body = all.filter((b, i) => typeof filter === 'string' || filter === i).map(section).join('');
+    box.innerHTML = `${boxHead(`Các scenario đã viết (${state.list.length})`)}
+      <div class="tabs" role="group" aria-label="Lọc danh sách">${tab('all', 'Tất cả')}${tab('empty', `Thẻ chưa có scenario (${blank})`)}${all.map((b, i) => tab(i, esc(b.name))).join('')}</div>
+      <div class="scroll groups ${filter === 'all' ? 'wide' : ''}" tabindex="0">${body || '<p class="hint">Thẻ nào cũng đã có scenario.</p>'}</div>`;
+    box.className = 'listing';
+    listFilter = filter;
+    if (!box.open) box.showModal();
+  }
+  let listFilter = 'all';
+  const removeButton = s => `<button class="x" data-act="remove" data-i="${state.list.indexOf(s)}" aria-label="Xóa: ${line(s)}">✕</button>`;
+  function remove(i) { state.list.splice(i, 1); warning = ''; save(); render(); }
+  box.addEventListener('click', ev => {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const { filter, act, i } = btn.dataset;
+    if (filter !== undefined) {
+      openList(/^\d+$/.test(filter) ? Number(filter) : filter);
+      box.querySelector(`[data-filter="${filter}"]`).focus();
+    }
+    if (act === 'remove') {
+      const top = box.querySelector('.scroll').scrollTop;
+      remove(Number(i)); openList(listFilter);
+      const scroll = box.querySelector('.scroll');
+      scroll.scrollTop = top; scroll.focus({ preventScroll: true });
+    }
+  });
+
   function render() {
     const old = root.querySelector('.mine'), top = old ? old.scrollTop : 0, count = old ? old.children.length : 0;
+    // Các hàng cuộn ngang (chip, tên nhánh) giữ nguyên chỗ đang cuộn sau khi vẽ lại.
+    const left = [...root.querySelectorAll('.strip')].map(e => e.scrollLeft);
     root.innerHTML = state.done ? viewResult() : viewWork();
+    fitChips();
+    root.querySelectorAll('.strip').forEach((e, i) => { e.scrollLeft = left[i] || 0; });
     look();
     // Giữ chỗ đang cuộn trong danh sách, vừa thêm câu mới thì về đầu, vì câu mới nhất nằm trên cùng.
     const list = root.querySelector('.mine');
@@ -110,14 +161,14 @@
         ${open ? `<div class="row">${level.conditions.filter(x => x.card === c.id).map(x => chip('cond', x.id, x.text)).join('')}</div>` : ''}</li>`; }).join('');
       return `<li class="${b.loose ? 'loose' : ''}"><section class="node ${open ? 'open' : ''}" data-branch="${i}">
         <h3>${open ? esc(b.name) : `<button data-act="zoom" data-i="${i}" ${at === null ? '' : 'tabindex="-1"'}>${esc(b.name)}</button>`}</h3>
-        ${b.acts.length ? `<ul class="cards">${b.acts.map(x => `<li class="from act"><p><small>Hành vi</small><b>${x.text}</b></p></li>`).join('')}</ul>` : ''}
+        ${b.acts.length && open ? `<p class="hint">${b.acts.length} hành vi, không cần chọn điều kiện</p>` : b.acts.length ? `<ul class="cards">${b.acts.map(x => `<li class="from act"><p><small>Hành vi</small><b>${x.text}</b></p></li>`).join('')}</ul>` : ''}
         ${cards ? `<ul class="cards">${cards}</ul>` : ''}
         ${b.loose ? (open ? `<div class="row">${b.loose.map(c => chip('cond', c.id, c.text)).join('')}</div>` : '<p class="hint">Tình huống không gắn với thẻ nào</p>') : ''}
       </section></li>`;
     };
     return `
-      <nav class="tabs" aria-label="Các nhánh mindmap"><button data-act="zoom" data-i="all" aria-pressed="${at === null}">Toàn cảnh</button>
-        ${all.map((b, i) => `<button data-act="zoom" data-i="${i}" aria-pressed="${at === i}">${esc(b.name)}</button>`).join('')}
+      <nav class="tabs" aria-label="Các nhánh mindmap"><span class="strip"><button data-act="zoom" data-i="all" aria-pressed="${at === null}">Toàn cảnh</button>
+        ${all.map((b, i) => `<button data-act="zoom" data-i="${i}" aria-pressed="${at === i}">${esc(b.name)}</button>`).join('')}</span>
         <span class="tools"><button data-act="scale" data-i="out" aria-label="Thu nhỏ">−</button><button data-act="scale" data-i="in" aria-label="Phóng to">+</button></span></nav>
       <div class="board ${free ? 'free' : ''}"><div class="plane"><div class="root"><b>${level.title}</b><span>Mục tiêu: ${level.goal}</span></div>
         <ul class="branches">${all.map(node).join('')}</ul></div></div>`;
@@ -125,22 +176,48 @@
 
   function viewWork() {
     const ready = pick.action && pick.result && pick.cond;
+    const slot = (text, empty) => `<span class="slot ${text ? 'on' : ''}">${text || empty}</span>`;
+    const choices = (title, key, list) => `<div class="pick"><h2>${title}</h2><div class="chips">
+      <button class="arrow" data-act="slide" data-i="-1" aria-label="${title}: xem các lựa chọn trước">‹</button>
+      <div class="strip"><div class="row">${list.map(x => chip(key, x, x)).join('')}</div></div>
+      <button class="arrow" data-act="slide" data-i="1" aria-label="${title}: xem thêm lựa chọn">›</button></div></div>`;
     return `
-      <header><h1>Viết test scenario</h1><p>Đi từng nhánh trên mindmap: mỗi thẻ <b>điều kiện</b>, <b>ràng buộc</b> cần ít nhất một scenario. Ví dụ một câu: <b>Nạp tiền</b> + <b>thất bại</b> + <b>khi nhập sai mã PIN</b>.</p></header>
-      ${labelled(pick.cond && cond(pick.cond).card)}
-      <div class="cols">
-        <section class="card">
-          <div><h2>1. Chọn điều kiện trên mindmap</h2><p class="hint">Đây là mindmap ở ải 2, thẻ xếp sai đã được chuyển về đúng chỗ. Bấm vào một nhánh để phóng to, kéo nền để di chuyển. Điều kiện không nhắc tới trong câu thì coi như đã đạt.</p></div>
-          ${viewMap()}
-        </section>
-        <aside class="side work"><section class="card">
-          <div><h2>2. Hành động</h2><div class="row">${level.actions.map(a => chip('action', a, a)).join('')}</div></div>
-          <div><h2>3. Kết quả</h2><div class="row">${level.results.map(r => chip('result', r, r)).join('')}</div></div>
-          <div class="build"><p class="${ready ? '' : 'draft'}" aria-live="polite">${pick.action || '[Hành động]'} ${pick.result || '[kết quả]'} ${pick.cond ? cond(pick.cond).text : '[khi điều kiện]'}</p>
-            <button class="btn" data-act="add" ${ready ? '' : 'disabled'}>Thêm</button></div>${warning ? `<p class="warning" role="alert">${warning}</p>` : ''}</section>
-          <section class="card"><div class="head"><h2>Đã viết (${state.list.length})</h2><button class="btn" data-act="check" ${state.list.length ? '' : 'disabled'}>Kiểm tra</button></div>
-          ${state.list.length ? `<ol class="mine" tabindex="0" aria-label="Các scenario đã viết">${state.list.map((s, i) => `<li><span>${line(s)}</span><button class="x" data-act="remove" data-i="${i}" aria-label="Xóa: ${line(s)}">✕</button></li>`).reverse().join('')}</ol>` : '<p class="hint">Chưa có câu nào. Ghép đủ ba phần rồi bấm Thêm.</p>'}</section></aside>
+      <header class="top"><div><h1>Viết test scenario</h1><p>Mỗi thẻ <b>điều kiện</b>, <b>ràng buộc</b> trên mindmap cần ít nhất một scenario. Điều kiện không nhắc tới trong câu thì coi như đã đạt.</p></div>
+        <button class="btn line" data-act="requirement">Xem requirement</button></header>
+      <div class="cols desk">
+        <div class="left">
+          <section class="card compose">
+            ${choices('1. Hành động', 'action', level.actions)}
+            ${choices('2. Kết quả', 'result', level.results)}
+            <div class="build"><p aria-live="polite">${slot(pick.action, 'Hành động')} ${slot(pick.result, 'kết quả')} ${slot(pick.cond && cond(pick.cond).text, 'chọn điều kiện ở mindmap bên dưới')}</p>
+              <button class="btn" data-act="add" ${ready ? '' : 'disabled'}>Thêm</button></div>${warning ? `<p class="warning" role="alert">${warning}</p>` : ''}</section>
+          <section class="card map"><div class="head"><h2>3. Điều kiện trên mindmap</h2><p class="hint">Bấm vào một nhánh để mở, kéo nền để di chuyển</p></div>
+            ${viewMap()}</section>
+        </div>
+        <section class="card written"><div class="head"><h2>Đã viết (${state.list.length})</h2><button class="btn line" data-act="list" ${state.list.length ? '' : 'disabled'}>Mở rộng</button></div>
+          ${state.list.length ? `<ol class="mine" tabindex="0" aria-label="Các scenario đã viết">${state.list.map(s => `<li><span>${line(s)}</span>${removeButton(s)}</li>`).reverse().join('')}</ol>` : '<p class="hint mine">Chưa có câu nào. Ghép đủ ba phần rồi bấm Thêm.</p>'}
+          <button class="btn" data-act="check" ${state.list.length ? '' : 'disabled'}>Kiểm tra</button></section>
       </div>`;
+  }
+
+  // Chip xuống tối đa 2 dòng. Nhiều hơn thì nới hàng chip rộng ra cho vừa 2 dòng rồi cuộn ngang.
+  function fitChips() {
+    root.querySelectorAll('.chips').forEach(chips => {
+      const strip = chips.querySelector('.strip'), row = strip.firstElementChild, [prev, next] = chips.querySelectorAll('.arrow');
+      chips.classList.remove('over'); row.style.width = '';
+      const lines = () => new Set([...row.children].map(c => c.offsetTop)).size;
+      if (lines() <= 2) return;
+      chips.classList.add('over');
+      let low = strip.clientWidth, high = [...row.children].reduce((t, c) => t + c.offsetWidth + 9, 0);
+      while (high - low > 4) {
+        const mid = (low + high) / 2;
+        row.style.width = mid + 'px';
+        if (lines() <= 2) high = mid; else low = mid;
+      }
+      row.style.width = Math.ceil(high) + 'px';
+      const edges = () => { prev.disabled = strip.scrollLeft < 2; next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 2; };
+      strip.addEventListener('scroll', edges); edges();
+    });
   }
 
   /* ---------- Khung nhìn mindmap ---------- */
@@ -150,17 +227,20 @@
     const board = root.querySelector('.board');
     if (!board) { cam = null; return; }
     const plane = board.firstElementChild, W = board.clientWidth;
+    plane.classList.remove('move'); plane.style.transform = '';   // đo ở cỡ gốc
     plane.style.setProperty('--w', Math.min(780, W - 24) + 'px');
     board.style.height = '';
-    if (free && cam) { if (tall) board.style.height = tall; return put(plane, cam); }
+    if (free && cam) { if (tall) board.style.height = tall; board.classList.add('free'); return put(plane, cam); }
     const old = cam, home = plane.getBoundingClientRect();
-    const box = (at === null ? plane : plane.querySelector('.node.open')).getBoundingClientRect();
+    const view = (at === null ? plane : plane.querySelector('.node.open')).getBoundingClientRect();
     // Màn hình hẹp: khung cao theo nhánh đang mở, để chữ không bị thu nhỏ.
-    tall = at !== null && W < 560 ? `${box.height * (W - 24) / box.width + 24}px` : '';
+    tall = at !== null && W < 560 ? `${view.height * (W - 24) / view.width + 24}px` : '';
     board.style.height = tall;
-    const H = board.clientHeight;
-    const k = Math.min((W - 24) / box.width, (H - 24) / box.height, at === null ? 1 : 1.15);
-    cam = { k, x: W / 2 - (box.left - home.left + box.width / 2) * k, y: H / 2 - (box.top - home.top + box.height / 2) * k };
+    const H = board.clientHeight, fit = Math.min((W - 24) / view.width, (H - 24) / view.height, at === null ? 1 : 1.15);
+    // Nhánh đang mở không thu nhỏ quá mức đọc được. Nhánh cao hơn khung thì canh từ đầu nhánh, phần dưới kéo để xem.
+    const k = at === null ? fit : Math.max(fit, Math.min(0.85, (W - 24) / view.width)), cut = view.height * k > H - 23;
+    board.classList.toggle('cut', cut);
+    cam = { k, x: W / 2 - (view.left - home.left + view.width / 2) * k, y: cut ? 12 - (view.top - home.top) * k : H / 2 - (view.top - home.top + view.height / 2) * k };
     if (old) { put(plane, old); plane.getBoundingClientRect(); plane.classList.add('move'); }
     put(plane, cam);
   }
@@ -170,6 +250,15 @@
     hold(board); put(board.firstElementChild, cam);
   }
   function hold(board) { free = true; board.classList.add('free'); board.firstElementChild.classList.remove('move'); }
+  function shift(board, dy) { hold(board); cam = { ...cam, y: cam.y - dy }; put(board.firstElementChild, cam); }
+  // Dùng bàn phím tới một điều kiện đang bị khuất thì đưa nó vào khung.
+  root.addEventListener('focusin', ev => {
+    const board = ev.target.matches('.chip') && ev.target.closest('.board');
+    if (!board) return;
+    const b = board.getBoundingClientRect(), c = ev.target.getBoundingClientRect();
+    if (c.bottom > b.bottom) shift(board, c.bottom - b.bottom + 12);
+    else if (c.top < b.top) shift(board, c.top - b.top - 12);
+  });
   function zoomTo(i) { at = i; free = false; render(); }
 
   let drag = null, dragged = false;
@@ -177,7 +266,7 @@
     dragged = false;
     const board = ev.target.closest('.board');
     // Cảm ứng: vuốt dọc để cuộn trang, chỉ kéo được mindmap sau khi đã tự phóng to.
-    if (board && ev.button === 0 && (ev.pointerType === 'mouse' || free)) drag = { board, x: ev.clientX, y: ev.clientY, cam };
+    if (board && ev.button === 0 && (ev.pointerType === 'mouse' || free || board.matches('.cut'))) drag = { board, x: ev.clientX, y: ev.clientY, cam };
   });
   addEventListener('pointermove', ev => {
     if (!drag) return;
@@ -190,12 +279,21 @@
   ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { drag = null; }));
   root.addEventListener('wheel', ev => {
     const board = ev.target.closest('.board');
-    if (!board || !ev.ctrlKey) return;
-    ev.preventDefault();
+    if (!board) return;
     const b = board.getBoundingClientRect();
+    if (!ev.ctrlKey) {
+      // Nhánh dài hơn khung: lăn chuột xem tiếp nhánh, tới mép thì trang cuộn như thường.
+      const n = board.matches('.cut') && board.querySelector('.node.open').getBoundingClientRect();
+      const dy = !n ? 0 : ev.deltaY > 0 ? Math.min(ev.deltaY, n.bottom - b.bottom + 12) : Math.max(ev.deltaY, n.top - b.top - 12);
+      if (dy * ev.deltaY > 0) { ev.preventDefault(); shift(board, dy); }
+      return;
+    }
+    ev.preventDefault();
     zoomBy(ev.deltaY < 0 ? 1.1 : 1 / 1.1, ev.clientX - b.left, ev.clientY - b.top);
   }, { passive: false });
-  addEventListener('resize', () => { if (level && !state.done) { free = false; cam = null; look(); } });
+  function refit() { if (level && !state.done) { fitChips(); look(); } }
+  addEventListener('resize', () => { free = false; cam = null; refit(); });
+  document.fonts.addEventListener('loadingdone', refit);   // chữ đổi bề rộng khi font nạp xong
 
   function viewResult() {
     const n = right(), all = needed().length, need = Math.ceil(all * DATA.passRate), pass = n >= need;
@@ -255,7 +353,10 @@
     }
     if (act === 'scale') { const b = root.querySelector('.board'); zoomBy(i === 'in' ? 1.25 : 0.8, b.clientWidth / 2, b.clientHeight / 2); }
     if (act === 'add') add();
-    if (act === 'remove') { state.list.splice(Number(i), 1); warning = ''; save(); render(); }
+    if (act === 'remove') remove(Number(i));
+    if (act === 'requirement') openRequirement();
+    if (act === 'list') openList('all');
+    if (act === 'slide') { const strip = btn.parentElement.querySelector('.strip'); strip.scrollBy({ left: i * strip.clientWidth * 0.8, behavior: 'smooth' }); }
     if (act === 'check') check();
     if (act === 'only') { onlyFixes = !!i; render(); root.querySelector('.views [aria-pressed=true]').focus(); }
     if (act === 'restart') restart();
