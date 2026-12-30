@@ -7,6 +7,11 @@
 const SAP={ten:'Nạp tiền điện thoại',gia:1000,phu:2000,kien:3,noi:.61,thach:{tu:4,tile:.5,dam:1000,khong:2000,sai:3000}, // mỗi con có 'tile' khả năng bị rủ cược, tung riêng để không đếm được; đoán 'hết' mà sai thì trả thêm 'sai'; gạch từ 4 từ trở lên thì bà đố. Đoán đúng 'hết' phải thưởng nhiều hơn 'dam', để chừa sẵn một từ dễ không có lợi
 
 req:'Để người dùng nạp tiền điện thoại nhanh mà không cần ra cửa hàng, người dùng ví đã xác thực tài khoản có thể nạp tiền cho số di động của mình hoặc của người khác. Người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ. Tổng tiền nạp tối đa 2.000.000đ mỗi ngày. Giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán. Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.',
+// labels: các đoạn đã gắn nhãn ở ải 1, [nhãn, đoạn nguyên văn], giống games/gan-nhan/data.js. Chỉ để tô màu requirement.
+labels:[['Mục tiêu','nạp tiền điện thoại nhanh mà không cần ra cửa hàng'],['Đối tượng','người dùng ví'],['Điều kiện','đã xác thực tài khoản'],
+  ['Đối tượng','số di động'],['Ràng buộc','của mình hoặc của người khác'],['Hành vi','chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
+  ['Ràng buộc','10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ'],['Ràng buộc','Tổng tiền nạp tối đa 2.000.000đ mỗi ngày'],
+  ['Đối tượng','Giao dịch'],['Điều kiện','khi số dư ví đủ để thanh toán'],['Hành vi','trừ tiền ví và gửi thông báo cho người dùng']],
 ca:[
  {id:'du',ghi:'sc-sd-less',mau:'Nạp tiền thất bại khi số dư nhỏ hơn mệnh giá',
   tu:[['Người dùng'],['nạp tiền','n'],['điện thoại','dt'],['sẽ'],['bị'],['thất bại','r'],['khi','k'],['số dư','sd'],['hiện có'],['trong','tr'],['ví','vi'],['nhỏ hơn','ss'],['mệnh giá','mg'],['đã chọn','ch']],

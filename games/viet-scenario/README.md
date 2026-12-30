@@ -19,7 +19,7 @@ Mindmap nằm trong một khung nhìn:
 - **Mở một nhánh:** bấm vào nhánh hoặc tên nhánh phía trên khung. Khung phóng tới nhánh đó và hiện các điều kiện để chọn.
 - **Tự di chuyển:** kéo nền, nút − và +, hoặc Ctrl + lăn chuột. Trên màn hình cảm ứng, vuốt dọc vẫn cuộn trang cho tới khi bấm − hoặc +.
 
-Phía trên là requirement đã gắn nhãn, kế thừa từ ải 1, bấm để mở. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
+Phía trên là requirement đã gắn nhãn, kế thừa từ ải 1, bấm để mở: chỉ tô màu, tên nhãn nằm ở chú thích bên dưới. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
 
 ## Thắng, thua và tính điểm
 

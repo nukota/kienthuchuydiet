@@ -29,15 +29,14 @@
   let showLabels = true;
   // Requirement đã gắn nhãn ở ải 1. focus là id đoạn cần làm nổi.
   function labelled(focus) {
-    const text = level.requirement, fixed = id => ['miss', 'wrong'].includes((found.find(n => n.id === id) || {}).mark);
+    const text = level.requirement;
     let html = '', at = 0;
     level.labels.map(([id, label, quote]) => ({ id, label, quote, from: text.indexOf(quote) })).sort((a, b) => a.from - b.from).forEach(s => {
-      html += text.slice(at, s.from) + `<span class="seg ${LABELS[s.label]} ${fixed(s.id) ? 'fixed' : ''} ${s.id === focus ? 'focus' : ''}">${s.quote}<b>${s.label}</b></span>`;
+      html += text.slice(at, s.from) + `<span class="seg ${LABELS[s.label]} ${s.id === focus ? 'focus' : ''}" title="${s.label}">${s.quote}</span>`;
       at = s.from + s.quote.length;
     });
-    const n = level.labels.filter(([id]) => fixed(id)).length;
     return `<details class="card given" data-labels ${showLabels ? 'open' : ''}><summary>Requirement đã gắn nhãn ở ải 1</summary><p class="req">${html}${text.slice(at)}</p>
-      ${n ? `<p class="hint"><span class="fixed">Gạch chân đứt</span>: ${n} đoạn bạn bỏ sót hoặc gắn sai, đã được sửa lại cho đúng.</p>` : ''}</details>`;
+      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => level.labels.some(x => x[1] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul></details>`;
   }
   root.addEventListener('toggle', ev => { if (ev.target.matches('[data-labels]')) showLabels = ev.target.open; }, true);
 

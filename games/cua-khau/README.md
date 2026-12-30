@@ -58,6 +58,7 @@ Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi li
 - `data.js`: các con số chỉnh độ khó, tên người, câu thoại, rồi tới `types` và `levels`. Thêm bài bằng cách thêm một phần tử vào `levels`:
   - `id`, `title`: mã và tên bài. Không đổi `id` sau khi đã có người chơi, vì điểm tốt nhất lưu theo `id`.
   - `requirement`: mỗi phần tử là một đoạn văn.
+  - `labels` (không bắt buộc): các đoạn đã gắn nhãn ở ải Gắn nhãn, để tô màu trong requirement. Tên nhãn không chen vào câu mà nằm ở chú thích màu bên dưới. Phải trùng nguyên văn.
   - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần đúng 6 mệnh đề (bằng `perOrder`).
   - `about` (không bắt buộc): `id` của ý trong `games/gan-nhan/data.js` mà mệnh đề nói tới, để gắn mệnh đề vào ý đó.
 - Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `viewIntro` trong `main.js`.
