@@ -197,8 +197,8 @@ main.fin .after{order:2}main.fin .ctl{order:3}main.fin .req{order:4}
 .btn{background:#2459C4;border-color:#2459C4;color:#fff}.btn:hover{background:#1B4699}.btn.sec{background:#fff;color:#2459C4}.btn.sec:hover{background:#E6EEFD}
 @media (min-width:900px){main.play{align-content:start}}
 /* Requirement tô màu theo nhãn ở ải 1, kèm chú thích */
-.req .goal{--b:#E8DEFC;--n:#5A35A6}.req .target{--b:#C9EEEE;--n:#0D5E63}.req .act{--b:#CFE2FF;--n:#1B4B97}.req .cond{--b:#FFE79A;--n:#6B4700}.req .rule{--b:#FFD0E0;--n:#8F1C4B}
-.seg{padding:1px 3px;border-bottom:2px solid var(--n);border-radius:4px;background:var(--b);color:#1B2550;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.req .goal{--b:#F1EBFD;--n:#5A35A6}.req .target{--b:#DFF5F5;--n:#0D5E63}.req .act{--b:#E2EEFF;--n:#1B4B97}.req .cond{--b:#FFF1C2;--n:#6B4700}.req .rule{--b:#FFE3EC;--n:#8F1C4B}
+.seg{padding:1px 3px;border-radius:4px;background:var(--b);color:#1B2550;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .req .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 2px;padding:9px 0 0;border-top:2px solid #CBDCF0;list-style:none;color:#1B2550;font-size:13px;font-weight:600}
-.req .legend li{display:flex;align-items:center;gap:6px;margin:0}.req .legend li::before{content:"";width:18px;height:13px;border-radius:3px;border-bottom:3px solid var(--n);background:var(--b)}
+.req .legend li{display:flex;align-items:center;gap:6px;margin:0}.req .legend li::before{content:"";width:18px;height:13px;border-radius:3px;border:1px solid var(--n);background:var(--b)}
 .req .seg{line-height:1.75}

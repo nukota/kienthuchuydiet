@@ -175,12 +175,12 @@ kbd{position:absolute;top:6px;right:6px;min-width:22px;padding:0 5px;border-radi
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}.boom .flash,.boom .blast{display:none}}
 /* Requirement đã gắn nhãn, kế thừa từ ải 1 */
-.goal{--b:#E8DEFC;--n:#5A35A6}.object{--b:#C9EEEE;--n:#0D5E63}.act{--b:#CFE2FF;--n:#1B4B97}.cond{--b:#FFE79A;--n:#6B4700}.rule{--b:#FFD0E0;--n:#8F1C4B}
+.goal{--b:#F1EBFD;--n:#5A35A6}.object{--b:#DFF5F5;--n:#0D5E63}.act{--b:#E2EEFF;--n:#1B4B97}.cond{--b:#FFF1C2;--n:#6B4700}.rule{--b:#FFE3EC;--n:#8F1C4B}
 .labelled{line-height:2}
-.seg{padding:1px 3px;border-bottom:2px solid var(--n);border-radius:4px;background:var(--b);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.seg{padding:1px 3px;border-radius:4px;background:var(--b);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* Chú thích màu nhãn */
 .legend{flex:none;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:8px 18px 10px;border-top:2px solid var(--line);list-style:none;font-size:14px;font-weight:600}
-.legend li{display:flex;align-items:center;gap:6px}.legend li::before{content:"";width:22px;height:15px;border-radius:3px;border-bottom:3px solid var(--n);background:var(--b)}
+.legend li{display:flex;align-items:center;gap:6px}.legend li::before{content:"";width:22px;height:15px;border-radius:3px;border:1px solid var(--n);background:var(--b)}
 @media (max-width:700px){.legend{gap:3px 12px;padding:6px 14px 8px;font-size:12.500px}}
 .sheet:not(.order)>.legend{margin-top:12px;padding:10px 0 0}
 .order .labelled{line-height:1.72}.order .req{padding-bottom:6px}
