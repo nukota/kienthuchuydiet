@@ -28,7 +28,7 @@ Khi bác bỏ phải chọn đúng loại lỗi, rồi nêu căn cứ:
 | Sai nghiệp vụ | Chọn một điều luật |
 | Nằm ngoài requirement | Không cần, chọn đúng loại lỗi là được tính luôn |
 
-Cuối mỗi cấp là phần tuyên án: chọn đúng và đủ các rule chưa có scenario nào kiểm tra. Màn hình rộng hiện bộ scenario bên trái, câu hỏi bên phải và đứng yên khi cuộn, để đối chiếu. Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`.
+Cuối mỗi cấp là phần tuyên án: chọn đúng và đủ các rule chưa có scenario nào kiểm tra. Màn hình rộng chia hai cột: bên trái là người khai, lời khai và các lựa chọn, bên phải là bộ luật và biên bản lời khai, đứng yên khi cuộn để đối chiếu. Màn hình hẹp dồn thành một cột. Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`.
 
 Khi nêu căn cứ, người chơi bấm thẳng vào điều luật (hoặc lời khai cũ) ở cột bên cạnh.
 

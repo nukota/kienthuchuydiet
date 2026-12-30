@@ -9,10 +9,20 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ========== HIỆU ỨNG ========== */
-// Gõ búa một nhịp rồi mới tính kết quả.
-function knock() {
-  document.querySelectorAll('.gavel').forEach(g => { g.classList.remove('hit'); void g.getBoundingClientRect(); g.classList.add('hit'); });
-  if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+// Búa lớn giơ lên rồi giáng xuống ngay trên tờ lời khai. fn chạy sau khi búa chạm đế (nhịp của .slam trong style.css).
+const HIT = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 500;
+function knock(fn) {
+  const at = document.querySelector('.scen') || document.querySelector('.ctl'), room = document.querySelector('.gavel');
+  if (HIT && at) {
+    const r = at.getBoundingClientRect(), o = document.createElement('div');
+    o.className = 'slam'; o.innerHTML = SLAM;
+    o.style.left = r.left + r.width / 2 + 'px';
+    o.style.top = Math.min(Math.max(r.top + Math.min(r.height, 260) / 2, 190), innerHeight - 150) + 'px';
+    document.body.appendChild(o); setTimeout(() => o.remove(), 1250);
+    if (room) room.classList.add('up');
+    setTimeout(() => { const p = document.querySelector('main.play'); if (p) p.classList.add('jolt'); if (navigator.vibrate) try { navigator.vibrate([35, 30, 15]); } catch (e) {} }, HIT);
+  }
+  later(fn, HIT && HIT + 260);
 }
 function breakHeart() {
   const h = document.querySelector('.hearts'); if (h) { const r = h.getBoundingClientRect(); const b = document.createElement('span'); b.className = 'heartbreak'; b.innerHTML = IC.broken; b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = r.bottom + 'px'; document.body.appendChild(b); setTimeout(() => b.remove(), 1100); }
@@ -26,9 +36,9 @@ function loseHeart() { S.hearts = Math.max(0, S.hearts - 1); S.laugh = true; set
 function progHtml() {
   const n = C().sc.length, nodes = Array.from({length: n + 1}, (_, k) => {
     const l = S.log[k], now = !l && k === S.i, name = k < n ? `Lời khai ${k + 1}` : 'Tuyên án';
-    return `<li class="${l ? (l.ok ? 'y' : 'n') : now ? 'on' : ''}" aria-label="${name}${l ? (l.ok ? ': đúng' : ': sai') : now ? ': đang xem' : ''}">${l ? (l.ok ? IC.ok : IC.no) : k < n ? k + 1 : 'Tuyên án'}</li>`;
+    return `<li class="${l ? (l.ok ? 'y' : 'n') : now ? 'on' : ''}" aria-label="${name}${l ? (l.ok ? ': đúng' : ': sai') : now ? ': đang xem' : ''}">${l ? (l.ok ? IC.ok : IC.no) : k < n ? '' : IC.gavel}</li>`;
   });
-  return `<ol class="prog" aria-label="Tiến độ">${nodes.join('')}</ol>`;
+  return `<ol class="prog" aria-label="Lộ trình lời khai">${nodes.join('')}</ol>`;
 }
 function topBar() {
   const play = S.screen === 'play';
@@ -46,6 +56,8 @@ function render(anim) {
   const {act, v} = (document.activeElement || document.body).dataset;
   document.getElementById('app').innerHTML = topBar() + ({intro: vIntro, tiers: vTiers, play: vPlay, end: vEnd, final: vFinal})[S.screen](anim);
   if (top) document.querySelector('.colR').scrollTop = top;
+  // Biên bản tự cuộn tới dòng vừa ghi.
+  const rec = document.querySelector('.after .al'); if (rec && S.phase !== 'final') rec.scrollTop = rec.scrollHeight;
   const same = act && document.querySelector(`[data-act="${act}"]${v == null ? '' : `[data-v="${v}"]`}`);
   if (same) same.focus({preventScroll: true});
   shown = {at, say: S.say};
@@ -69,12 +81,11 @@ const sealHtml = (ok, fresh) => `<span class="seal ${ok ? 'yes' : 'no'} ${fresh 
 function afterList(c, n, title, sub) {
   const DROP = {dup: 'Đã loại: trùng', mis: 'Đã loại: nằm ngoài requirement'};
   const list = c.sc.slice(0, n == null ? c.sc.length : n);
-  if (!list.length) return '';
-  return `<div class="after"><div class="ah">${title || 'Biên bản lời khai'} <span class="mut sm">${sub || '(đã sửa theo đáp án)'}</span></div>${list.map((x, k) => {
+  return `<section class="after"><h2 class="ah">${title || 'Biên bản lời khai'} <span class="mut sm">${sub || '(đã sửa theo đáp án)'}</span></h2><div class="al" tabindex="0" role="group" aria-label="Các lời khai đã xét">${list.map((x, k) => {
     const I = x.issue, drop = I && DROP[I.type], cc = I && I.fixC ? I.fixC : x.C, rr = I && I.fixR ? I.fixR : x.R;
     const tag = drop ? `<span class="tg drop">${drop}</span>` : I ? '<span class="tg fix">Đã sửa</span>' : '';
     return `<div class="ai ${drop ? 'dropped' : ''}"><span class="an">${k + 1}</span><div>${sent(x.A, cc, rr, 'ac')}${tag}</div></div>`;
-  }).join('')}</div>`;
+  }).join('') || '<p class="none">Chưa có lời khai nào được ghi.</p>'}</div></section>`;
 }
 // Requirement chỉ tô màu theo nhãn, tên nhãn nằm ở chú thích bên dưới.
 const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
@@ -98,7 +109,7 @@ function vPlay(anim) {
   let ctl = '';
   if (S.phase === 'pitch') ctl = `<div class="two"><button class="big agree" data-act="agree">${IC.stamp}Chấp nhận</button><button class="big object" data-act="object">${IC.gavel}Bác bỏ</button></div>`;
   else if (S.phase === 'type') ctl = `<span class="ask">Bác bỏ vì lỗi gì?</span><div class="opts kinds">${Object.entries(TYPES).map(([k, t]) => `<button class="opt ty-${k}" data-act="type" data-v="${k}"><strong>${t.name}</strong><span class="d">${esc(t.d)}</span></button>`).join('')}</div>`;
-  else if (S.phase === 'ev') ctl = `<div class="claim ty-${S.pick}"><span>Tòa bác bỏ vì lỗi</span><strong>${TYPES[S.pick].name}</strong></div>`;
+  else if (S.phase === 'ev') ctl = `<div class="claim ty-${S.pick}"><span>Tòa bác bỏ vì lỗi</span><strong>${TYPES[S.pick].name}</strong><span class="todo">${S.pick === 'dup' ? 'Chọn lời khai bị trùng.' : 'Chọn căn cứ ngay trong bộ luật.'}</span></div>`;
   else if (S.phase === 'final') ctl = c.final.multi
     ? `<span class="ask">Tuyên án: chọn TẤT CẢ rule chưa có lời khai nào kiểm tra</span><span class="sm mut">Phải chọn đúng và đủ. Thiếu một câu hoặc chọn thừa một câu đều tính là sai, mất 1 tim.</span><div class="opts">${c.final.opts.map((t, k) => `<button class="opt ${S.sel.includes(k) ? 'on' : ''}" data-act="sel" data-v="${k}"><span class="cb" aria-hidden="true">${IC.ok}</span><span><strong>${esc(t)}</strong></span></button>`).join('')}</div><button class="big object" data-act="fin" data-v="-1" ${S.sel.length ? '' : 'disabled'}>${IC.gavel}Tuyên án</button>`
     : `<span class="ask">Tuyên án: độ phủ</span><div class="opts">${c.final.opts.map((t, k) => `<button class="opt" data-act="fin" data-v="${k}"><span><strong>${esc(t)}</strong></span></button>`).join('')}</div>`;
@@ -117,9 +128,10 @@ function vPlay(anim) {
       : ['Lời khai sai với điều nào?', '', reqItems((r, k) => `<button class="opt" data-act="ev" data-v="${k}">${num(k)}<span>${r}</span></button>`)];
     board = `<section class="board"><h2>${IC.book}Chỉ ra căn cứ</h2><div class="bb"><span class="ask">${ask}</span>${hint && `<span class="sm mut">${hint}</span>`}<div class="opts">${opts}</div>${S.pick === 'miss' ? `<button class="big object" data-act="evok" ${S.evSel.length ? '' : 'disabled'}>Chốt căn cứ</button>` : legend(S.pick === 'dup' ? [] : c.labels)}</div></section>`;
   }
-  // Câu chốt: biên bản bên trái, câu hỏi bên phải đứng yên khi cuộn, để đối chiếu từng rule.
-  if (S.phase === 'final') return `<main class="play fin">${room}<div class="colL">${afterList(c)}${req}</div><div class="colR"><div class="ctl">${ctl}</div></div></main>`;
-  return `<main class="play ph-${S.phase}">${room}<div class="colL">${card}<div class="ctl">${ctl}</div></div><div class="colR">${board}${board && S.pick !== 'dup' ? '' : req}${board ? '' : afterList(c, seen, 'Biên bản lời khai', `(${seen}/${c.sc.length}, đã sửa theo đáp án)`)}</div></main>`;
+  // Cột 1: người khai, lời khai và lựa chọn. Cột 2 để đối chiếu: bộ luật (hoặc bảng chọn căn cứ) và biên bản.
+  const record = fin && S.phase === 'final' ? afterList(c) : afterList(c, seen, 'Biên bản lời khai', `(${seen}/${c.sc.length}, đã sửa theo đáp án)`);
+  const side = S.phase === 'final' ? record + req : `${board}${board && S.pick !== 'dup' ? '' : req}${board ? '' : record}`;
+  return `<main class="play ph-${S.phase} ${S.phase === 'final' ? 'fin' : ''}"><div class="colL">${room}${card}<div class="ctl">${ctl}</div></div><div class="colR">${side}</div></main>`;
 }
 function vEnd() {
   const c = C(), rows = S.log.map((l, i) => l && {l, i}).filter(Boolean), caught = rows.filter(r => r.l.ok).length;
@@ -186,10 +198,9 @@ function agree() {
   else { loseHeart(); done(false, `Để lọt lỗi ${TYPES[s.issue.type].name}`, esc(s.why), s.escaped, false); }
 }
 function object() {
-  knock();
   const s = SC();
-  if (!s.issue) { later(() => { loseHeart(); done(false, 'Bác bỏ nhầm', `Lời khai này ổn. ${esc(s.why)}`, rnd(LINES.wrongObj), false); }, 450); }
-  else later(() => { S.phase = 'type'; S.say = 'Thưa tòa, lỗi gì ạ?'; S.sweat = true; render(); document.querySelector('.ctl').scrollIntoView({block: 'nearest'}); }, 450);
+  if (!s.issue) { knock(() => { loseHeart(); done(false, 'Bác bỏ nhầm', `Lời khai này ổn. ${esc(s.why)}`, rnd(LINES.wrongObj), false); }); }
+  else knock(() => { S.phase = 'type'; S.say = 'Thưa tòa, lỗi gì ạ?'; S.sweat = true; render(); document.querySelector('.ctl').scrollIntoView({block: 'nearest'}); });
 }
 function pickType(t) {
   const s = SC();
@@ -197,11 +208,11 @@ function pickType(t) {
   S.score += PT.type; S.pick = t;
   if (t === 'mis') return pickEv('none');
   S.phase = 'ev'; S.say = 'Căn cứ vào đâu ạ? Xin tòa chỉ rõ.'; render();
-  document.querySelector('.board').scrollIntoView({block: innerWidth < 900 ? 'start' : 'nearest'});
+  if (innerWidth < 900) document.querySelector('.board').scrollIntoView({block: 'start'});
 }
 function pickEv(v) {
   const s = SC(), ev = s.issue.ev, ok = v === 'multi' ? S.evSel.length === ev.length && ev.every(x => S.evSel.includes(x)) : ev.includes(/^\d+$/.test(v) ? +v : v);
-  if (ok) { S.score += PT.ev; S.wreck++; knock(); later(() => done(true, `Bác bỏ đúng lỗi ${TYPES[s.issue.type].name}! +${PT.type + PT.ev}`, esc(s.why), s.caught, true), 450); }
+  if (ok) { S.score += PT.ev; S.wreck++; knock(() => done(true, `Bác bỏ đúng lỗi ${TYPES[s.issue.type].name}! +${PT.type + PT.ev}`, esc(s.why), s.caught, true)); }
   else { loseHeart(); done(false, 'Căn cứ không đúng', esc(s.why), rnd(LINES.badEv), false); }
 }
 // Căn cứ của một scenario: các câu requirement và scenario được nhắc tới
@@ -231,9 +242,9 @@ function finRows(f, pick) {
 function pickFinal(k) {
   const f = C().final, pick = f.multi ? S.sel.slice().sort() : [k], ok = pick.length === f.ok.length && f.ok.every(x => pick.includes(x));
   S.log[C().sc.length] = {ok, label: ok ? 'Phát hiện chỗ thiếu độ phủ' : 'Bỏ sót chỗ thiếu độ phủ', why: f.why, pick};
-  if (ok) { S.score += PT.final; knock(); later(() => { S.flip = true; S.laugh = false; S.fb = {ok, title: `Tuyên án đúng! +${PT.final}`, why: finRows(f, pick)}; S.say = f.caught; S.sweat = true; S.phase = 'fb'; render(); scrollTo(0, 0); }, 450); }
+  if (ok) { S.score += PT.final; knock(() => { S.flip = true; S.laugh = false; S.fb = {ok, title: `Tuyên án đúng! +${PT.final}`, why: finRows(f, pick)}; S.say = f.caught; S.sweat = true; S.phase = 'fb'; render(); scrollTo(0, 0); }); }
   else { const miss = f.ok.filter(x => !pick.includes(x)), extra = pick.filter(x => !f.ok.includes(x));
-    loseHeart(); S.fb = {ok, title: miss.length && !extra.length ? `Chọn chưa đủ: còn sót ${miss.length} rule` : !miss.length ? `Chọn thừa ${extra.length} rule đã có lời khai` : 'Chọn chưa đúng', why: '<span class="sm">Có ' + f.ok.length + ' rule chưa có lời khai kiểm tra.</span>' + finRows(f, pick)}; S.say = f.escaped; S.sweat = false; S.phase = 'fb'; render(); scrollTo(0, 0); shake(); }
+    knock(() => { loseHeart(); S.fb = {ok, title: miss.length && !extra.length ? `Chọn chưa đủ: còn sót ${miss.length} rule` : !miss.length ? `Chọn thừa ${extra.length} rule đã có lời khai` : 'Chọn chưa đúng', why: '<span class="sm">Có ' + f.ok.length + ' rule chưa có lời khai kiểm tra.</span>' + finRows(f, pick)}; S.say = f.escaped; S.sweat = false; S.phase = 'fb'; render(); scrollTo(0, 0); shake(); }); }
 }
 function next() {
   const c = C();

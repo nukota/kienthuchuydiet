@@ -63,11 +63,17 @@ const SCALES_ART = `<svg class="art" viewBox="0 0 100 100" aria-hidden="true">${
 // Tường gỗ, cột và huy hiệu. Vẽ nhạt để không tranh chỗ với lời khai.
 const panel = x => `<path d="M${x} 24h96v76H${x}z" fill="none" stroke="var(--trim)" stroke-width="3"/><path d="M${x + 9} 33h78v58H${x + 9}z" fill="none" stroke="var(--trim)" stroke-width="1.500"/>`;
 const column = x => `<path d="M${x} 14h44v106H${x}z" fill="#F4ECDB"/><path d="M${x + 9} 24v90M${x + 18} 24v90M${x + 27} 24v90M${x + 36} 24v90" stroke="var(--trim)" stroke-width="2.500"/><path d="M${x - 7} 4h58v12H${x - 7}zM${x - 5} 114h54v8H${x - 5}z" fill="#E6D8BC"/>`;
-const COURT = `<svg class="court" viewBox="0 0 1280 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${[16, 126, 236, 346, 456, 566, 676].map(panel).join('')}
-  <path d="M0 122h1280v38H0z" fill="#B99B77"/><path d="M0 122h1280" stroke="#8F7050" stroke-width="4"/><path d="M0 134h1280" stroke="#A98A65" stroke-width="2"/>${column(806)}${column(1030)}
-  <circle cx="940" cy="66" r="47" fill="#F4ECDB" stroke="#B08A45" stroke-width="4"/><g transform="translate(906 30) scale(.68)">${scales('#A07C38')}</g></svg>`;
-// Búa nằm trên đế, lớp hit cho gõ đúng một nhịp.
-const GAVEL = `<svg class="gavel" viewBox="0 0 190 130" aria-hidden="true"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 108h92v14H12z" fill="#6E4A30"/><path d="M22 98h72v10H22z" fill="#8C6242"/><g class="mallet"><path d="M84 64l92 22-3 11-92-22z" fill="#A67A52"/><g transform="rotate(13 58 64)"><path d="M26 42h64v46H26z" fill="#8C6242"/><path d="M36 42v46M80 42v46" stroke="#C9A24F" stroke-width="5"/><path d="M26 42h64v46H26z" fill="none"/></g></g></g></svg>`;
+const COURT = `<svg class="court" viewBox="0 0 700 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(0 6)">${[14, 124, 234, 344].map(panel).join('')}</g>
+  <path d="M0 130h700v42H0z" fill="#B99B77"/><path d="M0 130h700" stroke="#8F7050" stroke-width="4"/><path d="M0 143h700" stroke="#A98A65" stroke-width="2"/><g transform="translate(0 8)">${column(462)}${column(650)}</g>
+  <circle cx="580" cy="50" r="38" fill="#F4ECDB" stroke="#B08A45" stroke-width="4"/><g transform="translate(552 20) scale(.56)">${scales('#A07C38')}</g></svg>`;
+// Búa và đế gõ. Trục xoay của .mallet ở cuối cán (400, 206), xem style.css.
+const GAVEL_PARTS = `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M24 286h192l10 24H14z" fill="#6E4A30"/><path d="M42 264h156v22H42z" fill="#8C6242"/>
+  <g class="mallet"><path d="M160 196l206-5q30-3 34 14 0 18-34 15l-206-6z" fill="#A67A52"/><path d="M190 201l150-4" stroke="#C99C72" stroke-width="5"/><path d="M82 150h76v106H82z" fill="#8C6242"/><path d="M96 168v70" stroke="#A97B55" stroke-width="7"/><path d="M74 144h92v24H74zM74 238h92v24H74z" fill="#7A5236"/><path d="M82 180h76M82 226h76" stroke="#D9B25F" stroke-width="7"/></g></g>`;
+const GAVEL = `<svg class="gavel" viewBox="0 130 420 186" aria-hidden="true">${GAVEL_PARTS}</svg>`;
+// Cú gõ lớn: vòng chấn động, tia và bụi bật ra từ đế.
+const SLAM = `<svg viewBox="0 0 420 330" aria-hidden="true"><ellipse class="ring" cx="120" cy="276" rx="110" ry="26"/><ellipse class="ring r2" cx="120" cy="276" rx="110" ry="26"/>
+  <g class="rays">${[[-172, 60], [-152, 74], [-128, 60], [-52, 60], [-28, 74], [-8, 60]].map(([a, n]) => `<path transform="translate(120 262) rotate(${a})" d="M104-5L${104 + n} 0 104 5z"/>`).join('')}</g>
+  ${GAVEL_PARTS}<g class="dust">${[[-1, 34, 15], [-1, 6, 10], [1, 212, 15], [1, 238, 10]].map(([d, x, r]) => `<circle class="${d < 0 ? 'l' : ''}" cx="${x}" cy="292" r="${r}"/>`).join('')}</g></svg>`;
 
 // Phòng xử án nhìn từ ghế thẩm phán. Màu tường ngả nhẹ theo tâm trạng, xem .room trong style.css.
 function sceneHtml(opp, mood, extra) {
