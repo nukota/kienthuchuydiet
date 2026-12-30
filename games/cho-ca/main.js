@@ -72,8 +72,8 @@ const ChoCa={mount(el,sap,opt={}){
  // Không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn: số từ chênh so với câu gọn nhất
  const longer=i=>sap.ca[i].tu.length-S[i].rm.size-re(i)/gt(i);
  const isShortest=i=>!longer(i);
- function verdict(i,extra){if(extra.size)return`<p class="verdict extra">Thừa ${extra.size} từ: ${quoted(i,extra)}. Bỏ đi thì bớt thêm ${tien(extra.size*gt(i))}.</p>`;
-  return isShortest(i)?'<p class="verdict ok">Không thừa, không thiếu từ nào.</p>':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì ngắn hơn ${longer(i)} từ.</p>`}
+ function verdict(i,extra){if(extra.size)return`<p class="verdict extra"><b>Thừa ${extra.size} từ:</b> <em>${quoted(i,extra)}</em>. Bỏ đi thì <strong>bớt thêm ${tien(extra.size*gt(i))}</strong>.</p>`;
+  return isShortest(i)?'<p class="verdict ok">Không thừa, không thiếu từ nào.</p>':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì <strong>ngắn hơn ${longer(i)} từ</strong>.</p>`}
  function attempt(i,[,reply,rm],n){const s=S[i],lack=thieu_(i,rm),raise=sap.ca[i].phu??sap.phu,end=s.st==='mat'&&!s.kien&&n===s.loi.length-1?'nên không bán nữa':raise?`nên tăng ${tien(raise)}`:'';
   return `<li><p>${sentence(i,rm,{lack})}</p><p class="verdict lack">${lack.size?`Thiếu ${lack.size} từ: ${quoted(i,lack)}.`:'Câu chưa đủ nghĩa.'} Bà không hiểu${end?' '+end:''}.</p><p class="reply">Bà nói: “${esc(reply)}”</p></li>`}
  const betText=q=>q.dam?`Bạn bỏ thêm “${esc(q.chu)}”, ${q.loi?'thua: '+esc(q.loi):'thắng, vẫn đủ nghĩa.'}`:q.con.length?`Bạn nói hết bớt được, mà còn “${esc(q.con.join('”, “'))}” bỏ được.`:'Bạn nói hết bớt được, thắng.';
@@ -81,7 +81,7 @@ const ChoCa={mount(el,sap,opt={}){
  function slip(i,title=''){const s=S[i],bought=s.st==='mua',extra=spare(i),saved=goc(i)-s.gia,best=bought&&isShortest(i),
    state=!bought?['lost',title?'Không mua được':NHAN_[s.st]]:best?['ok','Gọn hết cỡ']:['extra',extra.size?'Còn thừa từ':'Còn gọn hơn được'],
    open=title||!bought||matchMedia('(min-width:861px)').matches,
-   more=['Câu gốc',s.loi.length&&`trả bậy ${s.loi.length} lần`,s.kqT&&(s.kqT.trung?'thắng cược':'thua cược')].filter(Boolean).join(', ');
+   more=['Câu gốc',s.loi.length&&`<span class="bad">trả bậy ${s.loi.length} lần</span>`,s.kqT&&(s.kqT.trung?'<span class="good">thắng cược</span>':'<span class="bad">thua cược</span>')].filter(Boolean).join(', ');
   return `<article class="slip ${state[0]} ${la(i)?'gold':''}"><div class="slip-top">${fish(i)}<div>${title?`<h2>${title}</h2>`:''}<span class="state">${state[1]}</span></div>${bought?`<div class="paid"><b>${tien(s.gia)}</b><small>${saved>0?'Bớt '+tien(saved):saved<0?'Đắt hơn giá gốc '+tien(-saved):'Bằng giá gốc'}</small>${s.phu?`<small>gồm ${tien(s.phu)} trả bậy</small>`:''}</div>`:''}</div>
    ${bought?`<p class="mine">${sentence(i,s.rm,{extra})}</p>${best&&!title?'':verdict(i,extra)}`:''}
    ${best?'':`<div class="line best"><span>Gọn nhất</span><p>${esc(cauGon(i))}</p><b>${tien(re(i))}</b></div>`}

@@ -81,10 +81,10 @@ del,ins{display:inline-flex;flex-direction:column;align-items:center;margin:0 2p
 del span{color:#8A3A00;text-decoration:line-through 2px}
 ins span{padding:0 7px;border:2px dashed #C5382C;border-radius:7px;background:#FFF1EE;color:#8E1B12}
 del small,ins small{font-size:12px;font-weight:700;line-height:1.3;color:#8A3A00}ins small{color:#A32219}
-.verdict{padding:7px 12px;border-radius:9px;font-size:15px;font-weight:600}.verdict.ok{background:#E4F8EA;color:#0F5A32}.verdict.extra{background:#FFF0E1;color:#6E3100}.verdict.lack{background:#FFEDEA;color:#8E1B12;font-size:14px}
+.verdict{padding:7px 12px;border-radius:9px;font-size:15px;font-weight:600}.verdict.ok{background:#E4F8EA;color:#0F5A32}.verdict.extra{background:#FFF0E1;color:#1E2553;font-weight:400}.verdict.extra b{color:#B02A1E;font-weight:700}.verdict.extra em{color:#8A3A00;font-style:normal;font-weight:600}.verdict.extra strong{color:#0F5A32;font-weight:700}.verdict.lack{background:#FFEDEA;color:#8E1B12;font-size:14px}
 .line{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:0 12px;font-size:15px;color:#526080}.line span{font-size:14px}.line b{color:#8A4B00;font-weight:400;text-align:right;white-space:nowrap}.line.best p{color:#0F5A32;font-weight:600}.more .line{margin-top:8px}
 .why{color:#5B3A00;font-size:15px}
-.more{padding-top:10px;border-top:1px dashed #CBDCF0;font-size:15px}.more summary{cursor:pointer;color:#526080;font-size:14px;font-weight:600}.more ol{display:grid;gap:12px;margin:10px 0 0;padding-left:20px}.more li::marker{color:#526080;font-size:14px}.more .verdict{margin-top:6px}.more .reply{margin-top:4px;color:#526080;font-size:14px}.more .bet{margin-top:10px;color:#A32219}.more .bet.won{color:#0F5A32}
+.more{padding-top:10px;border-top:1px dashed #CBDCF0;font-size:15px}.more summary{cursor:pointer;color:#0B6B73;font-size:15px;font-weight:700}.more summary .bad{color:#B02A1E}.more summary .good{color:#0F5A32}.more ol{display:grid;gap:12px;margin:10px 0 0;padding-left:20px}.more li::marker{color:#526080;font-size:14px}.more .verdict{margin-top:6px}.more .reply{margin-top:4px;color:#526080;font-size:14px}.more .bet{margin-top:10px;color:#A32219}.more .bet.won{color:#0F5A32}
 .ban .slip{padding:0;border:0;background:none}
 
 /* Màn tổng kết */
