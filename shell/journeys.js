@@ -3,6 +3,7 @@
 // mini: true là minigame, không chặn ải nào. Đặt ngay sau ải mà nó luyện thêm.
 // intro (trong gates): đoạn giới thiệu ở trang mở đầu của minigame, nói nó luyện gì và vì sao đáng chơi, viết liền mạch, không đặt câu hỏi.
 // Cách chơi ở cùng trang đó lấy từ trường how trong game.js của game. Tranh nền là shell/opening/<game>.svg.
+// fit: true thì ở trang mở đầu chỉ phần cách chơi cuộn, tên game và hàng nút đứng yên. Không ghi thì cả thẻ cuộn.
 // color: màu của minigame trên thanh lộ trình, lấy theo tranh của game. Chọn màu sáng để đọc được trên nền xanh đậm.
 // after: ải chính phải đạt thì minigame và con đường tới nó mới hiện ra trên bản đồ và thanh lộ trình. Không ghi thì minigame hiện từ đầu.
 // road là đường đi vẽ trên bản đồ, gồm hai path SVG: [theo khung 1200x580 của map.svg, theo khung 100x1125 của map-tall.svg].
@@ -54,11 +55,11 @@ window.JOURNEYS = [
         } },
       { game: 'viet-scenario', title: 'Viết scenario', skill: 'Viết test scenario', key: 'Kịch bản', spot: [68, 29, 27, 510] },
       { game: 'cho-ca', mini: true, after: 'viet-scenario', title: 'Chợ cá', skill: 'Rút gọn scenario',
-        color: '#7FE0DA',
+        color: '#7FE0DA', fit: true,
         road: ['M955 174V290C955 345 890 345 828 372', 'M32 700C45 700 75 695 75 723'],
         intro: 'Câu scenario dài dòng thì người đọc dễ hiểu sai, mà cắt quá tay lại mất luôn điều cần kiểm tra. Ở chợ cá, bỏ được một từ thừa là bớt được một ngàn, nên bạn sẽ quen tay gọt câu thật gọn mà vẫn giữ đủ hành động, kết quả và điều kiện.', spot: [69, 71, 75, 735] },
       { game: 'scenario-inspector', mini: true, after: 'viet-scenario', title: 'Trùm Review', skill: 'Review scenario',
-        color: '#FFD25E',
+        color: '#FFD25E', fit: true,
         road: ['M955 174V290C955 345 1020 345 1080 372', 'M32 805C32 870 75 855 75 935'],
         intro: 'Viết xong một bộ scenario chưa chắc nó đã đúng và đủ. Ở đây bạn ngồi ghế người review, vạch ra chỗ trùng lặp, thiếu điều kiện, sai nghiệp vụ hay nằm ngoài requirement trước khi đem đi test. Luyện được con mắt này, bạn cũng tự bắt được lỗi trong bộ scenario của chính mình.', spot: [90, 71, 75, 965] }
     ]

@@ -85,7 +85,7 @@
   const gatesOf = j => {
     let no = 0;   // số thứ tự ải, chỉ đếm ải chính
     return j.gates.map((gate, i) => ({
-      key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, intro: gate.intro, color: gate.color, mini: !!gate.mini, no: gate.mini ? 0 : ++no,
+      key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, intro: gate.intro, color: gate.color, mini: !!gate.mini, fit: !!gate.fit, no: gate.mini ? 0 : ++no,
       after: gate.after || null, spot: gate.spot, road: gate.road, journey: j, index: i,
       url: `#/gate/${encodeURIComponent(j.id)}/${encodeURIComponent(gate.game)}`,
       game: games.find(g => g.id === gate.game) || null
@@ -384,18 +384,39 @@
       kinds && h('dl', {}, kinds.map(k => h('div', {}, h('dt', { style: `background:${k.color};color:${k.ink || '#fff'}` }, k.name), h('dd', {}, k.text)))));
   }
 
+  // Vùng cuộn của trang mở đầu có fit. Chỉ khi nội dung dài hơn khung thì mới nhận focus để cuộn bằng phím mũi tên, và hiện bóng ở mép còn nội dung bị khuất.
+  function scrollArea(el, label) {
+    const update = () => {
+      const room = el.scrollHeight - el.clientHeight;
+      const scrolls = room > 1 && getComputedStyle(el).overflowY === 'auto';
+      for (const [k, v] of Object.entries({ tabindex: '0', role: 'region', 'aria-label': label })) {
+        if (scrolls) el.setAttribute(k, v); else el.removeAttribute(k);
+      }
+      el.classList.toggle('more-up', scrolls && el.scrollTop > 1);
+      el.classList.toggle('more-down', scrolls && el.scrollTop < room - 1);
+    };
+    el.addEventListener('scroll', update, { passive: true });
+    const watch = new ResizeObserver(update);
+    [el, ...el.children].forEach(x => watch.observe(x));
+    return el;
+  }
+
   // Trang mở đầu minigame: tranh phủ kín màn hình, giới thiệu và cách chơi ở cùng một thẻ. Khung thẻ theo chủ đề ở shell/opening/themes.css, chọn qua data-game. Bấm chơi là vào thẳng ván.
+  // Có fit (shell/journeys.js) thì chỉ phần cách chơi cuộn. Khi đó đoạn giới thiệu nằm sẵn ở hai chỗ, shell.css chỉ hiện một: ở đầu thẻ, hoặc trong vùng cuộn khi màn hình hẹp hay thấp.
   function openingPage(u, gates, play) {
     const after = nextOf(u, gates);
-    return h('section', { class: 'opening', 'data-game': u.game.id, style: `background-image:url(shell/opening/${encodeURIComponent(u.game.id)}.svg)` },
+    const how = u.game.how && h('ol', { class: 'how' }, u.game.how.map(howStep));
+    const body = h('div', { class: 'opening-body' },
+      u.fit && h('p', { class: 'opening-intro' }, u.intro),
+      how && [h('h2', {}, 'Cách chơi'), u.fit ? scrollArea(h('div', { class: 'how-scroll' }, how), 'Cách chơi') : how],
+      h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.'));
+    return h('section', { class: u.fit ? 'opening fit' : 'opening', 'data-game': u.game.id, style: `background-image:url(shell/opening/${encodeURIComponent(u.game.id)}.svg)` },
       h('div', { class: 'opening-text' },
         h('header', { class: 'opening-head' },
           h('span', { class: 'opening-tag' }, 'Minigame, không bắt buộc'),
           h('h1', {}, u.title),
           h('p', { class: 'opening-intro' }, u.intro)),
-        h('div', { class: 'opening-body' },
-          u.game.how && [h('h2', {}, 'Cách chơi'), h('ol', { class: 'how' }, u.game.how.map(howStep))],
-          h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.')),
+        u.fit ? scrollArea(body, 'Giới thiệu và cách chơi') : body,
         h('div', { class: 'opening-acts' },
           h('button', { type: 'button', class: 'btn play-now', onclick: play }, played(u) ? 'Vào chơi lại' : 'Chơi thử'),
           h('a', { class: 'btn quiet', href: after ? after.url : '#/' }, after ? `Bỏ qua, sang ${after.title} →` : 'Để sau, về bản đồ'))));
