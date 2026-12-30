@@ -24,12 +24,13 @@ Người chơi là sĩ quan cửa khẩu. Dòng người tị nạn xếp hàng 
 - **Sau khi đóng dấu:**
   - Duyệt đúng: người đó đi thẳng vào thành phố.
   - Duyệt nhầm: người đó là khủng bố, đứng vào hang ổ tội phạm (góc tường sau cửa khẩu) và nói một câu mưu mô.
-  - Từ chối: người đó quay về. Từ chối nhầm không có dấu hiệu gì, tới màn tổng kết mới biết.
+  - Từ chối đúng: người đó lặng lẽ quay về.
+  - Từ chối nhầm: người đó bước ra than một câu (`DATA.pleas`) rồi mới quay về, ô "Từ chối nhầm" dưới cảnh tăng thêm 1. Ô này chỉ để đếm, không làm thua. Lý do sai nằm ở màn tổng kết.
 - **Không giới hạn thời gian.** Thoát ra vào lại thì chơi tiếp từ người đang chờ xét.
 
 ## Thắng, thua và tính điểm
 
-- **Điểm một bài:** mỗi quyết định đúng, duyệt hay từ chối, được 1 điểm. Sai không bị trừ. Tối đa 18. Trong lúc chơi không hiện điểm, vì điểm làm lộ việc từ chối nhầm.
+- **Điểm một bài:** mỗi quyết định đúng, duyệt hay từ chối, được 1 điểm. Sai không bị trừ. Tối đa 18. Trong lúc chơi không hiện điểm, chỉ hiện số người từ chối nhầm và số người trong hang ổ.
 - **Qua một bài khi:** xét hết hàng, không bị đánh bom và đạt từ 70% điểm (`DATA.passRate`), tức 13/18.
 - **Thua khi:** duyệt nhầm đủ 4 người (`DATA.plotters`). Thành phố bị đánh bom, ván dừng ngay, người chưa xét không có điểm. Điểm đã có vẫn được ghi, nhưng bài không được tính là qua dù đủ 13 điểm.
 - **Điểm gửi cổng sau mỗi ván:** `score` là tổng điểm tốt nhất của mọi bài, `maxScore` là tổng điểm tối đa của mọi bài (hiện là 36). `passed` là `true` khi mọi bài đều đã qua.
