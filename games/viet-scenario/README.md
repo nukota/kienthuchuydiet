@@ -11,15 +11,24 @@ Là ải 3 của hành trình Nạp tiền điện thoại. Cách chơi lấy t�
 
 Người chơi chọn hành động, kết quả và điều kiện để ghép thành một câu, ví dụ "Nạp tiền thất bại khi số dư nhỏ hơn mệnh giá", rồi bấm Thêm. Điều kiện chọn ngay trên mindmap của ải 2. Điều kiện không nhắc tới trong câu thì coi như đã đạt.
 
-Các câu đã viết nằm trong một danh sách cuộn riêng, câu mới nhất ở trên cùng.
+Trên máy tính, màn viết chia hai cột cao bằng nhau, tỉ lệ khoảng 67/33:
+
+- **Cột 1:** phần ghép câu ở trên (Hành động, Kết quả, câu đang ghép và nút Thêm), mindmap ở dưới.
+- **Cột 2:** danh sách câu đã viết, cuộn riêng, câu mới nhất ở trên cùng, nút Kiểm tra cố định ở đáy.
+
+Màn hình thấp thì trang cuộn dọc, mindmap không bị ép nhỏ hơn mức tối thiểu. Trên điện thoại, các phần xếp thành một cột theo thứ tự ghép câu, mindmap, danh sách.
+
+Chip của Hành động và của Kết quả nằm riêng, mỗi mục xuống tối đa 2 dòng. Nhiều hơn thì cuộn ngang bằng nút ‹ › hoặc vuốt.
+
+Nút **Mở rộng** mở modal gom các câu theo đối tượng và thẻ trên mindmap, lọc được theo từng đối tượng hoặc chỉ xem thẻ chưa có scenario, xóa câu được ngay tại đó.
 
 Mindmap nằm trong một khung nhìn:
 
-- **Toàn cảnh:** thấy mọi nhánh, mỗi thẻ ghi đã có mấy scenario.
-- **Mở một nhánh:** bấm vào nhánh hoặc tên nhánh phía trên khung. Khung phóng tới nhánh đó và hiện các điều kiện để chọn.
-- **Tự di chuyển:** kéo nền, nút − và +, hoặc Ctrl + lăn chuột. Trên màn hình cảm ứng, vuốt dọc vẫn cuộn trang cho tới khi bấm − hoặc +.
+- **Toàn cảnh:** bấm Toàn cảnh, thấy mọi nhánh, mỗi thẻ ghi đã có mấy scenario.
+- **Mở một nhánh:** bấm vào nhánh hoặc tên nhánh phía trên khung. Khung phóng tới nhánh đó và hiện các điều kiện để chọn, các hành vi thu thành một dòng. Lúc vào màn, nhánh đầu tiên mở sẵn. Nhánh cao hơn khung thì kéo hoặc lăn chuột để xem tiếp.
+- **Tự di chuyển:** kéo nền, nút − và +, hoặc Ctrl + lăn chuột. Trên màn hình cảm ứng, vuốt dọc vẫn cuộn trang cho tới khi bấm − hoặc +, trừ khi nhánh đang mở cao hơn khung.
 
-Phía trên là requirement đầy đủ đã gắn nhãn, giống ải 2, bấm để mở: chỉ tô màu, tên nhãn nằm ở chú thích bên dưới. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
+Nút **Xem requirement** mở modal requirement đầy đủ đã gắn nhãn, giống ải 2: chỉ tô màu, tên nhãn nằm ở chú thích phía trên. Đang chọn điều kiện nào thì modal cuộn tới đoạn của điều kiện đó và viền nổi. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
 
 ## Thắng, thua và tính điểm
 
