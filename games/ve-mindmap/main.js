@@ -3,7 +3,6 @@
   'use strict';
   const root = document.getElementById('game');
   let level;
-  let found = [];        // ghi chú của các phần đã chơi trước. Rỗng khi mở riêng game.
   // state = { places: { id thẻ: id object }, order: [id thẻ], done }
   let state;
   let picked = null;
@@ -16,7 +15,6 @@
   // Nhánh đúng của thẻ: giữ chỗ người chơi đặt nếu được chấp nhận, không thì lấy đáp án chính.
   const homeOf = c => (fits(c, state.places[c.id]) ? state.places[c.id] : c.object);
   const nameOf = id => level.objects.find(o => o.id === id).name;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function fresh() {
     const order = level.cards.map(c => c.id);
@@ -27,16 +25,20 @@
   /* ---------- Vẽ ---------- */
   const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
   let showLabels = true;
-  // Requirement đã gắn nhãn ở ải 1. focus là id đoạn cần làm nổi.
-  function labelled(focus) {
-    const text = level.requirement;
-    let html = '', at = 0;
-    level.labels.map(([id, label, quote]) => ({ id, label, quote, from: text.indexOf(quote) })).sort((a, b) => a.from - b.from).forEach(s => {
-      html += text.slice(at, s.from) + `<span class="seg ${LABELS[s.label]} ${s.id === focus ? 'focus' : ''}" title="${s.label}">${s.quote}</span>`;
-      at = s.from + s.quote.length;
+  // Requirement đầy đủ đã gắn nhãn: phần gốc từ ải 1 và phần bổ sung sau khi hỏi BA/PO. focus là id đoạn cần làm nổi.
+  function paint(text, labels, focus) {
+    let html = '', from = 0;
+    labels.map(([id, label, quote]) => ({ id, label, quote, from: text.indexOf(quote) })).sort((a, b) => a.from - b.from).forEach(s => {
+      html += text.slice(from, s.from) + `<span class="seg ${LABELS[s.label]} ${s.id === focus ? 'focus' : ''}" title="${s.label}">${s.quote}</span>`;
+      from = s.from + s.quote.length;
     });
-    return `<details class="card given" data-labels ${showLabels ? 'open' : ''}><summary>Requirement đã gắn nhãn ở ải 1</summary><p class="req">${html}${text.slice(at)}</p>
-      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => level.labels.some(x => x[1] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul></details>`;
+    return `<p class="req">${html}${text.slice(from)}</p>`;
+  }
+  function labelled(focus) {
+    const { requirement, labels, more } = level, used = new Set([...labels, ...more.labels].map(x => x[1]));
+    return `<details class="card given" data-labels ${showLabels ? 'open' : ''}><summary>Requirement đầy đủ, đã gắn nhãn</summary>${paint(requirement, labels, focus)}
+      <h3 class="more">Bổ sung sau khi hỏi BA/PO</h3>${paint(more.text, more.labels, focus)}
+      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul></details>`;
   }
   root.addEventListener('toggle', ev => { if (ev.target.matches('[data-labels]')) showLabels = ev.target.open; }, true);
 
@@ -73,14 +75,11 @@
 
   function viewResult(map) {
     const n = right(), all = level.cards.length;
-    const asks = found.filter(x => x.tag === 'Chưa rõ');
     return `
       <header class="score ${n >= all * DATA.passRate ? 'good' : ''}"><div><h1>Đúng ${n}/${all} thẻ</h1><p>${n === all ? 'Mindmap của bạn khớp với đáp án.' : 'Thẻ có dấu ✗ kèm chỗ đúng và lý do.'} ${n >= all * DATA.passRate ? `Ải Viết scenario sẽ dùng mindmap này.` : `Cần đúng ít nhất ${Math.ceil(all * DATA.passRate)} thẻ để lấy chìa khóa. Xem chỗ sai bên dưới rồi làm lại nhé.`}</p></div>
         <div class="row"><button class="btn line" data-act="restart">Làm lại từ đầu</button><button class="btn" data-act="exit">Về bản đồ</button></div></header>
       ${map}
-${labelled()}
-      ${asks.length ? `<details class="card"><summary>${asks.length} điều requirement chưa nói rõ, nên hỏi lại BA/PO</summary><p class="hint">Lấy từ minigame Cửa khẩu bạn đã chơi.</p>
-        <ul class="asks">${asks.map(x => `<li>${esc(x.text)}<small>${esc(x.detail || '')}</small></li>`).join('')}</ul></details>` : ''}`;
+      ${labelled()}`;
   }
 
   /* ---------- Luật ---------- */
@@ -130,9 +129,8 @@ ${labelled()}
   root.addEventListener('dragend', () => root.querySelectorAll('.over').forEach(x => x.classList.remove('over')));
 
   // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
-  SkillLab.ready(({ save: saved, lesson, notes }) => {
+  SkillLab.ready(({ save: saved, lesson }) => {
     level = DATA.levels.find(l => l.id === lesson) || DATA.levels[0];
-    found = notes || [];
     const ok = saved && saved.places && Array.isArray(saved.order) && saved.order.length === level.cards.length && saved.order.every(card) &&
       Object.entries(saved.places).every(([c, o]) => card(c) && level.objects.some(x => x.id === o));
     state = ok ? saved : fresh();

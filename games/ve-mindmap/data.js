@@ -21,6 +21,19 @@ const DATA = {
         ['sd', 'Điều kiện', 'khi số dư ví đủ để thanh toán'],
         ['hv2', 'Hành vi', 'trừ tiền ví và gửi thông báo cho người dùng']
       ],
+      // Phần bổ sung sau khi hỏi BA/PO, trả lời các mệnh đề Chưa rõ m13 tới m18 trong games/cua-khau/data.js.
+      // Giống nhau ở games/ve-mindmap/data.js và games/viet-scenario/data.js.
+      more: {
+        text: 'Số di động được nạp có thể là thuê bao trả trước hoặc trả sau. Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập. Hạn mức 2.000.000đ tính theo người nạp và tính lại từ 0 giờ mỗi ngày. Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví. Thông báo nạp thành công được gửi qua SMS.',
+        labels: [
+          ['sdd2', 'Đối tượng', 'Số di động được nạp'],
+          ['tb', 'Ràng buộc', 'thuê bao trả trước hoặc trả sau'],
+          ['hv3', 'Hành vi', 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập'],
+          ['tn', 'Ràng buộc', 'Hạn mức 2.000.000đ tính theo người nạp và tính lại từ 0 giờ mỗi ngày'],
+          ['hv4', 'Hành vi', 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví'],
+          ['hv5', 'Hành vi', 'Thông báo nạp thành công được gửi qua SMS']
+        ]
+      },
       goal: 'Nạp tiền nhanh, không cần ra cửa hàng',
       objects: [
         { id: 'ndv', name: 'Người dùng ví' },
@@ -30,15 +43,19 @@ const DATA = {
       // Hành vi có sẵn trên mindmap, người chơi không phải xếp.
       actions: [
         { id: 'hv1', object: 'gd', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá' },
-        { id: 'hv2', object: 'gd', text: 'Trừ tiền ví, gửi thông báo' }
+        { id: 'hv2', object: 'gd', text: 'Trừ tiền ví, gửi thông báo qua SMS' },
+        { id: 'hv3', object: 'gd', text: 'Chọn sai nhà mạng thì tự đổi theo số' },
+        { id: 'hv4', object: 'gd', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví' }
       ],
       // object là đáp án chính, also là các đối tượng khác cũng được tính đúng.
       cards: [
         { id: 'xt', object: 'ndv', label: 'Điều kiện', text: 'Đã xác thực tài khoản', quote: 'đã xác thực tài khoản', why: 'Xác thực là trạng thái tài khoản của người dùng ví.' },
         { id: 'cm', object: 'sdd', label: 'Ràng buộc', text: 'Của mình hoặc của người khác', quote: 'của mình hoặc của người khác', why: 'Đoạn này nói số được nạp là số của ai.' },
         { id: 'mg', object: 'gd', label: 'Ràng buộc', text: '6 mệnh giá từ 10.000đ đến 500.000đ', quote: '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ', why: 'Mệnh giá là số tiền của một giao dịch.' },
-        { id: 'hm', object: 'gd', label: 'Ràng buộc', text: 'Tối đa 2.000.000đ mỗi ngày', quote: 'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày', why: 'Hạn mức cộng số tiền của các giao dịch trong ngày. Tính theo ai thì requirement chưa nói.' },
-        { id: 'sd', object: 'ndv', also: ['gd'], label: 'Điều kiện', text: 'Số dư ví đủ để thanh toán', quote: 'khi số dư ví đủ để thanh toán', why: 'Số dư là dữ liệu của người dùng ví, và cũng là điều kiện để giao dịch được thực hiện.' }
+        { id: 'hm', object: 'gd', also: ['ndv'], label: 'Ràng buộc', text: 'Tối đa 2.000.000đ mỗi ngày', quote: 'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày', why: 'Hạn mức cộng số tiền của các giao dịch trong ngày. BA/PO trả lời là tính theo người nạp, nên đặt ở Người dùng ví cũng đúng.' },
+        { id: 'sd', object: 'ndv', also: ['gd'], label: 'Điều kiện', text: 'Số dư ví đủ để thanh toán', quote: 'khi số dư ví đủ để thanh toán', why: 'Số dư là dữ liệu của người dùng ví, và cũng là điều kiện để giao dịch được thực hiện.' },
+        { id: 'tb', object: 'sdd', label: 'Ràng buộc', text: 'Thuê bao trả trước hoặc trả sau', quote: 'thuê bao trả trước hoặc trả sau', why: 'Đoạn này nói số được nạp thuộc loại thuê bao nào.' },
+        { id: 'tn', object: 'ndv', also: ['gd'], label: 'Ràng buộc', text: 'Hạn mức tính theo người nạp, tính lại từ 0 giờ', quote: 'Hạn mức 2.000.000đ tính theo người nạp và tính lại từ 0 giờ mỗi ngày', why: 'Mỗi người nạp có một hạn mức riêng. Hạn mức cộng từ các giao dịch, nên đặt ở Giao dịch nạp tiền cũng đúng.' }
       ]
     }
   ]

@@ -26,6 +26,7 @@ small{display:block;font-size:12px;opacity:.85}
 /* Requirement đã gắn nhãn, kế thừa từ ải 1 */
 .goal{--b:#E8DEFC;--k:#5A35A6}.object{--b:#C9EEEE;--k:#0D5E63}.act{--b:#CFE2FF;--k:#1B4B97}.cond{--b:#FFE79A;--k:#6B4700}.rule{--b:#FFD0E0;--k:#8F1C4B}
 .given summary{font:400 17px/1.35 var(--show);color:var(--ink);cursor:pointer}
+.given .more{margin:14px 0 0;color:var(--acc)}
 .given .req{margin-top:10px;font-size:16px;line-height:1.9}
 .seg{padding:1px 3px;border-bottom:2px solid var(--k);border-radius:4px;background:var(--b);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:10px 0 0;border-top:2px solid var(--line);list-style:none;font-size:14px;font-weight:600}
@@ -59,8 +60,6 @@ small{display:block;font-size:12px;opacity:.85}
 .x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
 .x:hover{background:#ffffffa0}
 summary{font-weight:700;cursor:pointer}
-.asks li{padding:6px 0;border-top:1px solid var(--line)}
-.asks small{color:var(--mut);font-size:13px;opacity:1}
 .score{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-radius:18px;background:#FFE9B8}
 .score.good{background:#C5F2D3}
 .cols>.card{align-content:start}

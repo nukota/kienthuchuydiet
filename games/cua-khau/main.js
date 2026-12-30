@@ -351,7 +351,7 @@
         <div>
           <h1>${score()}/${lv.statements.length} điểm</h1>
           <p>${bombed() ? 'Thành phố bị đánh bom, chưa qua bài.' : ok ? 'Thành phố an toàn, bạn đã qua bài này.' : `Chưa qua bài. Cần ít nhất ${need(lv)} điểm.`}
-            ${lesson ? 'Những điều chưa rõ sẽ được nhắc lại ở kết quả ải Mindmap.' : `Tổng điểm tốt nhất của ${DATA.levels.length} bài: ${sum.score}/${sum.maxScore}.`}</p>
+            ${lesson ? 'Những điều chưa rõ sẽ được BA/PO trả lời khi bạn sang ải Mindmap.' : `Tổng điểm tốt nhất của ${DATA.levels.length} bài: ${sum.score}/${sum.maxScore}.`}</p>
         </div>
         <div class="acts">
           <button class="btn ${ok || lesson ? 'line' : ''}" data-act="level" data-i="${state.level}">Chơi lại bài này</button>
