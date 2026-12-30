@@ -29,7 +29,7 @@ Cuối mỗi cấp có một câu chốt: chọn đúng và đủ các rule chư
 - **Thua khi:** hết tim.
 - **Điểm một cấp:** đồng ý đúng 10, đúng loại lỗi 10, đúng bằng chứng 10, đúng câu chốt 20 (`PT`).
 - **Điểm gửi cổng sau mỗi lượt chơi một cấp:** `score` là tổng kỷ lục của mọi cấp, `maxScore` là tổng điểm tối đa (hiện là 350). `passed` là `true` khi đã qua mọi cấp.
-- **Khi là minigame trong hành trình:** chỉ chơi bài trong `LESSONS`, không có màn chọn cấp. Cổng đã hướng dẫn ở trang mở đầu nên vào thẳng phần review. Mỗi lượt gửi điểm của chính lượt đó, tối đa 130 ở bài Nạp tiền, `passed` là `true` khi còn tim. Bộ scenario đã sửa được ghi lại bằng `SkillLab.note`.
+- **Khi là minigame trong hành trình:** chỉ chơi bài của đề, không có màn chọn cấp. Cổng đã hướng dẫn ở trang mở đầu nên vào thẳng phần review. Mỗi lượt gửi điểm của chính lượt đó, tối đa 130 ở cả hai đề, `passed` là `true` khi còn tim. Bộ scenario đã sửa được ghi lại bằng `SkillLab.note`.
 
 ## Các màn
 
@@ -38,7 +38,8 @@ Cuối mỗi cấp có một câu chốt: chọn đúng và đủ các rule chư
 | 1 | Tập Sự, Đăng ký tài khoản: 5 scenario, 3 tim | Xong |
 | 2 | Chính Thức, Mã giảm giá khi đặt hàng: 6 scenario, 3 tim | Xong |
 | 3 | Trùm Review, Mượn sách thư viện: 7 scenario, 2 tim | Xong |
-| Hành trình | Trùm Review, Nạp tiền điện thoại: 7 scenario, 3 tim. Chỉ có trong hành trình | Xong |
+| Hành trình | Trùm Review, Nạp tiền điện thoại: 7 scenario, 3 tim | Xong |
+| Hành trình | Trùm Review, Thanh toán hóa đơn điện: 7 scenario, 3 tim | Xong |
 
 Trên cổng hiện chỉ chơi được bài trong hành trình. Ba cấp còn lại chơi bằng cách mở riêng `index.html` của game.
 
@@ -48,8 +49,8 @@ Trên cổng hiện chỉ chơi được bài trong hành trình. Ba cấp còn 
   - `CASES`: các cấp. `req` là các câu requirement, `labels` (không bắt buộc) là các đoạn đã gắn nhãn ở ải 1 để tô màu requirement kèm chú thích, `sc` là các scenario. `R` bắt đầu bằng `S|` (thành công) hoặc `F|` (thất bại). `issue` là `null` nếu scenario đúng; nếu sai thì có `type`, `ev` (bằng chứng: số thứ tự câu requirement tính từ 0, `'s0'` là scenario đầu tiên, `'none'` là requirement không nhắc tới) và bản sửa `fixC`, `fixR`.
   - `why` của scenario: viết "câu 1", "câu 2 và 3" thì game tự hiện nguyên văn các câu requirement đó ở phần Căn cứ.
   - `final`: câu chốt. `ok` là các lựa chọn đúng, `notes` là giải thích cho từng lựa chọn.
-  - `LESSONS`: bài dùng trong hành trình, theo id hành trình, cấu trúc như một phần tử của `CASES`.
   - `TYPES`: loại lỗi. `PT`: điểm. `LINES`: lời thoại.
+- `topics/<đề>/scenario-inspector.js`: bài dùng trong hành trình, gồm `opp`, `open`, `sc` và `final` như một phần tử của `CASES`. Requirement và nhãn lấy từ `topic.js`, số tim và tên cấp đặt ở cuối `main.js`.
 - Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `vIntro` trong `main.js`.
 - `main.js`: luật chơi, giao diện và phần nối với cổng.
 - `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.

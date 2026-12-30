@@ -21,11 +21,6 @@ h2{font-size:18px}h3{font-size:13px;color:var(--mut)}
 #game.intro,#game.result{max-width:1240px;margin:0 auto;padding:20px 20px 40px}
 .hello{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-bottom:18px}
 .hello h1{font-size:26px}
-.tabs{display:flex;flex-wrap:wrap;gap:10px}
-.tab{display:grid;padding:7px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;line-height:1.4;text-align:left;cursor:pointer}
-.tab:hover{background:var(--desk2)}
-.tab span{font-size:13px}
-.tab[aria-current]{background:#FFD84D;border-color:#FFD84D}
 .brief{display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start}
 .brief .sheet{display:grid;gap:14px;padding:22px 26px}
 .side{display:grid;gap:14px}

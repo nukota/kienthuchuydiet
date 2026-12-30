@@ -5,8 +5,6 @@
 - **Giai đoạn kiểm thử:** Phân tích yêu cầu (`analysis`)
 - **Kỹ năng luyện:** phân biệt thông tin nói rõ, ngầm hiểu và chưa rõ trong requirement
 
-> Requirement, 36 mệnh đề và lý do chép nguyên văn từ `games/dap-chuot/data.js`. Sửa bộ đề ở một game thì nhớ sửa cả game kia.
-
 ## Cách chơi
 
 Người chơi là sĩ quan cửa khẩu. Dòng người tị nạn xếp hàng tới văn phòng, mỗi người mang một mệnh đề về requirement. Loại thông tin của mệnh đề là quốc tịch của họ:
@@ -33,8 +31,8 @@ Người chơi là sĩ quan cửa khẩu. Dòng người tị nạn xếp hàng 
 - **Điểm một bài:** mỗi quyết định đúng, duyệt hay từ chối, được 1 điểm. Sai không bị trừ. Tối đa 18. Trong lúc chơi không hiện điểm, chỉ hiện số người từ chối nhầm và số người trong hang ổ.
 - **Qua một bài khi:** xét hết hàng, không bị đánh bom và đạt từ 70% điểm (`DATA.passRate`), tức 13/18.
 - **Thua khi:** duyệt nhầm đủ 4 người (`DATA.plotters`). Thành phố bị đánh bom, ván dừng ngay, người chưa xét không có điểm. Điểm đã có vẫn được ghi, nhưng bài không được tính là qua dù đủ 13 điểm.
-- **Điểm gửi cổng sau mỗi ván:** `score` là tổng điểm tốt nhất của mọi bài, `maxScore` là tổng điểm tối đa của mọi bài (hiện là 36). `passed` là `true` khi mọi bài đều đã qua.
-- **Khi là minigame trong hành trình:** chỉ chơi bài có `id` trùng `lesson`, không có thẻ chọn bài. Cổng đã hướng dẫn ở trang mở đầu nên vào thẳng ca trực, chơi lại cũng vậy. Mỗi ván gửi điểm của chính ván đó, tối đa 18. Hết ván, cả 18 mệnh đề kèm loại đúng được ghi lại cho các ải sau, kể cả khi thua sớm.
+- **Điểm gửi cổng sau mỗi ván:** điểm của chính ván đó, `maxScore` là 18, `passed` là `true` khi qua bài.
+- **Khi là minigame trong hành trình:** cổng đã hướng dẫn ở trang mở đầu nên vào thẳng ca trực, chơi lại cũng vậy. Hết ván, cả 18 mệnh đề kèm loại đúng được ghi lại cho các ải sau, kể cả khi thua sớm.
 
 Hết ván, trước màn tổng kết có một thông báo:
 
@@ -49,25 +47,20 @@ Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi li
 
 ## Các màn
 
-| Màn | Nội dung | Trạng thái |
+| Đề | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Nạp tiền điện thoại: 18 mệnh đề | Xong |
-| 2 | Thanh toán hóa đơn điện: 18 mệnh đề | Xong |
+| Nạp tiền điện thoại | 18 mệnh đề | Xong |
+| Thanh toán hóa đơn điện | 18 mệnh đề | Xong |
 
 ## Dữ liệu và file
 
-- `data.js`: các con số chỉnh độ khó, tên người, câu thoại, rồi tới `types` và `levels`. Thêm bài bằng cách thêm một phần tử vào `levels`:
-  - `id`, `title`: mã và tên bài. Không đổi `id` sau khi đã có người chơi, vì điểm tốt nhất lưu theo `id`.
-  - `requirement`: mỗi phần tử là một đoạn văn.
-  - `labels` (không bắt buộc): các đoạn đã gắn nhãn ở ải Gắn nhãn, để tô màu trong requirement. Tên nhãn không chen vào câu mà nằm ở chú thích màu bên dưới. Phải trùng nguyên văn.
-  - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần đúng 6 mệnh đề (bằng `perOrder`).
-  - `about` (không bắt buộc): `id` của ý trong `games/gan-nhan/data.js` mà mệnh đề nói tới, để gắn mệnh đề vào ý đó.
+- `data.js`: các con số chỉnh độ khó, tên người, câu thoại và `types`, dùng cho mọi đề.
+- `topics/<đề>/topic.js`: tên đề, requirement và các đoạn đã gắn nhãn. `topics/<đề>/cua-khau.js`: `statements`, mỗi mệnh đề có `id` không trùng trong đề, `type` là một `id` trong `types`, `text`, `reason` và `about` (`id` của ý trong `labels` mà mệnh đề nói tới). Mỗi loại cần đúng 6 mệnh đề (bằng `perOrder`).
 - Cách chơi ở trang mở đầu của cổng nằm trong `guide` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `viewIntro` trong `main.js`.
 - `main.js`: luật chơi, bàn làm việc và tổng kết. `scene.js`: cảnh cửa khẩu, người và thành phố, vẽ bằng SVG. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64. `assets/cover.svg`: hình trên thẻ game.
 - Trạng thái lưu bằng `SkillLab.save`:
-  - `level`: thứ tự bài đang mở, tính từ 0. `screen`: `intro`, `play` hoặc `result`.
+  - `screen`: `intro`, `play` hoặc `result`.
   - `seed`: số quyết định ngoại hình và tên trong ván.
   - `orders`: quốc tịch được phép của từng lệnh. `queue`: id 18 mệnh đề theo thứ tự xếp hàng.
   - `marks`: quyết định cho từng mệnh đề, `in` là duyệt, `out` là từ chối.
-  - `best`: điểm cao nhất của từng bài. `passed`: các bài đã qua.
 - Thư viện ngoài: không. Font: Dela Gothic One và Lexend, chép từ `games/xep-mindmap/fonts.css`.

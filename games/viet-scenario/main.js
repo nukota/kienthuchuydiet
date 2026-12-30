@@ -1,4 +1,4 @@
-// Luật chơi của Viết test scenario. Nội dung bài nằm ở data.js, mô tả luật ở README.md.
+// Luật chơi của Viết test scenario. Nội dung đề nằm ở topics/<đề>/, ngưỡng đạt ở data.js, mô tả luật ở README.md.
 (function () {
   'use strict';
   const root = document.getElementById('game');
@@ -22,6 +22,14 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Người chơi có thể đã đặt thẻ vào đối tượng khác cũng được chấp nhận ở ải Mindmap: theo chỗ họ đặt.
   const objectOf = c => { const p = (found.find(n => n.id === c.id) || {}).place; return level.objects.includes(p) ? p : c.object; };
+
+  // Ghép phần chung của đề với bộ scenario mẫu. Mindmap là đáp án đúng của ải 2: thẻ hành vi chỉ để xem, thẻ còn lại có điều kiện để chọn.
+  function load(topic, content) {
+    const { goal, objects, cards } = topic.mindmap, sources = [...topic.labels, ...topic.more.labels];
+    const full = cards.map(c => { const [, label, quote] = sources.find(s => s[0] === c.id); return { ...c, label, quote, object: objects.find(o => o.id === c.object).name }; });
+    level = { title: topic.title, requirement: topic.requirement.join(' '), labels: topic.labels, more: topic.more, goal, objects: objects.map(o => o.name),
+      behaviors: full.filter(c => c.label === 'Hành vi'), cards: full.filter(c => c.label !== 'Hành vi'), ...content };
+  }
 
   /* ---------- Chấm ---------- */
   function gradeOne(s) {
@@ -363,13 +371,12 @@
     if (act === 'exit') SkillLab.exit();
   });
 
-  // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
-  SkillLab.ready(({ save: saved, lesson, notes }) => {
-    level = DATA.levels.find(l => l.id === lesson) || DATA.levels[0];
+  SkillLab.ready(({ save: saved, topic, content, notes }) => {
+    load(topic, content);
     found = notes || [];
     const ok = saved && Array.isArray(saved.list) && saved.list.every(s => cond(s.cond) && level.actions.includes(s.action) && level.results.includes(s.result));
     state = ok ? saved : { list: [], done: false };
     render();
     if (state.done) writeNotes();
-  });
+  }, { topic: true });
 })();
