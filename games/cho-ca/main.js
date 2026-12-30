@@ -52,7 +52,7 @@ const ChoCa={mount(el,sap,opt={}){
  const docLai=l=>{sap={...sap,ca:l.ca.map(id=>sap.ca.find(c=>c.id===id))};({vi,cur,noi,mat,xong}=l);S=l.S.map(x=>({...x,rm:new Set(x.rm),loi:x.loi.map(t=>[t[0],t[1],new Set(t[2])])}))};
  const mo=i=>{cur=i};
  const gop=t=>{t=t.replace(/[,\s]+$/,'');return t?t[0].toUpperCase()+t.slice(1):''};
- const cau=i=>gop(sap.ca[i].tu.filter((x,j)=>!S[i].rm.has(j)).map(x=>x[0]).join(' ')),cauGon=i=>sap.ca[i].mau;
+ const cau=i=>gop(sap.ca[i].tu.filter((x,j)=>!S[i].rm.has(j)).map(x=>x[0]).join(' ')),cauGoc=i=>gop(sap.ca[i].tu.map(x=>x[0]).join(' ')),cauGon=i=>sap.ca[i].mau;
  const giaTra=i=>goc(i)-S[i].rm.size*gt(i)+S[i].phu,ky=s=>[...s.rm].sort((a,b)=>a-b).join();
  const con=()=>S.filter((x,i)=>!la(i)&&!x.st).length,du6=()=>S.every((x,i)=>la(i)||x.st==='mua'),moHiem=()=>du6()&&(!!S[H_].st||vi>=re(H_));
  const sang=()=>{for(let k=1;k<=S.length;k++){const j=(cur+k)%S.length;if(!la(j)&&!S[j].st){mat='';noi='Con này nè, trả giá đi!';return mo(j)}}if(moHiem()&&!S[H_].st){mo(H_);mat='hieu';noi='Cậu dư tiền dữ, tui mới dám đem con cá hiếm ra nè!'}};
@@ -61,29 +61,28 @@ const ChoCa={mount(el,sap,opt={}){
  const thua=(i,rm)=>{const r=new Set(rm),out=new Set();for(let co=true;co;){co=false;for(let j=0;j<sap.ca[i].tu.length;j++)if(!r.has(j)&&docCau(sap.ca[i],new Set([...r,j]))===null){r.add(j);out.add(j);co=true}}return out};
  // câu trả bậy thiếu từ nào: tìm ít từ nhất cần lấy lại để bà hiểu
  const thieu_=(i,rm)=>{const c=sap.ca[i],a=[...rm].filter(j=>c.tu[j][1]);const thu_=(b,n)=>{if(!n)return docCau(c,new Set([...rm].filter(j=>!b.includes(j))))===null?b:null;for(const j of a)if(!b.length||j>b[b.length-1]){const z=thu_([...b,j],n-1);if(z)return z}return null};for(let n=1;n<=5;n++){const z=thu_([],n);if(z)return new Set(z)}return new Set()};
- // Câu còn lại sau khi gạch rm, ghi nhãn ngay dưới từ thừa (extra). Các từ thừa liền nhau gộp một nhãn.
- const sentence=(i,rm,extra)=>{const parts=[];
-  sap.ca[i].tu.forEach(([text],j)=>{if(rm.has(j))return;const spare=extra.has(j),last=parts[parts.length-1];
-   if(last&&last.spare===spare)last.text+=' '+text;else parts.push({spare,text})});
+ // Câu còn lại sau khi gạch rm, ghi nhãn ngay dưới từ thừa (extra) và từ thiếu (lack). Các từ liền nhau cùng loại gộp một nhãn.
+ const sentence=(i,rm,{extra=new Set(),lack=new Set()}={})=>{const parts=[];
+  sap.ca[i].tu.forEach(([text],j)=>{if(rm.has(j)&&!lack.has(j))return;const kind=lack.has(j)?'ins':extra.has(j)?'del':'',last=parts[parts.length-1];
+   if(last&&last.kind===kind)last.text+=' '+text;else parts.push({kind,text})});
   if(parts.length)parts[0].text=parts[0].text[0].toUpperCase()+parts[0].text.slice(1);
-  return parts.map(({spare,text})=>spare?`<del><span>${esc(text)}</span><small>Thừa</small></del>`:esc(text)).join(' ')};
- const quoted=(i,set)=>[...set].sort((a,b)=>a-b).map(j=>`“${esc(tuCua(i,j))}”`).join(', ');
+  return parts.map(({kind,text})=>kind?`<${kind}><span>${esc(text)}</span><small>${kind==='del'?'Thừa':'Thiếu'}</small></${kind}>`:esc(text)).join(' ')};
  const spare=i=>S[i].st==='mua'?thua(i,S[i].rm):new Set();
  // Không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn: số từ chênh so với câu gọn nhất
  const longer=i=>sap.ca[i].tu.length-S[i].rm.size-re(i)/gt(i);
  const isShortest=i=>!longer(i);
- function verdict(i,extra){if(extra.size)return`<p class="verdict extra"><b>Thừa ${extra.size} từ:</b> <em>${quoted(i,extra)}</em>. Bỏ đi thì <strong>bớt thêm ${tien(extra.size*gt(i))}</strong>.</p>`;
-  return isShortest(i)?'<p class="verdict ok">Không thừa, không thiếu từ nào.</p>':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì <strong>ngắn hơn ${longer(i)} từ</strong>.</p>`}
- // Các lần trả bậy gộp một dòng: mấy lần, thiếu những từ nào
- function missed(i){const {loi}=S[i],lack=new Set(loi.flatMap(([,,rm])=>[...thieu_(i,rm)]));
-  return loi.length?`<p class="verdict lack"><b>Trả bậy ${loi.length} lần</b>${lack.size?`, thiếu: <em>${quoted(i,lack)}</em>`:', câu chưa đủ nghĩa'}.</p>`:''}
+ // Không còn từ thừa mà vẫn chưa gọn nhất thì trong câu không có gì để đánh dấu, nên cần một dòng giải thích
+ const hint=(i,extra)=>extra.size||isShortest(i)?'':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì <strong>ngắn hơn ${longer(i)} từ</strong>.</p>`;
+ const row=(name,html,price='',kind='')=>`<div class="line ${kind}"><span>${name}</span><p>${html}</p><b>${price}</b></div>`;
+ const attempts=i=>S[i].loi.map(([,,rm],n,all)=>{const lack=thieu_(i,rm);return row(all.length>1?`Trả bậy ${n+1}`:'Trả bậy',sentence(i,rm,{lack})+(lack.size?'':' (chưa đủ nghĩa)'),'','tried')}).join('');
  // Phiếu cá: kết quả của một con, dùng ở bảng Đã mua (title là tên bảng) và màn tổng kết.
  function slip(i,title=''){const s=S[i],bought=s.st==='mua',extra=spare(i),saved=goc(i)-s.gia,best=bought&&isShortest(i),
    state=!bought?['lost',title?'Không mua được':NHAN_[s.st]]:best?['ok','Gọn hết cỡ']:['extra',extra.size?'Còn thừa từ':'Còn gọn hơn được'];
   return `<article class="slip ${state[0]} ${la(i)?'gold':''}"><div class="slip-top">${fish(i)}<div>${title?`<h2>${title}</h2>`:''}<span class="state">${state[1]}</span>${s.kqT?`<span class="state bet ${s.kqT.trung?'won':''}">${s.kqT.trung?'Thắng':'Thua'} cược</span>`:''}</div>${bought?`<div class="paid"><b>${tien(s.gia)}</b><small>${saved>0?'Bớt '+tien(saved):saved<0?'Đắt hơn giá gốc '+tien(-saved):'Bằng giá gốc'}</small>${s.phu?`<small>gồm ${tien(s.phu)} trả bậy</small>`:''}</div>`:''}</div>
-   ${bought?`<p class="mine">${sentence(i,s.rm,extra)}</p>${best&&!title?'':verdict(i,extra)}`:''}
-   ${missed(i)}
-   ${best?'':`<div class="line best"><span>Gọn nhất</span><p>${esc(cauGon(i))}</p><b>${tien(re(i))}</b></div>`}
+   ${row('Câu gốc',esc(cauGoc(i)),tien(goc(i)))}
+   ${best?'':row('Gọn nhất',esc(cauGon(i)),tien(re(i)),'best')}
+   ${attempts(i)}
+   ${bought?row('Bạn mua',sentence(i,s.rm,{extra}),'','mine')+hint(i,extra):''}
    ${la(i)&&bought?`<p class="why"><b>Vì sao hiếm:</b> ${esc(sap.ca[i].hay)}</p>`:''}</article>`}
  const NHAN_={mua:'Đã mua',mat:'Bà không bán',bo:'Đã bỏ qua'};
  function ve(){luuLai();if(xong)return ket(true);const s=S[cur],g=giaTra(cur),g0=goc(cur)+s.phu,doi=g<g0,y=s.hong!=null&&s.hong===ky(s),gio=S.map((x,i)=>i).filter(i=>S[i].st==='mua');
