@@ -185,7 +185,7 @@
   }
 
   /* ---------- Vẽ ---------- */
-  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
+  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
   const requirement = () => level().requirement.map(p => {
     let html = '', at = 0;
     (level().labels || []).map(([label, quote]) => ({ label, quote, from: p.indexOf(quote) })).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {

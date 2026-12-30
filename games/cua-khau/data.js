@@ -33,9 +33,9 @@ const DATA = {
       // Kết quả gắn nhãn kế thừa từ ải 1: [nhãn, đoạn nguyên văn], giống games/gan-nhan/data.js. Bài không có labels thì hiện chữ thường.
       labels: [
         ['Mục tiêu', 'nạp tiền điện thoại nhanh mà không cần ra cửa hàng'], ['Đối tượng', 'người dùng ví'], ['Điều kiện', 'đã xác thực tài khoản'],
-        ['Đối tượng', 'số di động'], ['Ràng buộc', 'của mình hoặc của người khác'], ['Hành vi', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
+        ['Đối tượng', 'số di động'], ['Ràng buộc', 'của mình hoặc của người khác'], ['Hành vi người dùng', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
         ['Ràng buộc', '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ'], ['Ràng buộc', 'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày'],
-        ['Đối tượng', 'Giao dịch'], ['Điều kiện', 'khi số dư ví đủ để thanh toán'], ['Hành vi', 'trừ tiền ví và gửi thông báo cho người dùng']
+        ['Đối tượng', 'Giao dịch'], ['Điều kiện', 'khi số dư ví đủ để thanh toán'], ['Hành vi hệ thống', 'trừ tiền ví và gửi thông báo cho người dùng']
       ],
       // about: id của ý đã gắn nhãn trong games/gan-nhan/data.js mà mệnh đề nói tới, để gắn mệnh đề vào ý đó.
       statements: [
