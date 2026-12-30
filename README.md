@@ -62,7 +62,7 @@ Bối cảnh: người chơi được giao tính năng Nạp tiền và cần 3 
 - Thanh trên cùng khi chơi hiện cả lộ trình, ải chính có số, chữ trắng và gạch chân dày, minigame là mốc nhỏ có chữ theo màu của game (`color` trong `shell/journeys.js`) và gạch chân mỏng. Nút Tiếp đi tới bước kế, kể cả minigame.
 - Minigame mở đầu bằng một trang của cổng, gồm đoạn giới thiệu và cách chơi. Đây là phần không bắt buộc nên có nút bỏ qua. Minigame có `fit: true` trong `shell/journeys.js` thì thẻ nằm trọn trong màn hình và chỉ danh sách cách chơi cuộn, màn hình hẹp hoặc thấp thì đoạn giới thiệu cuộn cùng, còn tên game và hàng nút luôn đứng yên. Không ghi `fit` thì cả thẻ cuộn, chỉ hàng nút được ghim. Bấm chơi là vào thẳng ván, game không hiện thêm trang hướng dẫn. Đoạn giới thiệu ở `intro` trong `shell/journeys.js`, cách chơi ở `how` trong `game.js` của game, tranh nền ở `shell/opening/<ten-game>.svg`, khung thẻ theo chủ đề ở `shell/opening/themes.css` (game chưa có chủ đề thì dùng khung trắng chung).
 - Mỗi lượt được lưu riêng. Trang Tiến độ cho thấy các lần làm và gợi ý kỹ năng nên luyện thêm khi lần mới nhất dưới 70%.
-- Riêng Cửa khẩu, trang mở đầu nêu mục tiêu học trước, rồi mới tới cách chơi: `guide` trong `game.js` của game, vẽ bằng `shell/opening/guide.js` và `guide.css`.
+- Riêng Cửa khẩu, trang mở đầu nêu mục tiêu học trước, rồi mới tới cách chơi kể bằng 3 ô hình: `guide` trong `game.js` của game, vẽ bằng `shell/opening/guide.js` và `guide.css`.
 - Số sao trên bản đồ theo lượt tốt nhất: từ 90% được 3 sao, từ 70% hoặc đã qua được 2 sao, còn lại 1 sao.
 - Mỗi ải ghi lại đáp án đúng bằng `SkillLab.note`, kể cả chỗ người học làm sai, để lỗi ở ải trước không kéo sang ải sau. Phần này chỉ để ải sau dùng, không có màn hình riêng.
 
