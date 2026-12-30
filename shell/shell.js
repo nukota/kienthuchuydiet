@@ -469,7 +469,10 @@
       h('header', { class: 'bar' }, h('a', { class: 'btn quiet', href: '#/' }, '← Bản đồ'),
         steps, note, next),
       stage));
-    if (u.mini) stage.append(openingPage(u, gates, start)); else start();
+    // Game có guide thì trang mở đầu nêu mục tiêu học và cách chơi (shell/opening/guide.js), không thì là thẻ chung.
+    const after = nextOf(u, gates);
+    if (u.mini && u.game.guide) stage.append(guidePage(h, { unit: u, played: played(u), play: start, skip: after ? { url: after.url, text: `Bỏ qua, sang ${after.title} →` } : { url: '#/', text: 'Để sau, về bản đồ' } }));
+    else if (u.mini) stage.append(openingPage(u, gates, start)); else start();
   }
 
   window.addEventListener('message', ev => {

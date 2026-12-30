@@ -8,5 +8,5 @@ registerGame({
   // cover: 'assets/cover.svg',     // tùy chọn: hình minh họa tỉ lệ 8:5, bỏ // khi đã có file
   icon: '🎮',                       // tùy chọn: một emoji
   author: 'Tên người làm'           // tùy chọn
-  // how: [{ title: 'Tên bước', text: 'Giải thích.' }] // minigame trong hành trình: cách chơi ở trang mở đầu, xem sdk/README.md
+  // how: [{ title: 'Tên bước', text: 'Giải thích.' }] // minigame trong hành trình: cách chơi ở trang mở đầu, hoặc dùng guide để nêu cả mục tiêu học, xem sdk/README.md
 });
