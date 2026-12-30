@@ -75,6 +75,9 @@ const ChoCa={mount(el,sap,opt={}){
  const hint=(i,extra)=>extra.size||isShortest(i)?'':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì <strong>ngắn hơn ${longer(i)} từ</strong>.</p>`;
  const row=(name,html,price='',kind='')=>`<div class="line ${kind}"><span>${name}</span><p>${html}</p><b>${price}</b></div>`;
  const attempts=i=>S[i].loi.map(([,,rm],n,all)=>{const lack=thieu_(i,rm);return row(all.length>1?`Trả bậy ${n+1}`:'Trả bậy',sentence(i,rm,{lack})+(lack.size?'':' (chưa đủ nghĩa)'),'','tried')}).join('');
+ // Thua cược vì bỏ sai từ: câu lúc đó, đánh dấu từ bỏ sai. Bài lưu cũ chưa có j thì tìm theo chữ.
+ function lostBet(i){const {rm,kqT}=S[i];if(!kqT||!kqT.dam||kqT.trung)return'';
+  const j=kqT.j??sap.ca[i].tu.findIndex((t,n)=>!rm.has(n)&&tuCua(i,n)===kqT.chu);return row('Thua cược',sentence(i,rm,{lack:new Set([j])}),'','tried')}
  // Trạng thái một con: [màu, chữ], dùng ở phiếu cá và ở sạp của màn tổng kết
  const status=i=>S[i].st!=='mua'?['lost',NHAN_[S[i].st]||'Chưa mua']:isShortest(i)?['ok','Gọn hết cỡ']:['extra',spare(i).size?'Còn thừa từ':'Còn gọn hơn được'];
  // Phiếu cá: kết quả của một con, title là tên bảng. Dùng khi vừa mua xong và ở màn tổng kết.
@@ -82,7 +85,7 @@ const ChoCa={mount(el,sap,opt={}){
   return `<article class="slip ${state[0]} ${la(i)?'gold':''}"><div class="slip-top">${fish(i)}<div><h2>${title}</h2><span class="state">${state[1]}</span>${s.kqT?`<span class="state bet ${s.kqT.trung?'won':''}">${s.kqT.trung?'Thắng':'Thua'} cược</span>`:''}</div>${bought?`<div class="paid"><b>${tien(s.gia)}</b><small>${saved>0?'Bớt '+tien(saved):saved<0?'Đắt hơn giá gốc '+tien(-saved):'Bằng giá gốc'}</small>${s.phu?`<small>gồm ${tien(s.phu)} trả bậy</small>`:''}</div>`:''}</div>
    ${row('Câu gốc',esc(cauGoc(i)),tien(goc(i)))}
    ${best?'':row('Gọn nhất',esc(cauGon(i)),tien(re(i)),'best')}
-   ${attempts(i)}
+   ${attempts(i)}${lostBet(i)}
    ${bought?row('Bạn mua',sentence(i,s.rm,{extra}),'','mine')+hint(i,extra):''}
    ${la(i)&&bought?`<p class="why"><b>Vì sao hiếm:</b> ${esc(sap.ca[i].hay)}</p>`:''}</article>`}
  const NHAN_={mua:'Đã mua',mat:'Bà không bán',bo:'Đã bỏ qua'};
@@ -110,7 +113,7 @@ const ChoCa={mount(el,sap,opt={}){
  function tl(dam){const s=S[cur],t=s.thach,H=sap.thach,g=giaTra(cur);if(dam&&t.j==null)return;
   if(g>vi){s.thach=null;mat='lam';noi='Ủa, tiền đâu mà mua? Gạch bớt nữa đi!';return ve()}
   const con_=conBo(cur),chu=dam?tuCua(cur,t.j):'',loi=dam?thu(cur,t.j):null;
-  s.kqT={dam,chu,loi,con:con_,trung:dam?!loi:!con_.length};
+  s.kqT={dam,j:t.j,chu,loi,con:con_,trung:dam?!loi:!con_.length};
   if(dam&&!loi){s.rm.add(t.j);mua(g-sap.gia-H.dam,['hieu',`Trời, bỏ chữ “${chu}” nghe vẫn hiểu. Tui thua, thưởng thêm ${tien(H.dam)}!`])}
   else if(dam){const du=goc(cur)+s.phu;if(du>vi){s.st='mat';s.thach=null;mat='lam';noi=`${loi} Thua rồi, trả đủ ${tien(du)}. Không đủ tiền hả? Vậy khỏi mua!`}else mua(du,['lam',`${loi} Thua rồi nghen, trả đủ ${tien(du)}!`])}
   else if(!con_.length)mua(Math.max(0,g-H.khong),['hieu',`Khôn dữ! Bớt từ nào nữa cũng sai nghĩa hết. Thưởng ${tien(H.khong)}!`]);
