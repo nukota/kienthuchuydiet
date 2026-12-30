@@ -123,8 +123,8 @@ const ChoCa={mount(el,sap,opt={}){
   const group=(title,note,list)=>list.length?`<section class="group"><h3>${title} <span>${note}</span></h3><div class="slips">${list.map(i=>slip(i)).join('')}</div></section>`:'';
   const fact=(name,value)=>`<li><span>${name}</span> <b>${value}</b></li>`;
   el.innerHTML=`<div class="cho"><section class="kq"><div><h2>${h}</h2><ul class="saved">${fact('Bớt được',tien(bot))}${fact('Tối đa',tien(max))}</ul><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,bot/max*100)}%"></i></div>
-    <ul class="facts">${fact('Cá đã mua',`${H_-thieu}/${H_}`)}${fact('Cá hiếm',hiem?'Đã mua':'Chưa mua')}${fact('Trả bậy',sai+' lần')}${tT.length?fact('Thắng cược',`${tD}/${tT.length}`):''}</ul></div>
-    <div class="mam">${hiem?`<div class="mam-rare">${fish(H_)}</div>`:''}<div class="mam-row">${mua.filter(i=>!la(i)).map(i=>fish(i)).join('')||'Mâm trống trơn'}</div></div></section>
+    <ul class="facts">${fact('Cá đã mua',`${H_-thieu}/${H_}`)}${fact('Trả bậy',sai+' lần')}${tT.length?fact('Thắng cược',`${tD}/${tT.length}`):''}</ul></div>
+    <ul class="catch">${sap.ca.map((c,i)=>{const got=S[i].st==='mua';return `<li class="${la(i)?'gold':''} ${got?'':'missed'}">${fish(i,!got)}<span>${la(i)?'Cá hiếm: ':''}${got?tien(S[i].gia):'Chưa mua'}</span></li>`}).join('')}</ul></section>
    ${group('Không mua được','Scenario này không có trong giỏ',hut)}${group('Còn nói gọn hơn được','Đúng nghĩa nhưng hơi dài',hoi)}${group('Gọn mà đủ nghĩa','',tot)}${group('Cá hiếm','',S[H_].st?[H_]:[])}
    <div class="nut end"><button class="${opt.onExit?'b2':'b1'}" data-m="choi">Đi chợ lại</button>${opt.onExit?'<button class="b1" data-m="thoat">Về bản đồ</button>':''}</div></div>`;
   opt.onKet&&opt.onKet();
