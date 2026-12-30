@@ -7,8 +7,9 @@
   const app = document.getElementById('app');
 
   /* ---------- Lưu trữ ---------- */
-  // { player, players: { [tên]: { [key]: { save, notes, runs: [{ score, maxScore, passed, at }] } } } }
+  // { player, players: { [tên]: { [key]: { save, notes, seen, runs: [{ score, maxScore, passed, at }] } } } }
   // key là id của game khi chơi tự do, hoặc "<hành trình>/<game>" khi chơi một ải. notes là đáp án game ghi lại để ải sau dùng.
+  // seen chỉ có ở minigame: true khi bản đồ đã chạy xong hiệu ứng hé lộ cho người chơi này.
   let store = { player: '', players: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
@@ -85,7 +86,7 @@
     let no = 0;   // số thứ tự ải, chỉ đếm ải chính
     return j.gates.map((gate, i) => ({
       key: `${j.id}/${gate.game}`, title: gate.title, skill: gate.skill, keyName: gate.key, intro: gate.intro, color: gate.color, mini: !!gate.mini, no: gate.mini ? 0 : ++no,
-      after: gate.after || null, spot: gate.spot, journey: j, index: i,
+      after: gate.after || null, spot: gate.spot, road: gate.road, journey: j, index: i,
       url: `#/gate/${encodeURIComponent(j.id)}/${encodeURIComponent(gate.game)}`,
       game: games.find(g => g.id === gate.game) || null
     }));
@@ -96,12 +97,13 @@
   const allUnits = () => [...JOURNEYS.flatMap(gatesOf).filter(u => u.game), ...freeUnits()];
   const recordOf = u => readRecord(store.player, u.key);
   // Ải chính trước phải đạt (passed do game quyết định) thì mới có chìa và mở ải chính sau.
-  // Ải đã từng chơi thì không khóa lại. Minigame luôn mở, trừ khi có after.
+  // Ải đã từng chơi thì không khóa lại. Minigame có after thì ẩn hẳn tới khi đạt ải đó.
   const done = u => recordOf(u).runs.some(r => r.passed);
   const played = u => recordOf(u).runs.length > 0;
   // Ải chính phải làm xong trước khi vào u, hoặc undefined.
   const needOf = (u, gates) => u.mini ? gates.find(x => x.game && x.game.id === u.after) : gates.find(x => x.no && x.no === u.no - 1);
   const isOpen = (u, gates) => { const need = needOf(u, gates); return !!u.game && (!need || played(u) || done(need)); };
+  const isShown = (u, gates) => !!u.game && (!u.mini || isOpen(u, gates));   // ải chính luôn thấy, minigame phải được hé lộ
   const percent = r => Math.round(ratio(r) * 100);
   const starsOf = best => percent(best) >= 90 ? 3 : best.passed || percent(best) >= 70 ? 2 : 1;
   const fmtDate = iso => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
@@ -187,6 +189,19 @@
       open ? h('a', { href: u.url }, body) : h('div', { 'aria-disabled': 'true' }, body));
   }
 
+  // Đường đi, vẽ theo lớp để ngã rẽ liền với đường chính: viền, mặt đường, rồi vạch giữa. Có hai bản, CSS chọn theo bề ngang màn hình.
+  function roadMap(j, minis, layout) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    const set = (el, attrs) => { for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
+    set(svg, { class: `road ${layout ? 'tall' : 'wide'}`, viewBox: layout ? '0 0 100 1125' : '0 0 1200 580', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    const lanes = [...minis.filter(u => u.road).map(u => ({ key: u.key, d: u.road[layout] })), { key: 'main', d: j.road[layout] }];
+    for (const layer of ['edge', 'fill', 'dash']) {
+      for (const { key, d } of lanes) svg.append(set(document.createElementNS(NS, 'path'), { class: `${layer}${key === 'main' ? ' main' : ''}`, 'data-road': key, d }));
+    }
+    return svg;
+  }
+
   // Đích cuối đường, mở khi đã đủ chìa của các ải chính.
   function doorStop({ title, spot: [x, y, nx, ny] }, missing) {
     return h('li', { class: 'stop door', style: `--x:${x}%;--y:${y}%;--nx:${nx}%;--ny:${ny}px` }, h('div', { 'aria-disabled': missing ? 'true' : null },
@@ -195,10 +210,27 @@
   }
 
   function journeyMap(j) {
-    const gates = gatesOf(j).filter(u => u.game);
+    const all = gatesOf(j).filter(u => u.game);
+    const gates = all.filter(u => isShown(u, all));
     const main = gates.filter(u => u.no);
     const current = main.find(u => !done(u));
     const got = main.filter(done).length;
+    const stops = new Map(gates.map(u => [u.key, gateStop(u, gates, current)]));
+    const news = h('p', { class: 'sr', role: 'status' });
+    const map = h('div', { class: 'map' }, [0, 1].map(layout => roadMap(j, gates.filter(u => u.mini), layout)),
+      h('ol', { class: 'stops', 'aria-label': 'Bản đồ' }, [...stops.values()], doorStop(j.story.door, main.length - got)));
+    // Minigame vừa mở mà người chơi chưa thấy trên bản đồ: chạy hiệu ứng một lần. Rời trang giữa chừng thì lần sau chạy lại.
+    const player = store.player;
+    const fresh = gates.filter(u => u.mini && u.after && !recordOf(u).seen && needOf(u, gates));
+    if (fresh.length) {
+      window.revealStops(map, fresh.map(u => ({
+        key: u.key, stop: stops.get(u.key), from: stops.get(needOf(u, gates).key), color: u.color,
+        shown() {
+          writeRecord(player, u.key, rec => { rec.seen = true; });
+          news.textContent += `Đã hé lộ minigame ${u.title}. `;
+        }
+      })));
+    }
     return h('section', { class: 'journey' },
       h('div', { class: 'journey-head' },
         h('div', {}, h('h2', {}, `Đề: ${j.title}`),
@@ -207,7 +239,7 @@
           h('img', { src: 'shell/map/key.svg', alt: '' }), u.keyName, h('span', { class: 'sr' }, done(u) ? ': đã có' : ': chưa có')))),
         current ? h('a', { class: 'btn', href: current.url }, `${played(current) ? 'Làm lại' : recordOf(current).save != null ? 'Chơi tiếp' : 'Vào'} ải ${current.no}: ${current.title} →`)
           : h('a', { class: 'btn', href: '#/progress' }, 'Xem mình yếu chỗ nào →')),
-      h('ol', { class: 'map', 'aria-label': 'Bản đồ' }, gates.map(u => gateStop(u, gates, current)), doorStop(j.story.door, main.length - got)));
+      map, news);
   }
 
   function viewHome() {
@@ -390,6 +422,8 @@
     const note = h('span', { class: 'note', role: 'status' });
     const next = h('span', { class: 'next' });
     const steps = h('div', { class: 'steps' }, u.title);
+    let shownKeys = null;   // các bước đang có trên thanh, để biết minigame nào vừa được hé lộ
+    const looks = {};       // minigame vừa hé lộ: 'pending' khi còn chờ tới lượt, 'fresh' khi đã bật ra
     const frame = h('iframe', { title: u.title, src: `games/${encodeURIComponent(g.id)}/index.html`, allow: 'fullscreen; autoplay' });
     frame.addEventListener('load', () => frame.focus());   // để game nhận bàn phím ngay
     const saved = ok => { if (!ok) note.textContent = 'Trình duyệt không cho lưu tiến độ.'; return ok; };
@@ -400,11 +434,17 @@
       next.replaceChildren(...(after ? [h('a', { class: 'btn sun', href: after.url }, `Tiếp: ${after.title} →`)]
         : u.mini && u === gates.filter(x => x.game).at(-1) ? [h('a', { class: 'btn sun', href: '#/' }, 'Về bản đồ →')] : []));
       // Cả lộ trình luôn hiện trên thanh: ải chính có số, chữ trắng, gạch chân dày; minigame có hình, chữ màu của game, gạch chân mỏng.
-      steps.replaceChildren(...gates.filter(x => x.game).map(x => {
+      // Minigame chưa được hé lộ thì không có trên thanh, vừa đạt ải là trượt ra.
+      const list = gates.filter(x => isShown(x, gates));
+      const added = shownKeys ? list.filter(x => !shownKeys.includes(x.key)) : [];
+      added.forEach(x => { looks[x.key] = 'pending'; });
+      steps.replaceChildren(...list.map(x => {
         const open = x !== u && isOpen(x, gates), name = x.mini ? `Minigame ${x.title}, tùy chọn` : x.title;
-        return h(open ? 'a' : 'span', { class: x.mini ? 'step extra' : 'step', href: open ? x.url : null, title: name, style: x.mini && x.color ? `--game:${x.color}` : null, 'aria-current': x === u ? 'step' : null },
+        return h(open ? 'a' : 'span', { class: `step${x.mini ? ' extra' : ''}${looks[x.key] ? ' ' + looks[x.key] : ''}`, 'data-key': x.key, href: open ? x.url : null, title: name, style: x.mini && x.color ? `--game:${x.color}` : null, 'aria-current': x === u ? 'step' : null },
           h('b', { class: played(x) && x.mini ? 'seen' : null }, x.mini ? x.game.icon : done(x) && x !== u ? '✓' : String(x.no)), h('span', {}, x.title));
       }));
+      shownKeys = list.map(x => x.key);
+      if (added.length) window.revealSteps(steps.closest('.play'), added.map(x => ({ key: x.key, title: x.title, icon: x.game.icon, url: x.url, color: x.color || '#FFD84D' })), key => { looks[key] = 'fresh'; });
     }
 
     const handlers = {
@@ -447,7 +487,10 @@
       h('header', { class: 'bar' }, h('a', { class: 'btn quiet', href: '#/' }, '← Bản đồ'),
         steps, note, next),
       stage));
-    if (u.mini) stage.append(openingPage(u, gates, start)); else start();
+    // Game có guide thì trang mở đầu nêu mục tiêu học và cách chơi (shell/opening/guide.js), không thì là thẻ chung.
+    const after = nextOf(u, gates);
+    if (u.mini && u.game.guide) stage.append(guidePage(h, { unit: u, played: played(u), play: start, skip: after ? { url: after.url, text: `Bỏ qua, sang ${after.title} →` } : { url: '#/', text: 'Để sau, về bản đồ' } }));
+    else if (u.mini) stage.append(openingPage(u, gates, start)); else start();
   }
 
   window.addEventListener('message', ev => {

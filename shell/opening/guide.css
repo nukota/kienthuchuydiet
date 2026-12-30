@@ -1,0 +1,23 @@
+/* Trang mở đầu có mục tiêu học (guide.js). Màu theo trạm gác của Cửa khẩu. */
+.guide{--k:#1D2B33;--red:#A3261C;flex:1;display:flex;align-items:center;min-width:0;min-height:0;padding:16px clamp(16px,5vw,90px);background:#EFA978 right center/cover;color:var(--k)}
+.guide p,.guide h1,.guide h2,.guide h3,.guide dl,.guide dd,.guide ol{margin:0;padding:0;list-style:none}
+.gd-card{display:flex;flex-direction:column;width:min(100%,660px);max-height:100%;border:3px solid var(--k);border-radius:10px;background:#FBF3DF;box-shadow:0 14px 26px #1D2B3355}
+.gd-card header{position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:8px 24px 20px;border-radius:6px 6px 0 0;background:#2F5A62;color:#fff}
+.gd-card header::after{content:"";position:absolute;inset:auto 0 0;height:12px;border:solid var(--k);border-width:2px 0;background:repeating-linear-gradient(-55deg,#C5382C 0 20px,#F4F1E6 20px 40px)}
+.gd-card header h1{padding:0;color:#fff;font-size:30px}.gd-opt{padding:2px 10px;border:2px solid #FFD98A;border-radius:4px;color:#FFD98A;font-size:13px;font-weight:700}
+.gd-main{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 24px;font-size:15px;line-height:1.4}
+.gd-main h2{display:block;color:var(--red);font-size:20px;line-height:1.35}.gd-main h2::after{display:none}
+.gd-goal{margin-bottom:8px;padding:6px 14px 8px;border-left:6px solid #2F5A62;border-radius:4px 8px 8px 4px;background:#DCEBE8}.gd-goal h2{color:#1F4A52;font-size:17px}.gd-goal p{font-weight:600}
+.gd-main ol{display:grid;gap:5px;padding:7px 0 9px}.gd-main li{display:flex;gap:12px}.gd-main li>div{flex:1;min-width:0}
+.gd-main i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:700 15px/1 Lexend,system-ui,sans-serif}
+.gd-main h3{font-size:16px;line-height:28px}.gd-main li p{color:#4B5358;font-size:14px}
+.gd-main li dl{display:grid;gap:4px;margin-top:2px}.gd-main li dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.gd-main li dt{padding:1px 6px;border-radius:4px;font-size:13.500px;font-weight:700;text-align:center}
+.gd-main .gd-warn{margin-bottom:8px;padding:5px 14px;border-radius:8px;background:#B32D22;color:#fff;font-size:16px;font-weight:700;text-align:center}
+.gd-ends{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gd-ends div{padding:4px 12px 6px;border:2px solid var(--e);border-radius:8px;background:#fff}.gd-ends dt{color:var(--e);font-weight:700}.gd-ends dd{font-size:14px;line-height:1.35}.win{--e:#1C7A4C}.lose{--e:#B32D22}
+.gd-acts{flex:none;display:flex;align-items:center;gap:8px;padding:9px 24px;border-top:2px solid var(--k);border-radius:0 0 6px 6px;background:#EFE2C0}
+.gd-play{min-height:48px;margin:0 3px;padding:0 28px;border:3px double #fff;border-radius:6px;outline:3px solid #1C7A4C;background:#1C7A4C;font-size:17px}.gd-play:focus-visible{outline-color:var(--acc);outline-offset:3px}.gd-acts .quiet{color:#23505A}
+@media (min-width:760px){.gd-main li>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.gd-main li dl{flex-basis:100%}}
+@media (min-height:860px){.gd-main{padding-block:18px;font-size:16px}.gd-goal{margin-bottom:16px}.gd-main ol{gap:12px;padding:14px 0}.gd-card header{padding-top:14px;padding-bottom:26px}.gd-acts{padding-block:13px}}
+@media (max-width:759px){.guide{padding:12px}.gd-card header,.gd-main{padding-inline:16px}.gd-card header h1{font-size:26px}.gd-acts{padding-inline:12px}.gd-acts .btn{white-space:nowrap}.gd-play{padding:0 18px}.gd-acts .quiet{padding:0 6px;font-size:14px}}
+@media (max-width:479px){.gd-ends{grid-template-columns:1fr}.gd-main li dl div{grid-template-columns:92px minmax(0,1fr)}}
+@media (max-height:700px) and (min-width:760px){.guide{padding-block:8px}.gd-card header{padding-block:4px 16px}.gd-main{padding-block:8px}.gd-acts{padding-block:6px}}

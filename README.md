@@ -17,7 +17,8 @@ skilllab/
 ├── index.html          Trang cổng
 ├── shell/              Code của cổng: bản đồ, khung chơi, tiến độ, leaderboard
 │   ├── journeys.js     Hành trình: đề, các ải và bối cảnh
-│   ├── map/            Hình bản đồ và các cổng ải
+│   ├── map/            Phong cảnh bản đồ và các cổng ải, đường đi khai báo ở journeys.js
+│   ├── reveal.js       Hiệu ứng hé lộ minigame trên bản đồ và thanh lộ trình
 │   ├── stages.js       Các giai đoạn kiểm thử
 │   ├── fonts.css       Font chữ Dela Gothic One và Lexend, nhúng sẵn
 │   ├── hero.svg        Hình ở màn hình nhập tên
@@ -53,12 +54,15 @@ Bối cảnh: người chơi được giao tính năng Nạp tiền và cần 3 
 | Minigame Chợ cá | Rút gọn scenario | `cho-ca` |
 | Minigame Trùm Review | Review scenario | `scenario-inspector` |
 
-- Phải đạt ải chính trước (từ 70%, game gửi `passed`) thì ải chính sau mới mở. Ải đã từng chơi thì không khóa lại. Minigame không chặn ải nào. Chợ cá mở sau khi đạt ải 3 vì các câu cần rút gọn trùng với đáp án ải 3, hai minigame còn lại mở từ đầu.
+- Phải đạt ải chính trước (từ 70%, game gửi `passed`) thì ải chính sau mới mở. Ải đã từng chơi thì không khóa lại. Minigame không chặn ải nào.
+- Lúc mới vào, bản đồ và thanh lộ trình chỉ có 3 ải chính. Minigame và con đường tới nó ẩn hẳn cho tới khi đạt ải ghi ở `after` trong `shell/journeys.js`: đạt ải 1 thì hiện Cửa khẩu, đạt ải 3 thì hiện Chợ cá và Trùm Review. Minigame đã từng chơi thì luôn hiện.
+- Lần đầu về bản đồ sau khi đạt ải, bản đồ chạy hiệu ứng hé lộ một lần cho mỗi người chơi (`shell/reveal.js`), rời trang giữa chừng thì lần sau chạy lại. Máy đặt chế độ giảm chuyển động thì minigame hiện ngay, không có hiệu ứng. Trên thanh lộ trình, hiệu ứng chạy ngay khi đạt ải: game và các mốc khác tối đi, mốc minigame bật ra kèm bảng nhỏ dẫn vào chơi (tự ẩn sau 8 giây).
 - Ải sau dùng lại kết quả ải trước: requirement đã gắn nhãn hiện ở ải 2 và 3, mindmap là khung để viết scenario.
 - Trước ải Mindmap, cổng hiện một thông báo (`bridge` trong `shell/journeys.js`). Chưa chơi Cửa khẩu thì báo requirement còn điều chưa rõ và mời chơi. Đã chơi tới kết quả thì báo các điều chưa rõ đã được BA/PO trả lời. Cả hai trường hợp, ải 2 và 3 đều dùng cùng một bản requirement đầy đủ. Mỗi bản thông báo hiện một lần.
 - Thanh trên cùng khi chơi hiện cả lộ trình, ải chính có số, chữ trắng và gạch chân dày, minigame là mốc nhỏ có chữ theo màu của game (`color` trong `shell/journeys.js`) và gạch chân mỏng. Nút Tiếp đi tới bước kế, kể cả minigame.
 - Minigame mở đầu bằng một trang của cổng, gồm đoạn giới thiệu và cách chơi. Đây là phần không bắt buộc nên có nút bỏ qua. Bấm chơi là vào thẳng ván, game không hiện thêm trang hướng dẫn. Đoạn giới thiệu ở `intro` trong `shell/journeys.js`, cách chơi ở `how` trong `game.js` của game, tranh nền ở `shell/opening/<ten-game>.svg`, khung thẻ theo chủ đề ở `shell/opening/themes.css` (game chưa có chủ đề thì dùng khung trắng chung).
 - Mỗi lượt được lưu riêng. Trang Tiến độ cho thấy các lần làm và gợi ý kỹ năng nên luyện thêm khi lần mới nhất dưới 70%.
+- Riêng Cửa khẩu, trang mở đầu nêu mục tiêu học trước, rồi mới tới cách chơi: `guide` trong `game.js` của game, vẽ bằng `shell/opening/guide.js` và `guide.css`.
 - Số sao trên bản đồ theo lượt tốt nhất: từ 90% được 3 sao, từ 70% hoặc đã qua được 2 sao, còn lại 1 sao.
 - Mỗi ải ghi lại đáp án đúng bằng `SkillLab.note`, kể cả chỗ người học làm sai, để lỗi ở ải trước không kéo sang ải sau. Phần này chỉ để ải sau dùng, không có màn hình riêng.
 
