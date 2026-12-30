@@ -53,13 +53,15 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 
 ## Lệnh SDK
 
-### `SkillLab.ready(start)`
+### `SkillLab.ready(start, options)`
 
-Gọi một lần khi trang game đã nạp xong. `start` nhận `{ player, save, lesson, notes }`:
+Gọi một lần khi trang game đã nạp xong. `start` chạy sau đó, không chạy ngay trong lời gọi, và nhận `{ player, save, lesson, notes, topic, content }`:
 
 - `player`: tên người chơi, dạng chuỗi. Người dùng tự nhập, nên hiển thị bằng `textContent`.
 - `save`: giá trị của lần gọi `SkillLab.save` gần nhất, hoặc `null`.
-- `lesson`, `notes`: chỉ dùng cho game trong hành trình, xem bên dưới. Ngoài hành trình là `null` và `[]`.
+- `lesson`, `notes`, `topic`, `content`: chỉ dùng cho game trong hành trình, xem bên dưới. Ngoài hành trình, `notes` là `[]`, còn lại là `null`.
+
+`options` không bắt buộc. `{ topic: true }` nghĩa là game luôn cần một đề: khi mở riêng game, SDK nạp đề đầu tiên trong `topics/registry.js`.
 
 Nếu sau 5 giây game chưa gọi `ready`, cổng hiện cảnh báo.
 
@@ -88,10 +90,14 @@ Lệnh này không đóng game. Game tự hiện màn hình kết thúc của m�
 
 ## Game trong hành trình
 
-Hành trình khai báo ở `shell/journeys.js`. Khi mở game từ hành trình, `ready` nhận thêm:
+Lộ trình khai báo ở `shell/route.js`, dùng chung cho mọi đề trong `topics/`. Khi mở game từ hành trình, `ready` nhận thêm:
 
-- `lesson`: id của hành trình, ví dụ `'nap-tien'`. Game chọn bài có cùng id và chỉ chơi bài đó.
+- `lesson`: id của đề, ví dụ `'nap-tien'`.
+- `topic`: phần chung của đề, là dữ liệu trong `topics/<đề>/topic.js`.
+- `content`: phần riêng của game này, là dữ liệu trong `topics/<đề>/<ten-game>.js`. Cấu trúc do game quy định, ghi ở [topics/README.md](../topics/README.md).
 - `notes`: mảng ghi chú của các ải trước, đã gộp theo `id`. Mảng có thể rỗng, game vẫn phải chơi được.
+
+Đề thiếu file hoặc file bị lỗi thì SDK hiện lỗi trong khung chơi và không gọi `start`.
 
 Minigame khi có `lesson` thì vào thẳng ván, không hiện trang hướng dẫn riêng, vì cổng đã hiện `how` hoặc `guide` ở trang mở đầu. Mở riêng game thì vẫn tự hướng dẫn.
 
@@ -120,6 +126,8 @@ Ghi lại đáp án của ải để ải sau dùng, không hiện cho người 
 ## Khi mở riêng game
 
 Mở thẳng `games/<ten-game>/index.html` thì các lệnh vẫn chạy: tên người chơi là "Người chơi thử", bài chơi dở lưu riêng, còn `note`, `finish` và `exit` hiện thông báo ở góc màn hình. Không cần viết code riêng cho trường hợp này.
+
+Thêm `?topic=<id đề>` vào địa chỉ, ví dụ `games/cho-ca/index.html?topic=hoa-don-dien`, để chơi thử một đề như trong hành trình. Bài chơi dở lưu riêng theo đề.
 
 ## Giới hạn
 

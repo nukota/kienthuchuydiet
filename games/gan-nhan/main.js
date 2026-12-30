@@ -1,4 +1,4 @@
-// Luật chơi của Gắn nhãn requirement. Nội dung bài nằm ở data.js, mô tả luật ở README.md.
+// Luật chơi của Gắn nhãn requirement. Nội dung đề nằm ở topics/<đề>/, các con số và nhãn ở data.js, mô tả luật ở README.md.
 (function () {
   'use strict';
   const root = document.getElementById('game');
@@ -16,10 +16,11 @@
   const endsLine = w => /[.!?]$/.test(w);
   const save = () => SkillLab.save(state);
 
-  function load(id) {
-    level = DATA.levels.find(l => l.id === id) || DATA.levels[0];
+  function load(topic, content) {
+    level = { requirement: topic.requirement.join(' ') };
     words = level.requirement.split(/\s+/);
-    answers = level.answers.map(a => {
+    answers = topic.labels.map(([id, label, quote]) => {
+      const a = { id, label, quote, ...content.answers[id] };
       const want = a.quote.split(/\s+/).map(bare);
       const from = words.findIndex((w, i) => want.every((x, j) => words[i + j] && bare(words[i + j]) === x));
       if (from < 0) console.error('Không tìm thấy trong requirement:', a.quote);
@@ -245,9 +246,8 @@
     if (ev.key === 'Escape' && (anchor !== null || edit)) { anchor = edit = null; render(); }
   });
 
-  // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
-  SkillLab.ready(({ save: saved, lesson }) => {
-    load(lesson);
+  SkillLab.ready(({ save: saved, topic, content }) => {
+    load(topic, content);
     // Bài lưu từ lúc còn một nhãn "Hành vi": bài đã chấm thì giữ kết quả, bài đang làm dở thì gắn lại các đoạn đó.
     if (saved && Array.isArray(saved.marks)) saved.marks = saved.marks.map((m, i) => {
       if (m !== 'Hành vi') return m;
@@ -257,5 +257,5 @@
     const ok = saved && Array.isArray(saved.marks) && saved.marks.length === words.length && saved.marks.every(m => m === null || styleOf(m));
     state = ok ? saved : { marks: words.map(() => null), done: false };
     render();
-  });
+  }, { topic: true });
 })();

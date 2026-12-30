@@ -91,13 +91,14 @@ function afterList(c, n, title, sub) {
 const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
 function colored(text, labels = []) {
   let html = '', at = 0;
-  labels.map(([label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+  labels.map(([, label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+    if (s.from < at) return;   // mỗi câu tìm nhãn riêng, nên một đoạn ngắn có thể trúng vào giữa đoạn dài hơn
     html += esc(text.slice(at, s.from)) + `<span class="seg ${LABELS[s.label]}" title="${s.label}">${esc(s.quote)}</span>`;
     at = s.from + s.quote.length;
   });
   return html + esc(text.slice(at));
 }
-const legend = (labels = []) => labels.length ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => labels.some(x => x[0] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
+const legend = (labels = []) => labels.length ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => labels.some(x => x[1] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
 function vPlay(anim) {
   const c = C(), o = c.opp, fin = S.i >= c.sc.length, s = SC();
   const bubble = `<div class="bub ${S.say === shown.say ? '' : 'new'}">${S.say}</div>`;
@@ -283,9 +284,10 @@ function restore(save) {
   else { S.cleared = save.cleared; S.best = save.best; S.screen = 'tiers'; }
   if (S.screen === 'play' && S.phase === 'pitch') S.say = SC().pitch;
 }
-SkillLab.ready(({save, lesson}) => {
-  inLesson = Object.hasOwn(LESSONS, lesson || '');
-  if (inLesson) CASES.splice(0, CASES.length, LESSONS[lesson]);
+// Không gửi { topic: true }: mở riêng game thì chơi 3 cấp trong CASES, trong hành trình thì chơi bài của đề.
+SkillLab.ready(({save, topic, content}) => {
+  inLesson = !!content;
+  if (inLesson) CASES.splice(0, CASES.length, {tier: 'Phiên tòa Scenario', hearts: 3, title: `Phiên tòa · ${topic.title}`, req: topic.requirement, labels: topic.labels, ...content});
   restore(save);
   if (inLesson && ['intro', 'tiers'].includes(S.screen)) startCase(); else render();
   if (inLesson && S.screen === 'end') writeNotes();

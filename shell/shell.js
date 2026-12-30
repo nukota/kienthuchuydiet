@@ -8,7 +8,7 @@
 
   /* ---------- Lưu trữ ---------- */
   // { player, players: { [tên]: { [key]: { save, notes, seen, runs: [{ score, maxScore, passed, at }] } } } }
-  // key là id của game khi chơi tự do, hoặc "<hành trình>/<game>" khi chơi một ải. notes là đáp án game ghi lại để ải sau dùng.
+  // key là id của game khi chơi tự do, hoặc "<đề>/<game>" khi chơi một ải. notes là đáp án game ghi lại để ải sau dùng.
   // seen chỉ có ở minigame: true khi bản đồ đã chạy xong hiệu ứng hé lộ cho người chơi này.
   let store = { player: '', players: {} };
   try {
@@ -35,11 +35,30 @@
   const hasPassed = runs => runs.some(r => r.passed);
   const bestRun = runs => runs.reduce((best, r) => (!best || ratio(r) > ratio(best) ? r : best), null);
 
-  /* ---------- Nạp thông tin game ---------- */
+  /* ---------- Nạp thông tin game và đề ---------- */
   const STAGES = window.STAGES;
   const COVERS = window.COVERS || [];
   const games = [];       // game hợp lệ, theo thứ tự giai đoạn rồi tới thứ tự trong registry
   const problems = [];    // { folder, message }
+
+  // Nạp topics/<đề>/topic.js. Phần riêng của từng game do SDK nạp khi mở game.
+  function loadTopic(folder) {
+    return new Promise(resolve => {
+      const el = document.createElement('script'), file = `topics/${folder}/topic.js`;
+      let topic = null;
+      el.src = `topics/${encodeURIComponent(folder)}/topic.js`;
+      el.registerTopic = data => { topic = data; };
+      el.onerror = () => resolve({ folder, error: `Không tìm thấy ${file}.` });
+      el.onload = () => {
+        if (!topic) return resolve({ folder, error: `${file} không gọi registerTopic({...}), hoặc bị lỗi cú pháp.` });
+        if (topic.id !== folder) return resolve({ folder, error: `id trong ${file} là "${topic.id}", cần trùng tên thư mục "${folder}".` });
+        const missing = ['title', 'story', 'requirement', 'labels', 'more', 'mindmap'].filter(k => !topic[k]);
+        resolve(missing.length ? { folder, error: `${file} thiếu ${missing.join(', ')}.` } : { folder, topic });
+      };
+      document.head.appendChild(el);
+    });
+  }
+  window.registerTopic = data => document.currentScript.registerTopic(data);
 
   function loadGame(folder) {
     return new Promise(resolve => {
@@ -80,7 +99,11 @@
 
   /* ---------- Mục chơi: một ải trong hành trình, hoặc một game chơi tự do ---------- */
   // { key, title, url, game, journey, index }. journey và index chỉ có ở ải. game là null khi ải sắp mở.
-  const JOURNEYS = window.JOURNEYS;
+  // Hành trình = lộ trình chung (shell/route.js) + một đề (topics/<đề>/topic.js). Có bao nhiêu đề thì có bấy nhiêu hành trình.
+  const JOURNEYS = [];
+  const journeyOf = topic => ({ ...window.ROUTE, id: topic.id, title: topic.title, topic });
+  const mapUrl = j => '#/topic/' + encodeURIComponent(j.id);
+  const backUrl = u => u.journey ? mapUrl(u.journey) : '#/';
   const freeUnit = g => ({ key: g.id, title: g.title, url: '#/play/' + encodeURIComponent(g.id), game: g });
   const gatesOf = j => {
     let no = 0;   // số thứ tự ải, chỉ đếm ải chính
@@ -92,7 +115,7 @@
     }));
   };
   const nameOf = u => u.no ? `Ải ${u.no}. ${u.title}` : u.journey ? `Minigame ${u.title}` : u.title;
-  const inJourney = g => JOURNEYS.some(j => j.gates.some(x => x.game === g.id));
+  const inJourney = g => window.ROUTE.gates.some(x => x.game === g.id);
   const freeUnits = () => games.filter(g => !inJourney(g)).map(freeUnit);
   const allUnits = () => [...JOURNEYS.flatMap(gatesOf).filter(u => u.game), ...freeUnits()];
   const recordOf = u => readRecord(store.player, u.key);
@@ -113,7 +136,7 @@
     app.replaceChildren(
       h('header', { class: 'top' },
         h('a', { class: 'brand', href: '#/' }, 'QC SkillLab'),
-        h('nav', {}, link('#/', 'Hành trình', 'home'), link('#/progress', 'Tiến độ', 'progress'), link('#/leaderboard', 'Leaderboard', 'leaderboard')),
+        h('nav', {}, link('#/', 'Chọn đề', 'home'), link('#/progress', 'Tiến độ', 'progress'), link('#/leaderboard', 'Leaderboard', 'leaderboard')),
         h('button', { class: 'btn quiet who', onclick: () => { store.player = ''; persist(); render(); } }, `${store.player} · Đổi tên`)),
       h('main', { class: 'wrap' }, body));
   }
@@ -209,6 +232,9 @@
       h('span', { class: 'plate' }, h('strong', {}, title))));
   }
 
+  const keyList = main => h('ul', { class: 'keys', 'aria-label': 'Chìa khóa' }, main.map(u => h('li', { class: done(u) ? 'got' : '' },
+    h('img', { src: 'shell/map/key.svg', alt: '' }), u.keyName, h('span', { class: 'sr' }, done(u) ? ': đã có' : ': chưa có'))));
+
   function journeyMap(j) {
     const all = gatesOf(j).filter(u => u.game);
     const gates = all.filter(u => isShown(u, all));
@@ -232,25 +258,36 @@
       })));
     }
     return h('section', { class: 'journey' },
+      h('div', {}, h('a', { class: 'btn quiet back', href: '#/' }, '← Chọn đề khác'), h('h1', {}, j.story.title), h('p', { class: 'muted' }, `${j.topic.story} ${j.story.intro}`)),
       h('div', { class: 'journey-head' },
         h('div', {}, h('h2', {}, `Đề: ${j.title}`),
           h('p', { class: 'muted' }, current ? `Đã có ${got}/${main.length} chìa khóa.` : j.story.done)),
-        h('ul', { class: 'keys', 'aria-label': 'Chìa khóa' }, main.map(u => h('li', { class: done(u) ? 'got' : '' },
-          h('img', { src: 'shell/map/key.svg', alt: '' }), u.keyName, h('span', { class: 'sr' }, done(u) ? ': đã có' : ': chưa có')))),
+        keyList(main),
         current ? h('a', { class: 'btn', href: current.url }, `${played(current) ? 'Làm lại' : recordOf(current).save != null ? 'Chơi tiếp' : 'Vào'} ải ${current.no}: ${current.title} →`)
           : h('a', { class: 'btn', href: '#/progress' }, 'Xem mình yếu chỗ nào →')),
       map, news);
   }
 
+  // Một đề ở trang chọn đề: tên đề và số chìa đã có.
+  function topicCard(j, i) {
+    const all = gatesOf(j).filter(u => u.game), main = all.filter(u => u.no), got = main.filter(done).length;
+    const started = all.some(u => played(u) || recordOf(u).save != null);
+    return h('li', {}, h('a', { class: 'topic', href: mapUrl(j) },
+      h('span', { class: 'small muted' }, `Đề ${i + 1}`),
+      h('h2', {}, j.title),
+      keyList(main),
+      h('span', { class: 'topic-go' }, got === main.length ? 'Đã đủ chìa, xem lại →' : started ? `Chơi tiếp, có ${got}/${main.length} chìa →` : 'Bắt đầu →')));
+  }
+
   function viewHome() {
     const free = freeUnits();
     page('home',
-      h('div', {}, h('h1', {}, JOURNEYS[0].story.title),
-        h('p', { class: 'muted' }, JOURNEYS[0].story.intro)),
+      h('div', {}, h('h1', {}, 'Chọn đề'),
+        h('p', { class: 'muted' }, 'Mỗi đề là một tính năng cần kiểm thử. Đề nào cũng đi cùng một lộ trình, chìa khóa và tiến độ tính riêng.')),
       problems.length > 0 && h('section', { class: 'problems', role: 'alert' },
-        h('strong', {}, `${problems.length} game chưa nạp được`),
+        h('strong', {}, `${problems.length} mục chưa nạp được`),
         h('ul', {}, problems.map(p => h('li', {}, h('b', {}, p.folder), ': ' + p.message)))),
-      JOURNEYS.map(journeyMap),
+      h('ul', { class: 'topics' }, JOURNEYS.map(topicCard)),
       free.length > 0 && h('section', { class: 'result' },
         h('div', {}, h('h2', {}, 'Luyện thêm'), h('p', { class: 'muted' }, 'Bài lẻ, chơi lúc nào cũng được.')),
         h('ul', { class: 'games' }, free.map(gameCard))));
@@ -353,14 +390,20 @@
     if (session) clearTimeout(session.timer);
     session = null;     // iframe bị gỡ khi vẽ trang mới, nên vòng lặp và âm thanh của game cũng dừng
   }
-  const stopPage = (title, text) => page('home', h('div', { class: 'empty' }, h('strong', {}, title), text && h('p', { class: 'muted' }, text), h('a', { class: 'btn', href: '#/' }, 'Về bản đồ')));
+  const stopPage = (title, text, j) => page('home', h('div', { class: 'empty' }, h('strong', {}, title), text && h('p', { class: 'muted' }, text), h('a', { class: 'btn', href: j ? mapUrl(j) : '#/' }, j ? 'Về bản đồ' : 'Về trang chọn đề')));
+
+  function viewTopic(id) {
+    const j = JOURNEYS.find(x => x.id === id);
+    if (!j) return stopPage('Không tìm thấy đề này');
+    page('home', journeyMap(j));
+  }
 
   function viewGate(journeyId, gameId) {
     const j = JOURNEYS.find(x => x.id === journeyId);
     const gates = j && gatesOf(j);
     const u = gates && gates.find(x => x.game && x.game.id === gameId);
-    if (!u) return stopPage('Không tìm thấy ải này');
-    if (!isOpen(u, gates)) return stopPage(`${u.no ? `Ải ${u.no}` : nameOf(u)} chưa mở`, `Đạt từ 70% ở ải ${needOf(u, gates).no} thì ${u.no ? 'ải' : 'minigame'} này mở.`);
+    if (!u) return stopPage('Không tìm thấy ải này', null, j);
+    if (!isOpen(u, gates)) return stopPage(`${u.no ? `Ải ${u.no}` : nameOf(u)} chưa mở`, `Đạt từ 70% ở ải ${needOf(u, gates).no} thì ${u.no ? 'ải' : 'minigame'} này mở.`, j);
     openGame(u, gates);
   }
   function viewPlay(id) {
@@ -402,7 +445,7 @@
   }
 
   // Trang mở đầu minigame: tranh phủ kín màn hình, giới thiệu và cách chơi ở cùng một thẻ. Khung thẻ theo chủ đề ở shell/opening/themes.css, chọn qua data-game. Bấm chơi là vào thẳng ván.
-  // Có fit (shell/journeys.js) thì chỉ phần cách chơi cuộn. Khi đó đoạn giới thiệu nằm sẵn ở hai chỗ, shell.css chỉ hiện một: ở đầu thẻ, hoặc trong vùng cuộn khi màn hình hẹp hay thấp.
+  // Có fit (shell/route.js) thì chỉ phần cách chơi cuộn. Khi đó đoạn giới thiệu nằm sẵn ở hai chỗ, shell.css chỉ hiện một: ở đầu thẻ, hoặc trong vùng cuộn khi màn hình hẹp hay thấp.
   function openingPage(u, gates, play) {
     const after = nextOf(u, gates);
     const how = u.game.how && h('ol', { class: 'how' }, u.game.how.map(howStep));
@@ -419,20 +462,21 @@
         u.fit ? scrollArea(body, 'Giới thiệu và cách chơi') : body,
         h('div', { class: 'opening-acts' },
           h('button', { type: 'button', class: 'btn play-now', onclick: play }, played(u) ? 'Vào chơi lại' : 'Chơi thử'),
-          h('a', { class: 'btn quiet', href: after ? after.url : '#/' }, after ? `Bỏ qua, sang ${after.title} →` : 'Để sau, về bản đồ'))));
+          h('a', { class: 'btn quiet', href: after ? after.url : backUrl(u) }, after ? `Bỏ qua, sang ${after.title} →` : 'Để sau, về bản đồ'))));
   }
 
-  // Thông báo trước khi vào ải (bridge trong shell/journeys.js), null khi không cần hiện.
+  // Thông báo trước khi vào ải (bridge trong shell/route.js), null khi không cần hiện.
   // Mỗi bản before, after hiện một lần, tới khi bấm vào ải, bản đã xem lưu ở trường bridge của bài lưu. Người đang làm dở hoặc đã đạt ải thì không nhắc chơi minigame nữa.
   function bridgePage(u, gates, play) {
     const b = u.journey.gates[u.index].bridge, mini = b && gates.find(x => x.game && x.game.id === b.game);
     if (!mini) return null;
     const rec = recordOf(u), kind = played(mini) ? 'after' : 'before', t = b[kind];
     if (rec.bridge === kind || (kind === 'before' && (rec.save || played(u)))) return null;
+    const { more } = u.journey.topic;
     const go = () => { writeRecord(store.player, u.key, r => { r.bridge = kind; }); play(); };
     return h('section', { class: 'bridge', style: `background-image:url(shell/opening/${encodeURIComponent(mini.game.id)}.svg)` }, h('div', { class: 'bridge-card' },
-      h('h1', {}, t.title), h('p', {}, t.text),
-      kind === 'after' && h('dl', {}, b.answers.map(([q, a]) => h('div', {}, h('dt', {}, q), h('dd', {}, a)))),
+      h('h1', {}, t.title), h('p', {}, t.text(more)),
+      kind === 'after' && h('dl', {}, more.answers.map(([q, a]) => h('div', {}, h('dt', {}, q), h('dd', {}, a)))),
       t.note && h('p', { class: 'muted' }, t.note),
       h('div', { class: 'bridge-acts' }, t.play && h('a', { class: 'btn', href: mini.url }, t.play),
         h('button', { type: 'button', class: t.play ? 'btn quiet' : 'btn', onclick: go }, t.go))));
@@ -453,7 +497,7 @@
       if (!gates) return;
       const after = nextOf(u, gates);
       next.replaceChildren(...(after ? [h('a', { class: 'btn sun', href: after.url }, `Tiếp: ${after.title} →`)]
-        : u.mini && u === gates.filter(x => x.game).at(-1) ? [h('a', { class: 'btn sun', href: '#/' }, 'Về bản đồ →')] : []));
+        : u.mini && u === gates.filter(x => x.game).at(-1) ? [h('a', { class: 'btn sun', href: backUrl(u) }, 'Về bản đồ →')] : []));
       // Cả lộ trình luôn hiện trên thanh: ải chính có số, chữ trắng, gạch chân dày; minigame có hình, chữ màu của game, gạch chân mỏng.
       // Minigame chưa được hé lộ thì không có trên thanh, vừa đạt ải là trượt ra.
       const list = gates.filter(x => isShown(x, gates));
@@ -490,7 +534,7 @@
         }
         refresh();
       },
-      exit() { location.hash = '#/'; }
+      exit() { location.hash = backUrl(u); }
     };
     const stage = h('div', { class: 'stage' });
     const start = () => {
@@ -505,12 +549,12 @@
     };
     refresh();
     app.replaceChildren(h('div', { class: 'play' },
-      h('header', { class: 'bar' }, h('a', { class: 'btn quiet', href: '#/' }, '← Bản đồ'),
+      h('header', { class: 'bar' }, h('a', { class: 'btn quiet', href: backUrl(u) }, '← Bản đồ'),
         steps, note, next),
       stage));
     // Game có guide thì trang mở đầu nêu mục tiêu học và cách chơi (shell/opening/guide.js), không thì là thẻ chung.
     const after = nextOf(u, gates);
-    if (u.mini && u.game.guide) stage.append(guidePage(h, { unit: u, played: played(u), play: start, skip: after ? { url: after.url, text: `Bỏ qua, sang ${after.title} →` } : { url: '#/', text: 'Để sau, về bản đồ' } }));
+    if (u.mini && u.game.guide) stage.append(guidePage(h, { unit: u, played: played(u), play: start, skip: after ? { url: after.url, text: `Bỏ qua, sang ${after.title} →` } : { url: backUrl(u), text: 'Để sau, về bản đồ' } }));
     else if (u.mini) stage.append(openingPage(u, gates, start)); else start();
   }
 
@@ -519,12 +563,13 @@
     session.onMessage(ev.data);
   });
 
-  /* ---------- Điều hướng: #/  #/progress  #/leaderboard/<id>  #/play/<id>  #/gate/<hành trình>/<game> ---------- */
+  /* ---------- Điều hướng: #/  #/topic/<đề>  #/progress  #/leaderboard/<id>  #/play/<id>  #/gate/<đề>/<game> ---------- */
   function render() {
     closeGame();
     if (!store.player) return viewName();
     const [view, id, sub] = location.hash.replace(/^#\/?/, '').split('/');
     const gameId = decodeURIComponent(id || '');
+    if (view === 'topic') return viewTopic(gameId);
     if (view === 'gate') return viewGate(gameId, decodeURIComponent(sub || ''));
     if (view === 'play') return viewPlay(gameId);
     if (view === 'leaderboard') return viewLeaderboard(gameId);
@@ -533,14 +578,16 @@
   }
   window.addEventListener('hashchange', render);
 
-  Promise.all((window.GAMES || []).map(loadGame)).then(results => {
+  Promise.all([Promise.all((window.GAMES || []).map(loadGame)), Promise.all((window.TOPICS || []).map(loadTopic))]).then(([results, topics]) => {
+    topics.forEach(r => r.error ? problems.push({ folder: r.folder, message: r.error }) : JOURNEYS.push(journeyOf(r.topic)));
     results.forEach(r => r.error ? problems.push({ folder: r.folder, message: r.error }) : games.push(r.info));
     const order = g => STAGES.findIndex(s => s.id === g.stage);
     games.sort((a, b) => order(a) - order(b));
-    JOURNEYS.forEach(j => j.gates.forEach(x => {
-      if (!(window.GAMES || []).includes(x.game)) problems.push({ folder: x.game, message: `hành trình "${j.id}" cần game này nhưng games/registry.js chưa có.` });
-    }));
+    window.ROUTE.gates.forEach(x => {
+      if (!(window.GAMES || []).includes(x.game)) problems.push({ folder: x.game, message: 'lộ trình cần game này nhưng games/registry.js chưa có.' });
+    });
     render();
   });
-  if (!window.GAMES) problems.push({ folder: 'registry.js', message: 'file bị lỗi cú pháp hoặc thiếu window.GAMES.' });
+  if (!window.TOPICS) problems.push({ folder: 'topics/registry.js', message: 'file bị lỗi cú pháp hoặc thiếu window.TOPICS.' });
+  if (!window.GAMES) problems.push({ folder: 'games/registry.js', message: 'file bị lỗi cú pháp hoặc thiếu window.GAMES.' });
 })();
