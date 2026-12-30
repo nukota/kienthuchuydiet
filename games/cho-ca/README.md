@@ -34,7 +34,14 @@ Tiền ban đầu tính tự động từ đề (`noi`), không đủ mua hết 
 
 Mở riêng game thì lần chơi đầu bắt đầu bằng trang hướng dẫn. Khi là minigame trong hành trình, cổng đã hướng dẫn ở trang mở đầu nên vào thẳng chợ, màn tổng kết có thêm nút Về bản đồ và câu gọn nhất của mỗi con được ghi lại bằng `SkillLab.note`.
 
-Màn tổng kết so câu gốc, câu người chơi trả và câu gọn nhất, tô rõ từ thừa và từ thiếu.
+Requirement nằm ở đầu thẻ trả giá. Người chơi thu gọn thì khối này giữ nguyên trạng thái tới khi đóng game, không lưu vào bài.
+
+Sau khi mua xong hoặc mất một con, thẻ trả giá đổi thành **phiếu cá**, màn tổng kết cũng dùng phiếu này:
+
+- Nhãn "Thừa" hoặc "Thiếu" nằm ngay dưới từ đó, kèm một dòng nói thừa hay thiếu mấy từ, là từ nào. Câu đã mua chỉ có thể thừa, từ thiếu chỉ có ở các lần trả bậy.
+- Câu không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn vẫn tính là "Còn gọn hơn được", kèm câu gọn nhất.
+- Bảng đầu màn tổng kết xếp cá thành ô bằng nhau kèm giá đã mua, con chưa mua thì mờ đi, cá hiếm một ô riêng ở dưới.
+- Câu gốc, các lần trả bậy và cược nằm ở phần gập được. Màn tổng kết trên điện thoại gập sẵn phần này, trừ con không mua được.
 
 ## Các màn
 
@@ -55,6 +62,7 @@ Mỗi lần bấm **Đi chợ lại** thì thứ tự 6 con thường được x
   - Con cuối cùng trong `ca` luôn là cá hiếm (`hiem: 1`). `mau` phải là một cách gạch gọn nhất.
 - Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở trang hướng dẫn trong `index.html`.
 - `main.js`: luật chơi, giao diện và phần nối với cổng ở cuối file.
+- Hình cá: `veCa` vẽ 6 con thường, `rareFish` vẽ cá hiếm, có bản khóa và bản đã mở.
 - `style.css`: giao diện. `fonts.css`: font nhúng dạng base64. `assets/cover.svg`: hình trên thẻ game.
 - Trạng thái lưu bằng `SkillLab.save` là lượt đang chơi: `vi` (tiền còn), `cur` (con đang xem), `noi` và `mat` (lời và nét mặt bà bán cá), `xong` (đang ở màn tổng kết), `ca` (thứ tự cá, theo `id`), `S` (trạng thái từng con: `rm` là các từ đã gạch, `st` là đã mua, mất hay bỏ, `loi` là các lần trả bậy, `thach` là cược đang mở).
 - Thư viện ngoài: không. Font: Dela Gothic One và Lexend (SIL OFL 1.1).
