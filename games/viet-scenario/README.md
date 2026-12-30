@@ -28,7 +28,7 @@ Phía trên là requirement đầy đủ đã gắn nhãn, giống ải 2, bấm
 - **Qua khi:** đủ từ 70% bộ mẫu (`DATA.passRate`), tức 10/13.
 - **Thua khi:** không có.
 
-Màn kết quả gom bộ mẫu theo đối tượng và thẻ trên mindmap, mỗi thẻ ghi đúng mấy câu. Có câu sai hoặc sót thì mặc định chỉ hiện các thẻ cần xem lại, mở sẵn kèm lý do. Thẻ đúng hết thì thu gọn, để danh sách không dài theo số scenario.
+Màn kết quả gom bộ mẫu theo đối tượng và thẻ trên mindmap, mỗi thẻ ghi đúng mấy câu. Có câu sai hoặc sót thì mặc định chỉ hiện các thẻ cần xem lại, mở sẵn kèm lý do. Màu chỉ nói trạng thái của câu: xanh là đúng, đỏ là sai kết quả, xám nhạt là bỏ sót, không dùng màu nhãn. Đoạn requirement làm nguồn nằm dưới tên thẻ, trùng tên thẻ thì ẩn. Câu sai kết quả gạch kết quả người chơi đã chọn rồi ghi kết quả đúng. Thẻ đúng hết thì thu gọn, để danh sách không dài theo số scenario.
 
 ## Các màn
 

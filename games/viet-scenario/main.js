@@ -199,19 +199,23 @@
 
   function viewResult() {
     const n = right(), all = needed().length, need = Math.ceil(all * DATA.passRate), pass = n >= need;
-    const tags = { ok: '✓ Đã viết', wrong: '! Sai kết quả', miss: '✗ Bỏ sót' };
+    const tags = { ok: '✓ Đúng', wrong: '✗ Sai kết quả', miss: '○ Bỏ sót' };
     // Nhắc lại nếu ý này cũng bị bỏ sót hoặc sai nhãn từ ải 1.
-    const slip = c => { const m = (found.find(x => x.id === c.id) || {}).mark; return m === 'miss' ? 'Ở ải Gắn nhãn bạn cũng bỏ sót đoạn này.' : m === 'wrong' ? 'Ở ải Gắn nhãn bạn cũng gắn sai đoạn này.' : ''; };
+    const slip = c => { const m = (found.find(x => x.id === c.id) || {}).mark; return m === 'miss' ? 'Bạn cũng bỏ sót đoạn này ở ải Gắn nhãn' : m === 'wrong' ? 'Bạn cũng gắn sai đoạn này ở ải Gắn nhãn' : ''; };
     const groups = level.cards.map(c => {
       const list = needed().filter(x => x.card === c.id).map(x => ({ ...x, mark: gradeNeed(x) }));
       return { ...c, place: objectOf(c), list, ok: list.filter(x => x.mark === 'ok').length };
     }).filter(g => g.list.length);
     const fixes = groups.filter(g => g.ok < g.list.length), only = onlyFixes === null ? fixes.length > 0 : onlyFixes;
     const shown = only ? fixes : groups;
-    const group = g => { const full = g.ok === g.list.length; return `<details class="group ${g.label === 'Điều kiện' ? 'cond' : 'rule'}" ${full ? '' : 'open'}>
-      <summary><span><small>${g.label}</small><b>${g.text}</b></span><span class="tally ${full ? 'ok' : 'miss'}">${full ? '✓ ' : ''}${g.ok}/${g.list.length}</span></summary>
-      <ul class="answers">${g.list.map(x => `<li class="${x.mark}"><div><b>${model(x)}</b><span class="mark">${tags[x.mark]}</span></div>${x.mark === 'ok' ? '' : `<p>${x.why}</p>`}</li>`).join('')}</ul>
-      ${full ? '' : `<p class="src">Từ đoạn: "${g.quote}". ${slip(g)}</p>`}</details>`; };
+    const count = mark => groups.reduce((t, g) => t + g.list.filter(x => x.mark === mark).length, 0);
+    // Câu sai kết quả: gạch kết quả người chơi đã chọn, rồi tới kết quả đúng.
+    const text = x => { const s = x.mark === 'wrong' && state.list.find(y => y.cond === x.id && gradeOne(y) === 'wrong'); return s ? `${s.action} <s>${s.result}</s> <em>${x.result}</em> ${x.text}` : model(x); };
+    // Nguồn của thẻ, nằm ngay dưới tên thẻ. Đoạn requirement trùng y tên thẻ thì không nhắc lại.
+    const source = g => [g.quote.toLowerCase() === g.text.toLowerCase() ? '' : `Trong requirement: "${g.quote}"`, slip(g)].filter(Boolean).join('. ');
+    const group = g => { const full = g.ok === g.list.length; return `<details class="group" ${full ? '' : 'open'}>
+      <summary><span><small>${g.label}</small><b>${g.text}</b>${!full && source(g) ? `<small class="src">${source(g)}</small>` : ''}</span><span class="tally">Đúng ${g.ok}/${g.list.length}</span></summary>
+      <ul class="answers">${g.list.map(x => `<li class="${x.mark}"><div><b>${text(x)}</b><span class="mark">${tags[x.mark]}</span></div>${x.mark === 'ok' ? '' : `<p>${x.why}</p>`}</li>`).join('')}</ul></details>`; };
     const branch = name => { const mine = groups.filter(g => g.place === name), now = shown.filter(g => g.place === name);
       return now.length ? `<section class="branch"><h3>${esc(name)}<span>Đúng ${mine.reduce((t, g) => t + g.ok, 0)}/${mine.reduce((t, g) => t + g.list.length, 0)}</span></h3>${now.map(group).join('')}</section>` : ''; };
     const others = state.list.filter(s => ['also', 'none'].includes(gradeOne(s)));
@@ -220,6 +224,7 @@
       <header><h1>Kết quả viết scenario</h1><p>So với bộ scenario mẫu, xếp theo mindmap. Mỗi thẻ ghi bạn viết đúng được mấy câu, bấm vào thẻ để xem từng câu.</p></header>
       <div class="cols">
         <section class="card"><div class="head"><h2>Bộ scenario theo mindmap</h2>${fixes.length ? `<div class="views" role="group" aria-label="Lọc thẻ">${view(true, `Cần xem lại (${fixes.length} thẻ)`)}${view(false, `Tất cả (${groups.length} thẻ)`)}</div>` : ''}</div>
+          <ul class="key" aria-label="Chú thích màu">${['ok', 'wrong', 'miss'].map(m => `<li class="${m}">${tags[m]}: ${count(m)} câu</li>`).join('')}</ul>
           ${level.objects.map(branch).join('')}</section>
         <aside class="side summary"><section class="card">
           <div class="score ${pass ? 'good' : ''}"><p>Kết quả</p><strong>${n}/${all} scenario đúng</strong>
