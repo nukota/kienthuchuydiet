@@ -177,7 +177,20 @@
   }
 
   /* ---------- Vẽ ---------- */
-  const requirement = () => level().requirement.map(p => `<p>${p}</p>`).join('');
+  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
+  const requirement = () => level().requirement.map(p => {
+    let html = '', at = 0;
+    (level().labels || []).map(([label, quote]) => ({ label, quote, from: p.indexOf(quote) })).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+      html += p.slice(at, s.from) + `<span class="seg ${LABELS[s.label]}" title="${s.label}">${s.quote}</span>`;
+      at = s.from + s.quote.length;
+    });
+    return `<p class="${html ? 'labelled' : ''}">${html}${p.slice(at)}</p>`;
+  }).join('');
+  // Chú thích màu của các nhãn có trong bài, đặt dưới requirement.
+  const legend = () => {
+    const used = new Set((level().labels || []).map(([label]) => label));
+    return used.size ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
+  };
   const tool = mark => `<svg class="tool ${mark}" viewBox="0 0 80 84" aria-hidden="true">
     <path d="M40 4c12 0 18 8 18 17 0 10-9 14-9 25v8H31v-8c0-11-9-15-9-25 0-9 6-17 18-17z" fill="#8A5632"/><path d="M33 10c-5 3-6 9-4 14" fill="none" stroke="#C58E62" stroke-width="4" stroke-linecap="round"/>
     <rect x="10" y="52" width="60" height="18" rx="4" fill="#33464F"/><rect x="6" y="70" width="68" height="10" rx="2" fill="var(--m)"/></svg>`;
@@ -202,7 +215,7 @@
       <header class="hello"><h1>Kiểm soát cửa khẩu</h1><nav class="tabs" aria-label="Chọn bài">${tabs}</nav></header>
       <div class="brief">
         <div class="side">
-          <section class="sheet"><h2>Requirement</h2>${requirement()}</section>
+          <section class="sheet"><h2>Requirement</h2>${requirement()}${legend()}</section>
           <p class="warn">Đừng để khủng bố lọt vào thành phố!</p>
         </div>
         <section class="sheet how">
@@ -248,7 +261,7 @@
     root.querySelector('.order').innerHTML = `
       <header class="${t.id}"><p>Chỉ định cấp trên số ${Math.floor(index() / DATA.perOrder) + 1}/${state.orders.length}: chỉ cho phép quốc tịch</p>
         <h2>${t.name}</h2><p>${t.desc}</p></header>
-      <div class="req" tabindex="0" role="region" aria-label="Requirement"><h3>Requirement: ${level().title}</h3>${requirement()}</div>`;
+      <div class="req" tabindex="0" role="region" aria-label="Requirement"><h3>Requirement: ${level().title}</h3>${requirement()}</div>${legend()}`;
   }
 
   function drawFile() {
@@ -354,7 +367,7 @@
         ${waiting.length ? `<div><dt>Chưa kịp xét</dt><dd>${waiting.length}</dd></div>` : ''}
       </dl>
       <div class="after">
-        <aside class="sheet"><h2>${lv.title}</h2>${requirement()}</aside>
+        <aside class="sheet"><h2>${lv.title}</h2>${requirement()}${legend()}</aside>
         <div class="reviews">
           ${list('Từ chối nhầm', denied, 'Không có ai.')}
           ${list('Duyệt nhầm', leaked, 'Không có ai.')}

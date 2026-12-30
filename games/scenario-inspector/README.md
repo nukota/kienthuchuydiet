@@ -45,7 +45,7 @@ Trên cổng hiện chỉ chơi được bài trong hành trình. Ba cấp còn 
 ## Dữ liệu và file
 
 - `data.js`:
-  - `CASES`: các cấp. `req` là các câu requirement, `sc` là các scenario. `R` bắt đầu bằng `S|` (thành công) hoặc `F|` (thất bại). `issue` là `null` nếu scenario đúng; nếu sai thì có `type`, `ev` (bằng chứng: số thứ tự câu requirement tính từ 0, `'s0'` là scenario đầu tiên, `'none'` là requirement không nhắc tới) và bản sửa `fixC`, `fixR`.
+  - `CASES`: các cấp. `req` là các câu requirement, `labels` (không bắt buộc) là các đoạn đã gắn nhãn ở ải 1 để tô màu requirement kèm chú thích, `sc` là các scenario. `R` bắt đầu bằng `S|` (thành công) hoặc `F|` (thất bại). `issue` là `null` nếu scenario đúng; nếu sai thì có `type`, `ev` (bằng chứng: số thứ tự câu requirement tính từ 0, `'s0'` là scenario đầu tiên, `'none'` là requirement không nhắc tới) và bản sửa `fixC`, `fixR`.
   - `why` của scenario: viết "câu 1", "câu 2 và 3" thì game tự hiện nguyên văn các câu requirement đó ở phần Căn cứ.
   - `final`: câu chốt. `ok` là các lựa chọn đúng, `notes` là giải thích cho từng lựa chọn.
   - `LESSONS`: bài dùng trong hành trình, theo id hành trình, cấu trúc như một phần tử của `CASES`.

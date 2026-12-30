@@ -11,7 +11,7 @@ Là ải 2 của hành trình Nạp tiền điện thoại. Cách chơi lấy t�
 
 Mindmap có sẵn gốc, 3 nhánh là 3 đối tượng, và các hành vi. Người chơi xếp 5 thẻ điều kiện, ràng buộc vào đối tượng mà thẻ mô tả: bấm thẻ rồi bấm "Đặt vào đây", hoặc kéo thả. Thẻ đang chọn hiện câu nguyên văn. Bấm ✕ để lấy thẻ lại. Xếp hết thẻ thì bấm "Kiểm tra", nút này luôn nằm ở góc trên phải kể cả khi cuộn.
 
-Phía trên là requirement đã gắn nhãn, kế thừa từ ải 1. Đoạn người chơi bỏ sót hoặc gắn sai đã được sửa và gạch chân đứt. Chọn thẻ nào thì đoạn của thẻ đó nổi lên.
+Phía trên là requirement đã gắn nhãn, kế thừa từ ải 1: chỉ tô màu, tên nhãn nằm ở chú thích bên dưới. Đây là đáp án đúng của ải 1, không nhắc lại đoạn người chơi đã gắn sai. Chọn thẻ nào thì đoạn của thẻ đó nổi lên.
 
 ## Thắng, thua và tính điểm
 

@@ -50,6 +50,7 @@ Mỗi lần bấm **Đi chợ lại** thì thứ tự 6 con thường được x
   - `gia`, `phu`, `kien`: tiền một từ, tiền tăng khi trả bậy, số lần trả bậy tối đa.
   - `noi`: ví ban đầu nằm ở đâu giữa tổng giá gọn nhất (0) và tổng giá gốc (1).
   - `thach`: luật cược. `tu` là số từ phải gạch, `tile` là khả năng bị rủ, `dam` và `khong` là tiền thưởng, `sai` là tiền phạt.
+  - `labels`: các đoạn đã gắn nhãn ở ải 1, để tô màu requirement kèm chú thích. Phải trùng nguyên văn với `req`.
   - `ghi`: id của scenario tương ứng trong `games/viet-scenario/data.js`.
   - Con cuối cùng trong `ca` luôn là cá hiếm (`hiem: 1`). `mau` phải là một cách gạch gọn nhất.
 - Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở trang hướng dẫn trong `index.html`.
