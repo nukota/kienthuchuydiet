@@ -5,7 +5,7 @@
 - **Giai đoạn kiểm thử:** Phân tích yêu cầu (`analysis`)
 - **Kỹ năng luyện:** tách requirement thành mục tiêu, đối tượng, hành vi người dùng, hành vi hệ thống, điều kiện, ràng buộc
 
-Là ải 1 của hành trình Nạp tiền điện thoại. Cách chơi lấy từ bước gắn nhãn của prototype v7, cố ý không thêm yếu tố game.
+Là ải 1 của hành trình, dùng cho mọi đề. Cách chơi lấy từ bước gắn nhãn của prototype v7, cố ý không thêm yếu tố game.
 
 ## Cách chơi
 
@@ -18,7 +18,7 @@ Bấm vào đoạn đã tô để đổi nhãn hoặc gỡ nhãn. Bấm "Kiểm 
 
 ## Thắng, thua và tính điểm
 
-- **Điểm:** mỗi đoạn trong đáp án được 1 điểm khi ít nhất nửa số từ mang đúng nhãn. `maxScore` là số đoạn trong đáp án, bài Nạp tiền là 11.
+- **Điểm:** mỗi đoạn trong đáp án được 1 điểm khi ít nhất nửa số từ mang đúng nhãn. `maxScore` là số đoạn trong đáp án, cả hai đề hiện là 11.
 - **Sai nhãn:** ít nhất nửa số từ đã gắn nhưng khác nhãn. **Bỏ sót:** các trường hợp còn lại.
 - **Đoạn gắn thừa:** không bị trừ điểm, chỉ được nhắc xem lại.
 - **Qua khi:** đúng từ 70% số đoạn (`DATA.passRate`), tức 8/11.
@@ -34,15 +34,15 @@ Màn kết quả:
 
 ## Các màn
 
-| Màn | Nội dung | Trạng thái |
+| Đề | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Nạp tiền điện thoại: 11 đoạn | Xong |
+| Nạp tiền điện thoại | 11 đoạn | Xong |
+| Thanh toán hóa đơn điện | 11 đoạn | Xong |
 
 ## Dữ liệu và file
 
-- `data.js`: `labels` là 6 nhãn (Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc). `tip` là giải thích lúc gắn, `ask` là câu hỏi để nhận ra nhãn ở màn kết quả. Đổi tên nhãn thì đổi cả ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Trùm Review, `levels` là các bài. Mỗi bài có `id` trùng id hành trình, `title`, `requirement` và `answers`. Mỗi đáp án có:
-  - `id`: các ải sau dùng lại, đổi thì phải đổi cả `games/cua-khau/data.js` và `games/ve-mindmap/data.js`.
-  - `label`, `quote` (nguyên văn trong requirement, lấy lần xuất hiện đầu tiên), `text` (tên gọn ghi lại cho các ải sau), `why`.
+- `data.js`: `passRate` và 6 nhãn (`labels`: Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc), dùng cho mọi đề. `tip` là giải thích lúc gắn, `ask` là câu hỏi để nhận ra nhãn ở màn kết quả. Đổi tên nhãn thì đổi cả ở `topics/` và ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Trùm Review.
+- `topics/<đề>/topic.js`: requirement và đáp án gắn nhãn (`labels`). `topics/<đề>/gan-nhan.js`: `answers`, mỗi đoạn có `text` (tên gọn ghi lại cho các ải sau) và `why`. Xem `topics/README.md`.
 - `main.js`: luật chơi. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`: `marks` là nhãn của từng từ (`null` nếu chưa gắn), `done` là đã kiểm tra hay chưa.
 - Thư viện ngoài: không. Font: Dela Gothic One và Lexend, chép từ `games/xep-mindmap/fonts.css`.

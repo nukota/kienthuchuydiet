@@ -31,13 +31,13 @@ const KEO=['Bớt một ngàn hả? Ừ, được.','Hai ngàn luôn? Kỹ dữ 
 const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
 function colored(text, labels = []) {
   let html = '', at = 0;
-  labels.map(([label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+  labels.map(([, label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
     html += esc(text.slice(at, s.from)) + `<span class="seg ${LABELS[s.label]}" title="${s.label}">${esc(s.quote)}</span>`;
     at = s.from + s.quote.length;
   });
   return html + esc(text.slice(at));
 }
-const legend = (labels = []) => labels.length ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => labels.some(x => x[0] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
+const legend = (labels = []) => labels.length ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => labels.some(x => x[1] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
 /* Gọi: ChoCa.mount(el, sap, {luu, onSave(luu), onDone(kq)}) */
 const ChoCa={mount(el,sap,opt={}){
  let S,vi,cur,noi,mat,xong,reqOpen=true; // reqOpen: người chơi đang mở hay thu gọn requirement, không lưu vào bài
@@ -148,14 +148,15 @@ document.getElementById('hd').onclick=()=>xemHuongDan(true);
 document.getElementById('hdx').onclick=()=>xemHuongDan(false);
 /* Bài lưu chưa gạch, chưa mua gì thì coi như mới vào */
 const daChoi=l=>l&&(l.xong||l.S.some(x=>x.st||x.rm.length||x.loi.length));
-const soCa=SAP.ca.filter(c=>!c.hiem).length;
+const soCa=()=>SAP.ca.filter(c=>!c.hiem).length;
 /* đề đổi cá hoặc đổi số từ sau khi người chơi đã lưu thì chơi lại từ đầu */
 const conKhop=l=>!!l&&Array.isArray(l.ca)&&l.ca.length===SAP.ca.length&&l.ca.every((id,i)=>{const c=SAP.ca.find(x=>x.id===id);return c&&[...l.S[i].rm,...l.S[i].loi.flatMap(t=>t[2])].every(j=>j<c.tu.length)});
 /* Ghi câu gọn nhất của cả sạp qua SkillLab.note. Con có 'ghi' thì chỉ đổi chữ của scenario đã có từ ải trước. */
 const ghiSoTay=()=>SkillLab.note(SAP.ca.map(c=>c.ghi?{id:c.ghi,group:'Test scenario',text:c.mau}:{id:'sc-'+c.id,group:'Test scenario',text:c.mau}));
-SkillLab.ready(({save,lesson})=>{
+SkillLab.ready(({save,lesson,topic,content})=>{
+ Object.assign(SAP,{ten:topic.title,req:topic.requirement.join(' '),labels:topic.labels,ca:content.ca});
  const luot=conKhop(save)?save:null;
  ChoCa.mount(document.getElementById('cho'),SAP,{luu:luot,onSave:SkillLab.save,
   ...(lesson?{onKet:ghiSoTay,onMoi:()=>SkillLab.note(null),onExit:SkillLab.exit}:{}),
-  onDone:k=>SkillLab.finish({score:k.score,maxScore:k.maxScore,passed:k.mua===soCa})});
- if(!lesson&&!daChoi(luot))xemHuongDan(true)});
+  onDone:k=>SkillLab.finish({score:k.score,maxScore:k.maxScore,passed:k.mua===soCa()})});
+ if(!lesson&&!daChoi(luot))xemHuongDan(true)},{topic:true});

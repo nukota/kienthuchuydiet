@@ -1,21 +1,21 @@
-// Luật chơi của Kiểm soát cửa khẩu. Nội dung bài và các con số nằm ở data.js, cảnh vẽ ở scene.js, mô tả luật ở README.md.
+// Luật chơi của Kiểm soát cửa khẩu. Mệnh đề của từng đề nằm ở topics/<đề>/, các con số ở data.js, cảnh vẽ ở scene.js, mô tả luật ở README.md.
 (function () {
   'use strict';
   const root = document.getElementById('game');
   const live = document.getElementById('live');
 
-  // state = { level, screen: 'intro' | 'play' | 'result', seed, orders: [typeId], queue: [statementId],
-  //           marks: { statementId: 'in' | 'out' }, best: { levelId: điểm }, passed: { levelId: true } }
+  // state = { screen: 'intro' | 'play' | 'result', seed, orders: [typeId], queue: [statementId],
+  //           marks: { statementId: 'in' | 'out' } }
   // Người thứ i trong queue được xét theo orders[floor(i / perOrder)]. Vị trí hiện tại là số phần tử của marks.
   let state;
   let busy = false;      // đang đóng dấu hoặc đang chờ xác nhận lệnh, chưa nhận quyết định mới
-  let lesson = null;     // id bài khi chơi trong hành trình của cổng: chỉ chơi bài đó, null thì chơi mọi bài
+  let lesson = null;     // id đề khi chơi trong hành trình của cổng, null khi mở riêng game
+  let level;             // đề đang chơi: { title, requirement, labels, statements }
   let picked = null;     // id người đang xem ở màn tổng kết
   let round = 0;         // tăng khi rời màn chơi, để các bước hẹn giờ của ván cũ tự bỏ
 
-  const level = () => DATA.levels[state.level];
   const typeOf = id => DATA.types.find(t => t.id === id);
-  const statement = id => level().statements.find(s => s.id === id);
+  const statement = id => level.statements.find(s => s.id === id);
   const need = lv => Math.ceil(lv.statements.length * DATA.passRate);
   const save = () => SkillLab.save(state);
   const index = () => Object.keys(state.marks).length;
@@ -46,32 +46,17 @@
 
   /* ---------- Bài lưu ---------- */
   function restore(s) {
-    const best = {}, passed = {};
-    for (const lv of DATA.levels) {
-      const n = s && s.best && s.best[lv.id];
-      if (Number.isInteger(n) && n >= 0) best[lv.id] = Math.min(n, lv.statements.length);
-      if (s && s.passed && s.passed[lv.id] === true) passed[lv.id] = true;
-    }
-    const only = DATA.levels.findIndex(l => l.id === lesson);
-    const fresh = { level: Math.max(only, 0), screen: 'intro', seed: 0, orders: [], queue: [], marks: {}, best, passed };
-    const lv = s && DATA.levels[s.level];
-    if (!lv || (only >= 0 && s.level !== only)) return fresh;
-    const ids = lv.statements.map(x => x.id);
+    const fresh = { screen: 'intro', seed: 0, orders: [], queue: [], marks: {} };
+    if (!s) return fresh;
+    const ids = level.statements.map(x => x.id);
     const ok = ['play', 'result'].includes(s.screen) && Number.isInteger(s.seed) && s.marks &&
       Array.isArray(s.orders) && s.orders.length === DATA.types.length && s.orders.every(typeOf) &&
       Array.isArray(s.queue) && s.queue.length === ids.length && ids.every(id => s.queue.includes(id)) &&
       Object.keys(s.marks).every(id => ids.includes(id));
-    return ok ? { ...s, best, passed } : { ...fresh, level: s.level };
+    return ok ? s : fresh;
   }
 
   /* ---------- Luật ---------- */
-  function openLevel(i) {
-    if (lesson) return newRound();
-    round++;
-    Object.assign(state, { level: i, screen: 'intro', orders: [], queue: [], marks: {} });
-    save(); render(); scrollTo(0, 0);
-  }
-
   // Mỗi mệnh đề xuất hiện đúng một lần. grid[i][j] là số người loại orders[j] trong lệnh i,
   // mỗi hàng và mỗi cột cộng lại bằng perOrder, đường chéo là số người đúng lệnh.
   function deal() {
@@ -83,7 +68,7 @@
       const x = rand(0, n - a), y = n - a - b + c - x;
       grid = [[a, x, n - a - x], [y, b, n - b - y], [n - a - y, n - b - x, c]];
     } while (grid.flat().some(v => v < 0));
-    const piles = orders.map(id => shuffle(level().statements.filter(s => s.type === id)));
+    const piles = orders.map(id => shuffle(level.statements.filter(s => s.type === id)));
     const queue = grid.flatMap(row => shuffle(row.flatMap((k, j) => piles[j].splice(0, k)))).map(s => s.id);
     return { orders, queue };
   }
@@ -156,30 +141,18 @@
 
   // Ghi kết quả ván, gọi đúng một lần mỗi ván.
   function record() {
-    const lv = level();
     state.screen = 'result';
-    state.best[lv.id] = Math.max(state.best[lv.id] || 0, score());
-    if (won()) state.passed[lv.id] = true;
     save();
     writeNotes();
-    // Trong hành trình, mỗi lượt là điểm của chính lượt đó để so được lần đầu với lần sau.
-    if (lesson) {
-      SkillLab.finish({ score: score(), maxScore: lv.statements.length, passed: won() });
-      return;
-    }
-    // Chơi mọi bài thì cổng chỉ lấy lượt cao nhất, nên gửi tổng điểm tốt nhất của mọi bài.
-    SkillLab.finish({ ...total(), passed: DATA.levels.every(l => state.passed[l.id]) });
+    // Mỗi lượt là điểm của chính lượt đó để so được lần đầu với lần sau.
+    SkillLab.finish({ score: score(), maxScore: level.statements.length, passed: won() });
   }
-  const won = () => !bombed() && score() >= need(level());
-  const total = () => ({
-    score: DATA.levels.reduce((n, lv) => n + (state.best[lv.id] || 0), 0),
-    maxScore: DATA.levels.reduce((n, lv) => n + lv.statements.length, 0)
-  });
+  const won = () => !bombed() && score() >= need(level);
 
   // Ghi lại cho ải sau dùng: mỗi mệnh đề là ý con của một ý đã gắn nhãn ở ải Gắn nhãn.
   function writeNotes() {
     if (!lesson) return;
-    SkillLab.note(level().statements.map(s => ({
+    SkillLab.note(level.statements.map(s => ({
       id: s.id, parent: s.about, tag: typeOf(s.type).name, text: s.text, detail: s.reason,
       mark: ['leaked', 'denied'].includes(verdict(s.id)) ? 'wrong' : 'ok'
     })));
@@ -187,18 +160,19 @@
 
   /* ---------- Vẽ ---------- */
   const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
-  const requirement = () => level().requirement.map(p => {
+  const requirement = () => {
+    const p = level.requirement;
     let html = '', at = 0;
-    (level().labels || []).map(([label, quote, id]) => ({ label, quote, id, from: p.indexOf(quote) })).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+    level.labels.map(([id, label, quote]) => ({ id, label, quote, from: p.indexOf(quote) })).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
       html += p.slice(at, s.from) + `<span class="seg ${LABELS[s.label]}" data-id="${s.id}" title="${s.label}">${s.quote}</span>`;
       at = s.from + s.quote.length;
     });
-    return `<p class="${html ? 'labelled' : ''}">${html}${p.slice(at)}</p>`;
-  }).join('');
+    return `<p class="labelled">${html}${p.slice(at)}</p>`;
+  };
   // Chú thích màu của các nhãn có trong bài, đặt dưới requirement.
   const legend = () => {
-    const used = new Set((level().labels || []).map(([label]) => label));
-    return used.size ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
+    const used = new Set(level.labels.map(([, label]) => label));
+    return `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>`;
   };
   const tool = mark => `<svg class="tool ${mark}" viewBox="0 0 80 84" aria-hidden="true">
     <path d="M40 4c12 0 18 8 18 17 0 10-9 14-9 25v8H31v-8c0-11-9-15-9-25 0-9 6-17 18-17z" fill="#8A5632"/><path d="M33 10c-5 3-6 9-4 14" fill="none" stroke="#C58E62" stroke-width="4" stroke-linecap="round"/>
@@ -215,13 +189,8 @@
 
   // Chỉ hiện khi mở riêng game. Trong hành trình, cổng đã hướng dẫn ở trang mở đầu (how trong game.js).
   function viewIntro() {
-    const tabs = DATA.levels.map((lv, i) => `
-      <button class="tab" data-act="level" data-i="${i}" ${i === state.level ? 'aria-current="true"' : ''}>
-        <strong>Bài ${i + 1}. ${lv.title}</strong>
-        <span>${lv.id in state.best ? `Tốt nhất ${state.best[lv.id]}/${lv.statements.length}${state.passed[lv.id] ? ', đã qua' : ''}` : 'Chưa chơi'}</span>
-      </button>`).join('');
     return `
-      <header class="hello"><h1>Kiểm soát cửa khẩu</h1><nav class="tabs" aria-label="Chọn bài">${tabs}</nav></header>
+      <header class="hello"><h1>Kiểm soát cửa khẩu</h1><p>Đề: ${level.title}</p></header>
       <div class="brief">
         <div class="side">
           <section class="sheet"><h2>Requirement</h2>${requirement()}${legend()}</section>
@@ -233,7 +202,7 @@
           <dl>${DATA.types.map(t => `<dt><span class="tag ${t.id}">${t.name}</span></dt><dd>${t.desc}</dd>`).join('')}</dl>
           <p>Hồ sơ không ghi quốc tịch, bạn phải tự suy ra. Duyệt người đúng quốc tịch đang được cho phép, từ chối những người còn lại. Cứ ${DATA.perOrder} người thì có lệnh mới.</p>
           <p>Người bị duyệt nhầm là khủng bố trà trộn. Đủ ${DATA.plotters} người trong hang ổ tội phạm thì thành phố bị đánh bom và ván kết thúc.</p>
-          <p>Mỗi quyết định đúng được 1 điểm. Đạt ${need(level())}/${level().statements.length} điểm là qua bài. Không giới hạn thời gian.</p>
+          <p>Mỗi quyết định đúng được 1 điểm. Đạt ${need(level)}/${level.statements.length} điểm là qua bài. Không giới hạn thời gian.</p>
           <button class="btn" data-act="round">Bắt đầu ca trực</button>
         </section>
       </div>`;
@@ -270,7 +239,7 @@
     root.querySelector('.order').innerHTML = `
       <header class="${t.id}"><p>Lệnh cấp trên số ${Math.floor(index() / DATA.perOrder) + 1}/${state.orders.length}: chỉ cho phép quốc tịch</p>
         <h2>${t.name}</h2><p>${t.desc}</p></header>
-      <div class="req" tabindex="0" role="region" aria-label="Requirement"><h3>Requirement: ${level().title}</h3>${requirement()}</div>${legend()}`;
+      <div class="req" tabindex="0" role="region" aria-label="Requirement"><h3>Requirement: ${level.title}</h3>${requirement()}</div>${legend()}`;
   }
 
   function drawFile() {
@@ -350,15 +319,11 @@
   const tag = type => `<span class="tag ${type}">${typeOf(type).name}</span>`;
 
   function viewResult() {
-    const lv = level();
+    const lv = level;
     const ok = won();
-    const next = state.level + 1 < DATA.levels.length;
-    const sum = total();
     picked = mistakes()[0] || state.queue[0];
-    const again = `<button class="btn ${ok ? 'line' : ''}" data-act="level" data-i="${state.level}">Chơi lại</button>`;
-    const onward = lesson
-      ? `<button class="btn ${ok ? '' : 'line'}" data-act="exit">Về bản đồ</button>`
-      : `<button class="btn ${ok ? '' : 'line'}" data-act="level" data-i="${next ? state.level + 1 : 0}">${next ? 'Bài tiếp theo' : 'Về bài 1'}</button>`;
+    const again = `<button class="btn ${ok ? 'line' : ''}" data-act="round">Chơi lại</button>`;
+    const onward = `<button class="btn ${ok ? '' : 'line'}" data-act="exit">Về bản đồ</button>`;
     const face = (id, i) => {
       const look = lookOf(id);
       return `<li><button class="face ${look} ${verdict(id)}" data-act="pick" data-id="${id}" ${look === 'waiting' ? 'disabled' : ''}
@@ -372,7 +337,6 @@
         <div>
           <h1>${score()}/${lv.statements.length} điểm</h1>
           <p>${bombed() ? `Duyệt nhầm ${DATA.plotters} người, thành phố bị đánh bom.` : ok ? 'Thành phố an toàn, bạn đã qua bài này.' : `Chưa qua bài. Cần ít nhất ${need(lv)} điểm.`}</p>
-          ${lesson ? '' : `<p class="sum">Tổng điểm tốt nhất của ${DATA.levels.length} bài: ${sum.score}/${sum.maxScore}.</p>`}
         </div>
         <div class="acts">${ok ? again + onward : onward + again}</div>
       </header>
@@ -439,7 +403,6 @@
     const btn = ev.target.closest('button');
     if (!btn) return;
     const act = btn.dataset.act;
-    if (act === 'level') openLevel(Number(btn.dataset.i));
     if (act === 'round') newRound();
     if (act === 'ack') acknowledge();
     if (act === 'in' || act === 'out') decide(act);
@@ -463,12 +426,12 @@
     if (ev.code === 'KeyT') decide('out');
   });
 
-  // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
-  SkillLab.ready(({ save: saved, lesson: wanted }) => {
-    lesson = DATA.levels.some(l => l.id === wanted) ? wanted : null;
+  SkillLab.ready(({ save: saved, lesson: wanted, topic, content }) => {
+    lesson = wanted;
+    level = { title: topic.title, requirement: topic.requirement.join(' '), labels: topic.labels, statements: content.statements };
     state = restore(saved);
     // Thoát sau quyết định cuối nhưng trước khi ghi điểm: ghi điểm rồi vào thẳng tổng kết.
     if (state.screen === 'play' && over()) record();
     if (lesson && state.screen === 'intro') newRound(); else render();
-  });
+  }, { topic: true });
 })();

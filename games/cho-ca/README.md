@@ -20,14 +20,14 @@ Trong game, mỗi ô chữ tính là một từ, ví dụ "nạp tiền" là m�
 | Còn bớt được, chọn một từ để bỏ | Bớt tiền từ đó và thêm 1.000đ | Trả đủ giá gốc của con cá. Không đủ tiền thì mất con cá |
 | Hết bớt được rồi | Bớt 2.000đ | Trả thêm 3.000đ |
 
-- **Cá hiếm:** mua đủ 6 con thường mà ví còn ít nhất 20.000đ thì mới mở. Mỗi từ 2.000đ, trả bậy 2 lần là mất, không có cược.
+- **Cá hiếm:** mua đủ 6 con thường mà ví còn đủ giá thấp nhất của cá hiếm thì mới mở (20.000đ ở đề Nạp tiền, 18.000đ ở đề Hóa đơn điện). Mỗi từ 2.000đ, trả bậy 2 lần là mất, không có cược.
 - **Hết tiền:** được bỏ một con để mua con khác.
 
 Tiền ban đầu tính tự động từ đề (`noi`), không đủ mua hết theo giá gốc.
 
 ## Thắng, thua và tính điểm
 
-- **Điểm:** số tiền bớt được trên 6 con thường, tính bằng nghìn đồng. Tối đa là số từ gạch được khi mọi câu đều gọn hết cỡ (hiện là 36). Tiền thắng cược giúp bù chỗ chưa gạch hết, nhưng không vượt điểm tối đa. Tiền phạt trả bậy bị trừ vào điểm. Cá hiếm không cộng điểm.
+- **Điểm:** số tiền bớt được trên 6 con thường, tính bằng nghìn đồng. Tối đa là số từ gạch được khi mọi câu đều gọn hết cỡ (36 ở đề Nạp tiền, 42 ở đề Hóa đơn điện). Tiền thắng cược giúp bù chỗ chưa gạch hết, nhưng không vượt điểm tối đa. Tiền phạt trả bậy bị trừ vào điểm. Cá hiếm không cộng điểm.
 - **Qua khi:** mua đủ 6 con thường.
 - **Chưa qua khi:** về nhà mà thiếu cá.
 - **Gửi cổng khi:** bấm về nhà, mỗi lượt đi chợ một lần.
@@ -45,20 +45,21 @@ Sau khi mua xong hoặc mất một con, thẻ trả giá đổi thành **phiế
 
 ## Các màn
 
-| Màn | Nội dung | Trạng thái |
+| Đề | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Nạp tiền điện thoại: 6 cá thường, 1 cá hiếm | Xong |
+| Nạp tiền điện thoại | 6 cá thường, 1 cá hiếm | Xong |
+| Thanh toán hóa đơn điện | 6 cá thường, 1 cá hiếm | Xong |
 
 Mỗi lần bấm **Đi chợ lại** thì thứ tự 6 con thường được xáo.
 
 ## Dữ liệu và file
 
-- `data.js`: `SAP` là sạp cá. Ý nghĩa từng trường của một con cá ghi ở đầu file. Thêm:
+- `data.js`: `SAP` giữ giá và luật cược, dùng cho mọi đề. Ý nghĩa từng trường của một con cá ghi ở đầu file. Các trường của `SAP`:
   - `gia`, `phu`, `kien`: tiền một từ, tiền tăng khi trả bậy, số lần trả bậy tối đa.
   - `noi`: ví ban đầu nằm ở đâu giữa tổng giá gọn nhất (0) và tổng giá gốc (1).
   - `thach`: luật cược. `tu` là số từ phải gạch, `tile` là khả năng bị rủ, `dam` và `khong` là tiền thưởng, `sai` là tiền phạt.
-  - `labels`: các đoạn đã gắn nhãn ở ải 1, để tô màu requirement kèm chú thích. Phải trùng nguyên văn với `req`.
-  - `ghi`: id của scenario tương ứng trong `games/viet-scenario/data.js`.
+- `topics/<đề>/cho-ca.js`: `ca` là các con cá, đúng 6 con thường rồi tới cá hiếm. Tên đề, requirement và nhãn lấy từ `topic.js`.
+  - `ghi`: id của scenario tương ứng trong `topics/<đề>/viet-scenario.js`.
   - Con cuối cùng trong `ca` luôn là cá hiếm (`hiem: 1`). `mau` phải là một cách gạch gọn nhất.
 - Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở trang hướng dẫn trong `index.html`.
 - `main.js`: luật chơi, giao diện và phần nối với cổng ở cuối file.

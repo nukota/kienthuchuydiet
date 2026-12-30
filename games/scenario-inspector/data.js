@@ -58,33 +58,3 @@ const LINES = {
   wrongObj: ['Phản đối cái gì? Scenario này đúng mà!', 'Ủa, chỗ nào sai đâu? Chỉ ra coi!', 'Hông có đâu nha, đọc lại requirement đi.'],
   badEv: ['Bằng chứng đó đâu có liên quan!', 'Câu đó nói chuyện khác mà?', 'Không thuyết phục nha.'],
   badType: ['Lỗi kiểu đó hả? Hông phải đâu.', 'Gọi tên sai rồi, không nhận!']};
-
-// Bài dùng khi game là một ải trong hành trình của cổng, theo id hành trình. Cấu trúc giống một cấp trong CASES.
-// req phải giống requirement trong shell/journeys.js.
-const LESSONS = {
- 'nap-tien': {tier: 'Trùm Review', hearts: 3, boss: true, note: '7 scenario.',
-  title: 'Trùm Review · Nạp tiền điện thoại', opp: ['👩‍🏫', '😱', 'Chị Hằng', 'QC Fresher'],
-  open: 'Đề nạp tiền điện thoại đó em. Bộ này chị viết <b>đủ hết, không sai chỗ nào</b>. Tìm ra lỗi thì chị mời cả team đi ăn.',
-  req: ['Để người dùng nạp tiền điện thoại nhanh mà không cần ra cửa hàng, người dùng ví đã xác thực tài khoản có thể nạp tiền cho số di động của mình hoặc của người khác.',
-    'Người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ.',
-    'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày.',
-    'Giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán.',
-    'Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.'],
-  // Các đoạn đã gắn nhãn ở ải 1, [nhãn, đoạn nguyên văn], giống games/gan-nhan/data.js. Chỉ để tô màu requirement.
-  labels: [['Mục tiêu', 'nạp tiền điện thoại nhanh mà không cần ra cửa hàng'], ['Đối tượng', 'người dùng ví'], ['Điều kiện', 'đã xác thực tài khoản'],
-    ['Đối tượng', 'số di động'], ['Ràng buộc', 'của mình hoặc của người khác'], ['Hành vi người dùng', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
-    ['Ràng buộc', '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ'], ['Ràng buộc', 'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày'],
-    ['Đối tượng', 'Giao dịch'], ['Điều kiện', 'khi số dư ví đủ để thanh toán'], ['Hành vi hệ thống', 'trừ tiền ví và gửi thông báo cho người dùng']],
-  sc: [
-   {A: 'Nạp tiền', C: 'Tài khoản đã xác thực, số dư bằng mệnh giá, tổng nạp trong ngày tính cả lần này chưa tới 2.000.000đ', R: 'S|Trừ tiền ví, gửi thông báo', pitch: 'Mở màn bằng mốc số dư: vừa bằng mệnh giá là nạp được.', issue: null, why: 'Số dư bằng mệnh giá là vẫn đủ để thanh toán (câu 4). Tài khoản đã xác thực (câu 1), chưa tới hạn mức (câu 3), nên thành công là đúng.'},
-   {A: 'Nạp tiền', C: 'Tài khoản chưa xác thực', R: 'F|Không trừ tiền ví', pitch: 'Chưa xác thực thì khỏi nạp.', issue: null, why: 'Câu 1 chỉ cho người đã xác thực nạp tiền. Chưa xác thực là đủ để chắc chắn thất bại, không cần ghi thêm số dư hay hạn mức.'},
-   {A: 'Nạp tiền', C: 'Tài khoản đã xác thực, số dư đủ, tổng nạp trong ngày tính cả lần này đúng 2.000.000đ', R: 'F|Không trừ tiền ví', pitch: 'Chạm mốc 2 triệu là chặn, hạn mức mà.', issue: {type: 'logic', ev: [2], fixR: 'S|Trừ tiền ví, gửi thông báo'}, why: 'Câu 3 cho nạp tối đa 2.000.000đ mỗi ngày, tức là đúng 2.000.000đ vẫn được. Kết quả phải là thành công.', caught: 'Tối đa là tính cả mốc đó luôn hả… chị nhớ nhầm thành dưới 2 triệu.', escaped: 'Chạm mốc là chặn cho an toàn chớ.'},
-   {A: 'Nạp tiền', C: 'Người dùng ví chưa hoàn tất xác thực tài khoản', R: 'F|Không trừ tiền ví', pitch: 'Thêm một trường hợp chưa hoàn tất xác thực nữa cho chắc.', issue: {type: 'dup', ev: ['s1']}, why: 'Chưa hoàn tất xác thực cũng là chưa xác thực, trùng với scenario 2, chỉ khác cách viết.', caught: 'Đổi chữ chút mà em cũng nhận ra…', escaped: 'Nhiều scenario thì độ phủ càng cao!'},
-   {A: 'Nạp tiền', C: 'Nhập số của người khác, số dư đủ', R: 'S|Trừ tiền ví, gửi thông báo', pitch: 'Nạp cho người khác, ví đủ tiền thì chạy ngon.', issue: {type: 'miss', ev: [0, 2], fixC: 'Nhập số của người khác, tài khoản đã xác thực, số dư đủ, tổng nạp trong ngày tính cả lần này chưa tới 2.000.000đ'}, why: 'Thiếu điều kiện đã xác thực tài khoản (câu 1) và chưa vượt hạn mức ngày (câu 3). Thiếu một trong hai thì vẫn có thể thất bại.', caught: 'Ví đủ tiền mà vẫn bị chặn được… chị quên mất hai điều kiện kia.', escaped: 'Ví có tiền là nạp được chớ gì nữa.'},
-   {A: 'Nạp tiền', C: 'Nhập sai mã PIN 3 lần', R: 'F|Khóa ví 24 giờ', pitch: 'Bảo mật nữa nè: sai PIN 3 lần là khóa ví.', issue: {type: 'mis', ev: ['none']}, why: 'Nghe rất thực tế, nhưng requirement không nói gì về mã PIN hay khóa ví.', caught: 'App nào cũng vậy… nhưng requirement không có thật. Chị chịu.', escaped: 'Đó, phải có kinh nghiệm mới nghĩ ra được.'},
-   {A: 'Nạp tiền', C: 'Tài khoản đã xác thực, số dư đủ, tổng nạp trong ngày tính cả lần này vượt 2.000.000đ', R: 'F|Không trừ tiền ví', pitch: 'Ví còn tiền mà lố hạn mức thì vẫn chặn.', issue: null, why: 'Câu 3 giới hạn tối đa 2.000.000đ mỗi ngày. Số dư đủ nên biết chắc thất bại là do vượt hạn mức.'}],
-  final: {multi: true, q: 'Rồi, sửa hết rồi đó. Bộ này giờ <b>không thể thiếu</b> được nữa. Em chọn hết những rule chưa có scenario nào xem nào?',
-   opts: ['Số dư nhỏ hơn mệnh giá thì thất bại', 'Tài khoản chưa xác thực thì thất bại', 'Tổng nạp trong ngày vượt 2.000.000đ thì thất bại', 'Nạp được cho số của người khác', 'Nạp được cho số của chính mình', 'Số dư vừa bằng mệnh giá thì thành công'],
-   ok: [0, 4], notes: ['Câu 4. Chưa scenario nào có số dư không đủ.', 'Đã có ở scenario 2.', 'Đã có ở scenario 7.', 'Đã có ở scenario 5 (sau khi sửa).', 'Câu 1. Các scenario thành công khác không ghi nạp cho số của ai.', 'Đã có ở scenario 1.'],
-   why: 'Chưa có scenario cho số dư nhỏ hơn mệnh giá (câu 4) và nạp cho số của chính mình (câu 1).', caught: 'Thiếu ngay cái thiếu tiền… thôi chị đi đặt bàn cho cả team…', escaped: 'Thấy chưa, bộ của chị đâu dễ bắt lỗi.'}}
-};
