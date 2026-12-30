@@ -20,7 +20,7 @@ Người chơi là sĩ quan cửa khẩu. Dòng người tị nạn xếp hàng 
 - **Hồ sơ:** có ảnh, tên và mệnh đề. Quốc tịch ghi "Chưa xác minh", người chơi phải tự suy ra. Tên và ngoại hình là ngẫu nhiên, không gợi ý đáp án.
 - **Quyết định:** đóng dấu Duyệt cho người đúng quốc tịch đang được cho phép, Từ chối những người còn lại. Bấm vào con dấu, hoặc phím `D` và `T`.
 - **Một ván:** một bài, 18 người, mỗi mệnh đề xuất hiện đúng một lần.
-- **Chỉ định:** cứ 6 người đổi một lần, một ván đủ cả 3 quốc tịch theo thứ tự ngẫu nhiên. Mỗi chỉ định có 2 đến 4 người đúng. Khi đổi, công điện che bàn làm việc cho tới khi người chơi bấm xác nhận. Công điện chỉ ghi tên quốc tịch, phần giải thích nằm ở bảng chỉ định bên trái.
+- **Lệnh:** cứ 6 người đổi một lần, một ván đủ cả 3 quốc tịch theo thứ tự ngẫu nhiên. Mỗi lệnh có 2 đến 4 người đúng. Khi đổi, công điện che bàn làm việc cho tới khi người chơi bấm xác nhận. Công điện chỉ ghi tên quốc tịch, phần giải thích nằm ở bảng lệnh bên trái.
 - **Sau khi đóng dấu:**
   - Duyệt đúng: người đó đi thẳng vào thành phố.
   - Duyệt nhầm: người đó là khủng bố, đứng vào hang ổ tội phạm (góc tường sau cửa khẩu) và nói một câu mưu mô.
@@ -66,7 +66,7 @@ Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi li
 - Trạng thái lưu bằng `SkillLab.save`:
   - `level`: thứ tự bài đang mở, tính từ 0. `screen`: `intro`, `play` hoặc `result`.
   - `seed`: số quyết định ngoại hình và tên trong ván.
-  - `orders`: quốc tịch được phép của từng chỉ định. `queue`: id 18 mệnh đề theo thứ tự xếp hàng.
+  - `orders`: quốc tịch được phép của từng lệnh. `queue`: id 18 mệnh đề theo thứ tự xếp hàng.
   - `marks`: quyết định cho từng mệnh đề, `in` là duyệt, `out` là từ chối.
   - `best`: điểm cao nhất của từng bài. `passed`: các bài đã qua.
 - Thư viện ngoài: không. Font: Dela Gothic One và Lexend, chép từ `games/xep-mindmap/fonts.css`.

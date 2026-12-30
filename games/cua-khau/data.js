@@ -4,14 +4,14 @@
 const DATA = {
   passRate: 0.7,
   plotters: 4,          // đủ số người này trong hang ổ tội phạm thì thành phố bị đánh bom
-  perOrder: 6,          // số người xét trong một chỉ định
-  rightRange: [2, 4],   // số người đúng chỉ định trong mỗi chỉ định, ít nhất và nhiều nhất
+  perOrder: 6,          // số người xét trong một lệnh
+  rightRange: [2, 4],   // số người đúng lệnh trong mỗi lệnh, ít nhất và nhiều nhất
 
   // Tên bịa, không gắn với nước nào có thật.
   names: ['Toma Reli', 'Mira Kado', 'Orin Vasu', 'Sela Donu', 'Bako Lirr', 'Nela Tovi', 'Ruko Amet', 'Dila Moru', 'Pavo Senn',
     'Iska Loru', 'Kemo Darr', 'Yuna Belo', 'Arlo Tiku', 'Zeri Nomo', 'Halo Beni', 'Lumi Rako', 'Davo Kesh', 'Tiva Olun'],
 
-  // Câu nói của người được duyệt sai chỉ định, theo thứ tự vào hang ổ tội phạm. Câu cuối nói khi đã đủ người.
+  // Câu nói của người được duyệt sai lệnh, theo thứ tự vào hang ổ tội phạm. Câu cuối nói khi đã đủ người.
   schemes: ['Hề hề, qua cửa dễ như chơi.', 'Dấu duyệt đẹp lắm, ngài sĩ quan ạ.', 'Suỵt. Chờ thêm một người nữa thôi.', 'Đủ người rồi. Hành động!'],
   thanks: ['Cảm ơn sĩ quan!', 'Tới nơi rồi!', 'Cuối cùng cũng được vào!', 'Chào thành phố!'],
 
