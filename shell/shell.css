@@ -137,22 +137,12 @@ a.step:hover{background:#2A3568}
 @media (max-width:1439px){.bar:has(.note:not(:empty)) .extra:not([aria-current])>span{display:none}}
 @media (max-width:1199px){.extra:not([aria-current])>span{display:none}}
 @media (max-width:759px){.step:not([aria-current])>span{display:none}.step:not([aria-current]){padding:0 6px}}
-/* Trang mở đầu minigame: khung chung, chủ đề của từng game ở shell/opening/themes.css. Thẻ luôn nằm trọn trong màn hình, chỉ .how-scroll (các bước chơi) cuộn. */
-.opening{flex:1;display:flex;align-items:center;min-width:0;padding:24px clamp(16px,6vw,110px);background:#CFEAEA right center/cover}
-.opening-text{--p:28px;display:flex;flex-direction:column;width:min(100%,620px);max-height:100%;border:3px solid var(--ink);border-radius:20px;background:#fff;font-size:16px}
-.opening-head{position:relative;flex:none;display:grid;gap:6px;padding:22px var(--p) 6px}
-.opening-body{flex:0 1 auto;display:flex;flex-direction:column;min-height:0;padding:4px var(--p) 8px}.opening-body>.opening-intro{display:none}
-.how-scroll{min-height:0;margin:0 calc(-1*var(--p));padding:2px var(--p);overflow-y:auto}
-/* Mép còn nội dung bị khuất thì mờ dần, chừa dải bên phải cho thanh cuộn. Thanh cuộn luôn hiện, màu theo --bar của chủ đề. */
-.how-scroll,.opening-body{--up:0px;--down:0px;overscroll-behavior:contain}
-.more-up,.more-down{-webkit-mask:linear-gradient(#000 0 0) 100% 0/12px 100% no-repeat,linear-gradient(#0000,#000 var(--up),#000 calc(100% - var(--down)),#0000);mask:linear-gradient(#000 0 0) 100% 0/12px 100% no-repeat,linear-gradient(#0000,#000 var(--up),#000 calc(100% - var(--down)),#0000)}
-.more-up{--up:28px}.more-down{--down:28px}
-.how-scroll::-webkit-scrollbar,.opening-body::-webkit-scrollbar{width:10px}
-.how-scroll::-webkit-scrollbar-thumb,.opening-body::-webkit-scrollbar-thumb{border:2px solid #0000;border-radius:99px;background:var(--bar,var(--mut)) padding-box}
-@supports not selector(::-webkit-scrollbar){.how-scroll,.opening-body{scrollbar-width:thin;scrollbar-color:var(--bar,var(--mut)) #0000}}
-.how-scroll:focus-visible,.opening-body:focus-visible{outline-offset:-3px}
+/* Trang mở đầu minigame: khung chung, chủ đề của từng game ở shell/opening/themes.css. Giới thiệu và cách chơi trên một thẻ, nút chơi luôn thấy khi thẻ dài hơn màn hình. */
+.opening{flex:1;display:flex;align-items:center;min-width:0;overflow:auto;padding:24px clamp(16px,6vw,110px);background:#CFEAEA right center/cover}
+.opening-text{--p:28px;width:min(100%,620px);margin:auto 0;border:3px solid var(--ink);border-radius:20px;background:#fff;font-size:16px}
+.opening-head{position:relative;display:grid;gap:6px;padding:22px var(--p) 6px}.opening-body{padding:4px var(--p) 8px}
 .opening h1{font-size:34px}.opening h2{margin:0 0 6px;color:var(--acc);font-size:18px}
-.how{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:how;font-size:14px;line-height:1.5}
+.how{display:grid;gap:10px;margin:2px 0 0;padding:0;list-style:none;counter-reset:how;font-size:14px;line-height:1.5}
 .how li{position:relative;display:grid;gap:4px;padding-left:36px;counter-increment:how}
 .how li::before{content:counter(how);position:absolute;left:0;top:0;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--sun);font-weight:700}
 .how h3{margin:0;font-size:15px;line-height:24px}
@@ -161,16 +151,8 @@ a.step:hover{background:#2A3568}
 .how-sample{padding:6px 12px;border-radius:10px;background:var(--bg);font-weight:700}.how-sample s{color:var(--mut);font-weight:400}.how-sample small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 .opening-tag{justify-self:start;padding:3px 12px;border-radius:99px;background:var(--sun);font-size:14px;font-weight:700}
 .opening-note{margin-top:8px;color:var(--mut);font-size:14px}
-.opening-acts{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px var(--p) 14px;border-top:1px solid var(--line);border-radius:0 0 17px 17px;background:#fff}.opening .play-now{min-height:50px;padding:0 28px;font-size:17px}
-/* Màn hình hẹp hoặc thấp: chỉ tên game và hàng nút đứng yên, đoạn giới thiệu cuộn cùng cách chơi. */
-@media (max-width:759px),(max-height:719px){
-  .opening{padding-top:12px;padding-bottom:12px}
-  .opening-head>.opening-intro{display:none}.opening-body>.opening-intro{display:block;margin-bottom:14px}
-  .opening-body{display:block;overflow-y:auto}.how-scroll{overflow:visible}
-}
-@media (max-width:759px){.opening{align-items:flex-end;padding:clamp(12px,30vh - 120px,150px) 12px 12px;background-size:auto 340px;background-position:right 12% top 0;background-repeat:no-repeat}.opening-text{--p:18px}.opening h1{font-size:28px}.how dl{gap:8px}.how dl div{grid-template-columns:1fr;gap:3px}.how dt{justify-self:start;padding:2px 10px}}
-/* Điện thoại xoay ngang: bớt phần đứng yên để còn chỗ đọc. */
-@media (max-height:480px){.opening .opening-tag{display:none}.opening .opening-head{padding-top:8px}.opening h1{font-size:22px}.opening .opening-acts{padding-top:6px;padding-bottom:6px}.opening .play-now{min-height:44px}}
+.opening-acts{position:sticky;bottom:-24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px var(--p) 14px;border-top:1px solid var(--line);border-radius:0 0 17px 17px;background:#fff}.opening .play-now{min-height:50px;padding:0 28px;font-size:17px}
+@media (max-width:759px){.opening{align-items:flex-end;padding:190px 12px 12px;background-size:auto 340px;background-position:right 12% top 0;background-repeat:no-repeat}.opening-text{--p:18px;margin:auto 0 0}.opening h1{font-size:28px}.opening-acts{bottom:-12px}.how dl{gap:8px}.how dl div{grid-template-columns:1fr;gap:3px}.how dt{justify-self:start;padding:2px 10px}}
 .note{margin-left:auto;font-size:14px}
 .stage{position:relative;flex:1;display:flex;min-height:0}
 .stage iframe{flex:1;min-width:0;height:100%;border:0;background:#fff}

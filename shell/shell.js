@@ -352,25 +352,7 @@
       kinds && h('dl', {}, kinds.map(k => h('div', {}, h('dt', { style: `background:${k.color};color:${k.ink || '#fff'}` }, k.name), h('dd', {}, k.text)))));
   }
 
-  // Vùng cuộn: chỉ khi nội dung dài hơn khung thì mới nhận focus để cuộn bằng phím mũi tên, và làm mờ mép còn nội dung bị khuất.
-  function scrollArea(el, label) {
-    const update = () => {
-      const room = el.scrollHeight - el.clientHeight;
-      const scrolls = room > 1 && getComputedStyle(el).overflowY === 'auto';
-      for (const [k, v] of Object.entries({ tabindex: '0', role: 'region', 'aria-label': label })) {
-        if (scrolls) el.setAttribute(k, v); else el.removeAttribute(k);
-      }
-      el.classList.toggle('more-up', scrolls && el.scrollTop > 1);
-      el.classList.toggle('more-down', scrolls && el.scrollTop < room - 1);
-    };
-    el.addEventListener('scroll', update, { passive: true });
-    const watch = new ResizeObserver(update);
-    [el, ...el.children].forEach(x => watch.observe(x));
-    return el;
-  }
-
   // Trang mở đầu minigame: tranh phủ kín màn hình, giới thiệu và cách chơi ở cùng một thẻ. Khung thẻ theo chủ đề ở shell/opening/themes.css, chọn qua data-game. Bấm chơi là vào thẳng ván.
-  // Đoạn giới thiệu có ở hai chỗ, shell.css chỉ hiện một: đứng yên ở đầu thẻ, hoặc cuộn cùng cách chơi khi màn hình hẹp hay thấp.
   function openingPage(u, gates, play) {
     const after = nextOf(u, gates);
     return h('section', { class: 'opening', 'data-game': u.game.id, style: `background-image:url(shell/opening/${encodeURIComponent(u.game.id)}.svg)` },
@@ -379,11 +361,9 @@
           h('span', { class: 'opening-tag' }, 'Minigame, không bắt buộc'),
           h('h1', {}, u.title),
           h('p', { class: 'opening-intro' }, u.intro)),
-        scrollArea(h('div', { class: 'opening-body' },
-          h('p', { class: 'opening-intro' }, u.intro),
-          u.game.how && [h('h2', {}, 'Cách chơi'),
-            scrollArea(h('div', { class: 'how-scroll' }, h('ol', { class: 'how' }, u.game.how.map(howStep))), 'Cách chơi')],
-          h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.')), 'Giới thiệu và cách chơi'),
+        h('div', { class: 'opening-body' },
+          u.game.how && [h('h2', {}, 'Cách chơi'), h('ol', { class: 'how' }, u.game.how.map(howStep))],
+          h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.')),
         h('div', { class: 'opening-acts' },
           h('button', { type: 'button', class: 'btn play-now', onclick: play }, played(u) ? 'Vào chơi lại' : 'Chơi thử'),
           h('a', { class: 'btn quiet', href: after ? after.url : '#/' }, after ? `Bỏ qua, sang ${after.title} →` : 'Để sau, về bản đồ'))));
