@@ -19,7 +19,7 @@ Phía trên là requirement đầy đủ đã gắn nhãn, gồm phần gốc t�
 - **Qua khi:** đúng từ 70% số thẻ (`DATA.passRate`), tức 8/11.
 - **Thua khi:** không có.
 
-Màn kết quả tô thẻ đúng màu xanh, thẻ sai màu đỏ, thẻ sai chỉ ghi tên đối tượng đúng. Nút "Xem mindmap đúng" cho các thẻ sai trượt về đúng chỗ, bấm lại để xem bài của mình. Lý do nằm trong danh sách dưới mindmap, thẻ đúng thu gọn.
+Màn kết quả tô thẻ đúng màu xanh, thẻ sai màu đỏ, thẻ sai chỉ ghi tên đối tượng đúng. Nút "Xem mindmap đúng" cho các thẻ sai trượt về đúng chỗ, bấm lại để xem bài của mình. Rê chuột, bấm hoặc Tab vào thẻ thì hiện lý do.
 
 ## Các màn
 

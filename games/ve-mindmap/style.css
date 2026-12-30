@@ -50,7 +50,6 @@ small{display:block;font-size:12px;opacity:.85}
 .node.target,.node.over{border-color:var(--acc)}
 .node.over{background:#E6EEFD}
 .node header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
-.node header span{color:var(--mut);font-size:13px}
 .node>.btn{justify-self:start}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;align-items:start}
 .chip{padding:8px 10px;border-radius:10px;background:var(--b);color:var(--k)}
@@ -59,9 +58,16 @@ small{display:block;font-size:12px;opacity:.85}
 .right{--b:#E3F6EA;--k:#14613A}.bad{--b:#FDE3E0;--k:#A3261C}.moved{--b:#fff;--k:#14613A}
 .mark{border:2px solid var(--k);color:var(--ink)}.mark small,.mark b,.mark p{color:var(--k)}.mark b{font-size:18px;line-height:1.2}.mark p{margin-top:2px;font-size:14px;font-weight:700}
 .chip.right{border-color:transparent}.moved{border-style:dashed}
-.view{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:-8px}.view .btn{margin-left:auto}
+.view{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:-8px}.view .btn{margin-left:auto}.view .hint{flex-basis:100%}
+/* Ô ghi chú lý do, đi theo con trỏ */
+.mark{cursor:help;transition:box-shadow .15s}.mark:hover,.mark:focus-visible{box-shadow:0 6px 16px #1B255026}
+.tip{position:fixed;left:0;top:0;z-index:20;width:max-content;max-width:min(270px,calc(100vw - 24px));pointer-events:none;visibility:hidden;transition:translate .14s ease-out}
+.tip.on{visibility:visible}.tip.jump{transition:none}
+.tip div{padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 6px 16px #1B255026;font-size:14px}
+.tip.on div{animation:tip-in .15s ease-out}
+@keyframes tip-in{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}.tip.on div{animation:none}}
 .key{display:flex;flex-wrap:wrap;gap:8px}.key li{padding:2px 10px;border:2px solid var(--k);border-radius:8px;background:var(--b);color:var(--k);font-size:14px;font-weight:700}.key .right{border-color:transparent}
-.whys li{padding:10px 0;border-top:1px solid var(--line)}.whys li>b{display:block}.whys span{font-size:14px}.whys s{color:#A3261C}.whys strong{color:#14613A}.whys p{color:var(--mut);font-size:14px}
 .x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
 .x:hover{background:#ffffffa0}
 summary{font-weight:700;cursor:pointer}
