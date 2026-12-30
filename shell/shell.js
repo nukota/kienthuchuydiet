@@ -407,6 +407,7 @@
     const next = h('span', { class: 'next' });
     const steps = h('div', { class: 'steps' }, u.title);
     let shownKeys = null;   // các bước đang có trên thanh, để biết minigame nào vừa được hé lộ
+    const looks = {};       // minigame vừa hé lộ: 'pending' khi còn chờ đốm sáng bay tới, 'fresh' khi đã bật ra
     const frame = h('iframe', { title: u.title, src: `games/${encodeURIComponent(g.id)}/index.html`, allow: 'fullscreen; autoplay' });
     frame.addEventListener('load', () => frame.focus());   // để game nhận bàn phím ngay
     const saved = ok => { if (!ok) note.textContent = 'Trình duyệt không cho lưu tiến độ.'; return ok; };
@@ -419,13 +420,15 @@
       // Cả lộ trình luôn hiện trên thanh: ải chính có số, chữ trắng, gạch chân dày; minigame có hình, chữ màu của game, gạch chân mỏng.
       // Minigame chưa được hé lộ thì không có trên thanh, vừa đạt ải là trượt ra.
       const list = gates.filter(x => isShown(x, gates));
-      const isNew = x => shownKeys && !shownKeys.includes(x.key);
+      const added = shownKeys ? list.filter(x => !shownKeys.includes(x.key)) : [];
+      added.forEach(x => { looks[x.key] = 'pending'; });
       steps.replaceChildren(...list.map(x => {
         const open = x !== u && isOpen(x, gates), name = x.mini ? `Minigame ${x.title}, tùy chọn` : x.title;
-        return h(open ? 'a' : 'span', { class: `step${x.mini ? ' extra' : ''}${isNew(x) ? ' fresh' : ''}`, href: open ? x.url : null, title: name, style: x.mini && x.color ? `--game:${x.color}` : null, 'aria-current': x === u ? 'step' : null },
+        return h(open ? 'a' : 'span', { class: `step${x.mini ? ' extra' : ''}${looks[x.key] ? ' ' + looks[x.key] : ''}`, 'data-key': x.key, href: open ? x.url : null, title: name, style: x.mini && x.color ? `--game:${x.color}` : null, 'aria-current': x === u ? 'step' : null },
           h('b', { class: played(x) && x.mini ? 'seen' : null }, x.mini ? x.game.icon : done(x) && x !== u ? '✓' : String(x.no)), h('span', {}, x.title));
       }));
       shownKeys = list.map(x => x.key);
+      if (added.length) window.revealSteps(steps.closest('.play'), added.map(x => ({ key: x.key, title: x.title, icon: x.game.icon, url: x.url, color: x.color || '#FFD84D' })), key => { looks[key] = 'fresh'; });
     }
 
     const handlers = {

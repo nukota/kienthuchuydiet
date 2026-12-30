@@ -1,4 +1,5 @@
-// Hiệu ứng hé lộ minigame trên bản đồ, chạy một lần khi người chơi về bản đồ sau khi đạt ải.
+// Hiệu ứng hé lộ minigame, gồm revealStops cho bản đồ và revealSteps cho thanh lộ trình.
+// Trên bản đồ, chạy một lần khi người chơi về bản đồ sau khi đạt ải.
 // Đốm sáng rời ải vừa đạt, chạy theo đường chính tới ngã rẽ rồi vẽ ra con đường mới. Tới nơi thì mây tụ lại và bung ra thẻ minigame.
 // revealStops(map, items): items là [{ key, stop, from, color, shown }], stop và from là thẻ minigame và thẻ ải trên bản đồ,
 // shown được gọi khi thẻ minigame đã hiện. Máy đặt chế độ giảm chuyển động thì thẻ hiện ngay.
@@ -17,6 +18,28 @@
     item.stop.firstElementChild.append(el);
   }
 
+  // Lớp vẽ hiệu ứng phủ lên host, tọa độ tính theo góc trên trái của host.
+  function effects(host) {
+    const fx = document.createElement('div');
+    fx.className = 'fx';
+    fx.setAttribute('aria-hidden', 'true');
+    host.append(fx);
+    // Đo lại vị trí host mỗi lần, vì trang có thể đang cuộn.
+    const centerOf = el => { const r = el.getBoundingClientRect(), m = host.getBoundingClientRect(); return { x: r.left - m.left + r.width / 2, y: r.top - m.top + r.height / 2 }; };
+    const add = (cls, { x, y }, color) => {
+      const el = document.createElement('i');
+      el.className = cls;
+      el.style.cssText = `left:${x}px;top:${y}px;--c:${color}`;
+      fx.append(el);
+      return el;
+    };
+    const fly = (el, frames, options) => { el.animate(frames, { fill: 'both', ...options }).onfinish = () => el.remove(); };
+    const spark = (at, color) => fly(add('spark', { x: at.x + rand(-9, 9), y: at.y + rand(-9, 9) }, Math.random() < .5 ? color : '#FFF3B0'),
+      [{ transform: `scale(${rand(.6, 1.7)})`, opacity: 1 }, { transform: `translate(${rand(-34, 34)}px,${rand(-30, 44)}px) rotate(${rand(-180, 180)}deg) scale(0)`, opacity: .2 }],
+      { duration: rand(500, 1000), easing: 'ease-out' });
+    return { fx, centerOf, add, fly, spark };
+  }
+
   window.revealStops = function (map, items) {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
       items.forEach(item => { badge(item); item.shown(); });
@@ -29,24 +52,9 @@
 
   async function play(map, items) {
     const svg = [...map.querySelectorAll('.road')].find(el => getComputedStyle(el).display !== 'none');
-    const fx = document.createElement('div');
-    fx.className = 'fx';
-    fx.setAttribute('aria-hidden', 'true');
-    map.append(fx);
-
+    const { fx, centerOf, add, fly, spark } = effects(map);
     const box = map.getBoundingClientRect();
     const sx = box.width / svg.viewBox.baseVal.width, sy = box.height / svg.viewBox.baseVal.height;
-    // Đo lại vị trí bản đồ mỗi lần, vì trang có thể đang cuộn.
-    const centerOf = el => { const r = el.getBoundingClientRect(), m = map.getBoundingClientRect(); return { x: r.left - m.left + r.width / 2, y: r.top - m.top + r.height / 2 }; };
-    const add = (cls, { x, y }, color) => {
-      const el = document.createElement('i');
-      el.className = cls;
-      el.style.cssText = `left:${x}px;top:${y}px;--c:${color}`;
-      fx.append(el);
-      return el;
-    };
-    const fly = (el, frames, options) => { el.animate(frames, { fill: 'both', ...options }).onfinish = () => el.remove(); };
-
     // Các điểm cách đều trên một path, đổi sang px của bản đồ.
     function sample(path) {
       const total = path.getTotalLength(), points = [];
@@ -113,10 +121,7 @@
           comet.style.top = at.y + 'px';
           if (now - lastSpark > 28) {
             lastSpark = now;
-            const size = rand(.6, 1.7);
-            fly(add('spark', { x: at.x + rand(-9, 9), y: at.y + rand(-9, 9) }, Math.random() < .5 ? item.color : '#FFF3B0'),
-              [{ transform: `scale(${size})`, opacity: 1 }, { transform: `translate(${rand(-34, 34)}px,${rand(-30, 44)}px) rotate(${rand(-180, 180)}deg) scale(0)`, opacity: .2 }],
-              { duration: rand(500, 1000), easing: 'ease-out' });
+            spark(at, item.color);
           }
           if (gone < total) return requestAnimationFrame(frame);
           paths.forEach(p => p.setAttribute('d', full));
@@ -158,5 +163,106 @@
         { duration: 950, easing: 'ease-out' });
       item.shown();
     }
+  }
+
+  // Hé lộ minigame trên thanh lộ trình: game và các mốc khác tối đi, đốm sáng bay từ giữa màn hình lên đúng chỗ của mốc mới,
+  // mốc bật ra và một bảng nhỏ chỉ vào nó. play là khung chơi, items là [{ key, title, icon, url, color }].
+  // landed(key) được gọi khi mốc bật ra. Lớp tối không chặn bấm, người chơi vẫn dùng game bình thường.
+  window.revealSteps = async function (play, items, landed) {
+    const bar = play.querySelector('.bar'), stage = play.querySelector('.stage');
+    const stepOf = item => [...bar.querySelectorAll('.step')].find(el => el.dataset.key === item.key);   // thanh có thể vẽ lại giữa chừng
+    const open = item => { landed(item.key); const el = stepOf(item); el.classList.remove('pending'); el.classList.add('fresh'); };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      items.forEach(open);
+      return callout(play, items, stepOf);
+    }
+    await wait(500);   // để người chơi kịp thấy kết quả
+    if (!play.isConnected) return;
+    const { fx, centerOf, add, fly, spark } = effects(play);
+    play.classList.add('spot');
+    await wait(250);
+    await Promise.all(items.map(async (item, i) => {
+      await wait(i * 420);
+      if (!play.isConnected) return;
+      const from = centerOf(stage), comet = add('comet', from, item.color);
+      comet.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.5)', offset: .7 }, { transform: 'scale(1.2)' }], { duration: 380, fill: 'both' });
+      fly(add('ring', from, item.color), [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: 700, easing: 'ease-out' });
+      await wait(380);
+      await new Promise(resolve => {
+        const start = performance.now(), side = (i % 2 ? -1 : 1) * Math.min(220, play.clientWidth * .28);
+        let lastSpark = 0;
+        (function frame(now) {
+          if (!play.isConnected) return;
+          const t = Math.min(Math.max(0, now - start) / 850, 1), k = t * t * (3 - 2 * t), to = centerOf(stepOf(item));
+          const bend = { x: (from.x + to.x) / 2 + side, y: (from.y + to.y) / 2 };
+          const mix = axis => (1 - k) ** 2 * from[axis] + 2 * k * (1 - k) * bend[axis] + k * k * to[axis];
+          const at = { x: mix('x'), y: mix('y') };
+          comet.style.left = at.x + 'px';
+          comet.style.top = at.y + 'px';
+          if (now - lastSpark > 22) { lastSpark = now; spark(at, item.color); }
+          if (t < 1) return requestAnimationFrame(frame);
+          resolve();
+        })(start);
+      });
+      open(item);
+      fly(comet, [{ transform: 'scale(1.2)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 350 });
+      await wait(260);   // mốc đã mở đủ rộng, tâm không còn xê dịch nhiều
+      if (!play.isConnected) return;
+      const center = centerOf(stepOf(item).querySelector('b'));
+      for (const delay of [0, 220]) fly(add('ring', center, item.color), [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 850, delay, easing: 'ease-out' });
+      for (let n = 0; n < 22; n++) {
+        const x = rand(-130, 130), y = rand(20, 130), spin = rand(-540, 540);
+        fly(add(n % 4 ? 'bit' : 'spark', center, n % 3 ? COLORS[n % COLORS.length] : item.color),
+          [{ transform: 'scale(.4)', opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)' },
+            { transform: `translate(${x}px,${y}px) rotate(${spin}deg) scale(1.1)`, opacity: 1, offset: .45, easing: 'ease-in' },
+            { transform: `translate(${x * 1.15}px,${y + rand(60, 130)}px) rotate(${spin * 1.8}deg) scale(.7)`, opacity: 0 }],
+          { duration: rand(1000, 1700) });
+      }
+    }));
+    if (!play.isConnected) return;
+    await wait(350);
+    if (play.isConnected) callout(play, items, stepOf);
+    await wait(2600);
+    play.classList.remove('spot');
+    fx.remove();
+  };
+
+  // Bảng nhỏ ngay dưới thanh, mũi tên chỉ vào mốc mới. Tự ẩn sau 8 giây, trừ khi người chơi đang trỏ hoặc focus vào nó.
+  function callout(play, items, stepOf) {
+    const box = document.createElement('div');
+    box.className = 'callout';
+    box.setAttribute('role', 'status');
+    const title = document.createElement('strong');
+    title.textContent = 'Minigame mới hé lộ!';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '✕';
+    close.setAttribute('aria-label', 'Đóng');
+    const links = items.map(item => {
+      const a = document.createElement('a');
+      a.href = item.url;
+      a.style.setProperty('--c', item.color);
+      a.textContent = `${item.icon} ${item.title} →`;
+      return a;
+    });
+    box.append(title, close, ...links);
+    play.append(box);
+
+    function place() {
+      const area = play.getBoundingClientRect(), marks = items.map(item => stepOf(item).getBoundingClientRect());
+      const center = (marks[0].left + marks.at(-1).right) / 2 - area.left;
+      const left = Math.max(10, Math.min(center - box.offsetWidth / 2, area.width - box.offsetWidth - 10));
+      box.style.left = left + 'px';
+      box.style.top = Math.max(...marks.map(r => r.bottom)) - area.top + 14 + 'px';
+      box.style.setProperty('--tip', center - left + 'px');
+    }
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(play.querySelector('.bar'));
+    watch.observe(play.querySelector('.steps'));
+    const hide = () => { clearInterval(timer); watch.disconnect(); box.remove(); };
+    let left = 8;
+    const timer = setInterval(() => { if (!box.isConnected || (!box.matches(':hover,:focus-within') && --left <= 0)) hide(); }, 1000);
+    close.addEventListener('click', hide);
   }
 })();

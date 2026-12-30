@@ -18,7 +18,7 @@ skilllab/
 ├── shell/              Code của cổng: bản đồ, khung chơi, tiến độ, leaderboard
 │   ├── journeys.js     Hành trình: đề, các ải và bối cảnh
 │   ├── map/            Phong cảnh bản đồ và các cổng ải, đường đi khai báo ở journeys.js
-│   ├── reveal.js       Hiệu ứng hé lộ minigame trên bản đồ
+│   ├── reveal.js       Hiệu ứng hé lộ minigame trên bản đồ và thanh lộ trình
 │   ├── stages.js       Các giai đoạn kiểm thử
 │   ├── fonts.css       Font chữ Dela Gothic One và Lexend, nhúng sẵn
 │   ├── hero.svg        Hình ở màn hình nhập tên
@@ -56,7 +56,7 @@ Bối cảnh: người chơi được giao tính năng Nạp tiền và cần 3 
 
 - Phải đạt ải chính trước (từ 70%, game gửi `passed`) thì ải chính sau mới mở. Ải đã từng chơi thì không khóa lại. Minigame không chặn ải nào.
 - Lúc mới vào, bản đồ và thanh lộ trình chỉ có 3 ải chính. Minigame và con đường tới nó ẩn hẳn cho tới khi đạt ải ghi ở `after` trong `shell/journeys.js`: đạt ải 1 thì hiện Cửa khẩu, đạt ải 3 thì hiện Chợ cá và Trùm Review. Minigame đã từng chơi thì luôn hiện.
-- Lần đầu về bản đồ sau khi đạt ải, bản đồ chạy hiệu ứng hé lộ một lần cho mỗi người chơi (`shell/reveal.js`), rời trang giữa chừng thì lần sau chạy lại. Máy đặt chế độ giảm chuyển động thì minigame hiện ngay, không có hiệu ứng. Trên thanh lộ trình, minigame trượt ra ngay khi đạt ải.
+- Lần đầu về bản đồ sau khi đạt ải, bản đồ chạy hiệu ứng hé lộ một lần cho mỗi người chơi (`shell/reveal.js`), rời trang giữa chừng thì lần sau chạy lại. Máy đặt chế độ giảm chuyển động thì minigame hiện ngay, không có hiệu ứng. Trên thanh lộ trình, hiệu ứng chạy ngay khi đạt ải: game và các mốc khác tối đi, đốm sáng bay lên thanh, mốc minigame bật ra kèm bảng nhỏ dẫn vào chơi (tự ẩn sau 8 giây).
 - Ải sau dùng lại kết quả ải trước: requirement đã gắn nhãn hiện ở ải 2 và 3, mindmap là khung để viết scenario.
 - Thanh trên cùng khi chơi hiện cả lộ trình, ải chính có số, chữ trắng và gạch chân dày, minigame là mốc nhỏ có chữ theo màu của game (`color` trong `shell/journeys.js`) và gạch chân mỏng. Nút Tiếp đi tới bước kế, kể cả minigame.
 - Minigame mở đầu bằng một trang của cổng, gồm đoạn giới thiệu và cách chơi. Đây là phần không bắt buộc nên có nút bỏ qua. Bấm chơi là vào thẳng ván, game không hiện thêm trang hướng dẫn. Đoạn giới thiệu ở `intro` trong `shell/journeys.js`, cách chơi ở `how` trong `game.js` của game, tranh nền ở `shell/opening/<ten-game>.svg`, khung thẻ theo chủ đề ở `shell/opening/themes.css` (game chưa có chủ đề thì dùng khung trắng chung).
