@@ -369,6 +369,22 @@
           h('a', { class: 'btn quiet', href: after ? after.url : '#/' }, after ? `Bỏ qua, sang ${after.title} →` : 'Để sau, về bản đồ'))));
   }
 
+  // Thông báo trước khi vào ải (bridge trong shell/journeys.js), null khi không cần hiện.
+  // Mỗi bản before, after hiện một lần, tới khi bấm vào ải, bản đã xem lưu ở trường bridge của bài lưu. Người đang làm dở hoặc đã đạt ải thì không nhắc chơi minigame nữa.
+  function bridgePage(u, gates, play) {
+    const b = u.journey.gates[u.index].bridge, mini = b && gates.find(x => x.game && x.game.id === b.game);
+    if (!mini) return null;
+    const rec = recordOf(u), kind = played(mini) ? 'after' : 'before', t = b[kind];
+    if (rec.bridge === kind || (kind === 'before' && (rec.save || played(u)))) return null;
+    const go = () => { writeRecord(store.player, u.key, r => { r.bridge = kind; }); play(); };
+    return h('section', { class: 'bridge', style: `background-image:url(shell/opening/${encodeURIComponent(mini.game.id)}.svg)` }, h('div', { class: 'bridge-card' },
+      h('h1', {}, t.title), h('p', {}, t.text),
+      kind === 'after' && h('dl', {}, b.answers.map(([q, a]) => h('div', {}, h('dt', {}, q), h('dd', {}, a)))),
+      t.note && h('p', { class: 'muted' }, t.note),
+      h('div', { class: 'bridge-acts' }, t.play && h('a', { class: 'btn', href: mini.url }, t.play),
+        h('button', { type: 'button', class: t.play ? 'btn quiet' : 'btn', onclick: go }, t.go))));
+  }
+
   function openGame(u, gates) {
     const g = u.game, player = store.player;
     const note = h('span', { class: 'note', role: 'status' });
@@ -417,6 +433,8 @@
     };
     const stage = h('div', { class: 'stage' });
     const start = () => {
+      const notice = gates && bridgePage(u, gates, start);
+      if (notice) return stage.replaceChildren(notice);
       session = {
         frame,
         onMessage: m => { if (Object.hasOwn(handlers, m.type)) handlers[m.type](m.data); },

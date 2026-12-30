@@ -64,16 +64,20 @@
   /* ---------- Vẽ ---------- */
   const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
   let showLabels = false;
-  // Requirement đã gắn nhãn ở ải 1. focus là id đoạn cần làm nổi.
-  function labelled(focus) {
-    const text = level.requirement;
+  // Requirement đầy đủ đã gắn nhãn: phần gốc từ ải 1 và phần bổ sung sau khi hỏi BA/PO. focus là id đoạn cần làm nổi.
+  function paint(text, labels, focus) {
     let html = '', from = 0;
-    level.labels.map(([id, label, quote]) => ({ id, label, quote, from: text.indexOf(quote) })).sort((a, b) => a.from - b.from).forEach(s => {
+    labels.map(([id, label, quote]) => ({ id, label, quote, from: text.indexOf(quote) })).sort((a, b) => a.from - b.from).forEach(s => {
       html += text.slice(from, s.from) + `<span class="seg ${LABELS[s.label]} ${s.id === focus ? 'focus' : ''}" title="${s.label}">${s.quote}</span>`;
       from = s.from + s.quote.length;
     });
-    return `<details class="card given" data-labels ${showLabels ? 'open' : ''}><summary>Requirement đã gắn nhãn ở ải 1</summary><p class="req">${html}${text.slice(from)}</p>
-      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => level.labels.some(x => x[1] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul></details>`;
+    return `<p class="req">${html}${text.slice(from)}</p>`;
+  }
+  function labelled(focus) {
+    const { requirement, labels, more } = level, used = new Set([...labels, ...more.labels].map(x => x[1]));
+    return `<details class="card given" data-labels ${showLabels ? 'open' : ''}><summary>Requirement đầy đủ, đã gắn nhãn</summary>${paint(requirement, labels, focus)}
+      <h3 class="more">Bổ sung sau khi hỏi BA/PO</h3>${paint(more.text, more.labels, focus)}
+      <ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => used.has(l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul></details>`;
   }
   root.addEventListener('toggle', ev => { if (ev.target.matches('[data-labels]')) showLabels = ev.target.open; }, true);
   function render() {

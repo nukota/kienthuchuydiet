@@ -154,6 +154,13 @@ a.step:hover{background:#2A3568}
 .opening-acts{position:sticky;bottom:-24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px var(--p) 14px;border-top:1px solid var(--line);border-radius:0 0 17px 17px;background:#fff}.opening .play-now{min-height:50px;padding:0 28px;font-size:17px}
 @media (max-width:759px){.opening{align-items:flex-end;padding:190px 12px 12px;background-size:auto 340px;background-position:right 12% top 0;background-repeat:no-repeat}.opening-text{--p:18px;margin:auto 0 0}.opening h1{font-size:28px}.opening-acts{bottom:-12px}.how dl{gap:8px}.how dl div{grid-template-columns:1fr;gap:3px}.how dt{justify-self:start;padding:2px 10px}}
 .note{margin-left:auto;font-size:14px}
+/* Thông báo trước khi vào ải, nội dung ở bridge trong shell/journeys.js */
+.bridge{flex:1;display:flex;min-width:0;overflow:auto;padding:20px clamp(16px,6vw,110px);background:#EFA978 right center/cover}
+.bridge-card{width:min(100%,600px);margin:auto 0;padding:24px 28px;border:3px solid var(--ink);border-radius:20px;background:#fff;font-size:17px}
+.bridge h1{margin:0 0 8px;font-size:26px}.bridge p{margin:0 0 14px}.bridge .muted{font-size:15px}
+.bridge dl{margin:0 0 16px;font-size:15px}.bridge dl div{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+.bridge dt{color:var(--mut)}.bridge dd{margin:0;font-weight:700}.bridge-acts{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:600px){.bridge{padding:12px}.bridge-card{margin:auto;padding:18px}.bridge h1{font-size:22px}.bridge dl div{grid-template-columns:1fr;gap:0}}
 .stage{position:relative;flex:1;display:flex;min-height:0}
 .stage iframe{flex:1;min-width:0;height:100%;border:0;background:#fff}
 

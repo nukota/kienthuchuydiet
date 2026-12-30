@@ -57,6 +57,7 @@ h1{margin-bottom:4px;font-size:26px}h2{font-size:17px}h3{font-size:15px}
 .goal{--b:#E8DEFC;--k:#5A35A6}.object{--b:#C9EEEE;--k:#0D5E63}.act{--b:#CFE2FF;--k:#1B4B97}.cond{--b:#FFE79A;--k:#6B4700}.rule{--b:#FFD0E0;--k:#8F1C4B}
 .given{display:block;padding:14px 20px}
 .given summary{font:400 17px/1.35 var(--show);color:var(--ink);cursor:pointer}
+.given .more{margin:14px 0 0;color:var(--acc)}
 .given .req{margin-top:10px;font-size:16px;line-height:1.9}
 .seg{padding:1px 3px;border-bottom:2px solid var(--k);border-radius:4px;background:var(--b);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:10px 0 0;border-top:2px solid var(--line);list-style:none;font-size:14px;font-weight:600}
