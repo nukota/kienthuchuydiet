@@ -9,7 +9,7 @@ Là ải 2 của hành trình Nạp tiền điện thoại. Cách chơi lấy t�
 
 ## Cách chơi
 
-Mindmap có sẵn gốc và 3 nhánh là 3 đối tượng. Người chơi xếp 11 thẻ hành vi người dùng, hành vi hệ thống, điều kiện, ràng buộc vào đối tượng mà thẻ mô tả: bấm thẻ rồi bấm "Đặt vào đây", hoặc kéo thả. Thẻ đang chọn hiện câu nguyên văn. Bấm ✕ để lấy thẻ lại. Xếp hết thẻ thì bấm "Kiểm tra", nút này luôn nằm ở góc trên phải kể cả khi cuộn.
+Mindmap có sẵn gốc và 3 nhánh là 3 đối tượng. Người chơi xếp 11 thẻ hành vi người dùng, hành vi hệ thống, điều kiện, ràng buộc vào đối tượng mà thẻ mô tả: bấm thẻ rồi bấm "Đặt vào đây", hoặc kéo thả. Thẻ đang chọn hiện câu nguyên văn. Bấm ✕ để lấy thẻ lại. Xếp hết thẻ thì bấm "Kiểm tra", nút này luôn nằm ở góc trên phải kể cả khi cuộn. Danh sách thẻ cuộn riêng để mindmap luôn ở cạnh, màn hình hẹp thì thẻ xếp thành hàng ngang phía trên mindmap.
 
 Phía trên là requirement đầy đủ đã gắn nhãn, gồm phần gốc từ ải 1 và phần bổ sung sau khi hỏi BA/PO, giống nhau dù có chơi Cửa khẩu hay không: chỉ tô màu, tên nhãn nằm ở chú thích bên dưới. Đây là đáp án đúng của ải 1, không nhắc lại đoạn người chơi đã gắn sai. Chọn thẻ nào thì đoạn của thẻ đó nổi lên.
 
