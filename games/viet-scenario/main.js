@@ -126,7 +126,7 @@
   function viewWork() {
     const ready = pick.action && pick.result && pick.cond;
     return `
-      <header><h1>Viết test scenario</h1><p>Đi từng nhánh trên mindmap: mỗi thẻ <b>điều kiện</b>, <b>ràng buộc</b> cần ít nhất một scenario. Ví dụ một câu: <b>Nạp tiền</b> + <b>thất bại</b> + <b>khi nhập sai mã PIN</b>.</p></header>
+      <header><h1>Viết test scenario</h1><p>Đi từng nhánh trên mindmap: mỗi thẻ <b>điều kiện</b>, <b>ràng buộc</b> cần ít nhất một scenario. Ví dụ một câu của tính năng khác: <b>Đặt hàng</b> + <b>thất bại</b> + <b>khi giỏ hàng trống</b>.</p></header>
       ${labelled(pick.cond && cond(pick.cond).card)}
       <div class="cols">
         <section class="card">

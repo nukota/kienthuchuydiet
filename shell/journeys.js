@@ -35,7 +35,7 @@ window.JOURNEYS = [
           game: 'cua-khau',
           before: {
             title: 'Khoan, requirement này chưa đầy đủ!',
-            text: 'Bạn gắn nhãn xong rồi, nhưng requirement vẫn còn 6 điều chưa nói rõ. Ví dụ: hạn mức 2.000.000đ mỗi ngày tính theo người nạp, hay theo số được nạp? Vào Cửa khẩu một ca trực để tự tìm ra những chỗ như vậy.',
+            text: 'Bạn gắn nhãn xong rồi, nhưng requirement vẫn còn 6 điều chưa nói rõ. Ví dụ: hạn mức 2.000.000đ mỗi ngày tính theo người nạp, hay theo số điện thoại được nạp? Vào Cửa khẩu một ca trực để tự tìm ra những chỗ như vậy.',
             note: 'Không chơi cũng không sao, bạn sẽ nhận bản requirement đã bổ sung và gắn nhãn đầy đủ.',
             play: 'Chơi Cửa khẩu', go: 'Bỏ qua, nhận bản đầy đủ'
           },
@@ -45,12 +45,12 @@ window.JOURNEYS = [
             go: 'Vào ải Mindmap'
           },
           answers: [
-            ['Hạn mức 2.000.000đ tính theo ai?', 'Theo người nạp'],
-            ['Hạn mức được tính lại lúc nào?', 'Từ 0 giờ mỗi ngày'],
-            ['Thuê bao trả sau có nạp được không?', 'Được, cả trả trước và trả sau'],
-            ['Chọn sai nhà mạng thì sao?', 'Hệ thống tự đổi theo số đã nhập'],
-            ['Số dư không đủ thì màn hình báo gì?', 'Gợi ý nạp thêm tiền vào ví'],
-            ['Thông báo gửi qua đâu?', 'Qua SMS']
+            ['Hạn mức 2.000.000đ tính theo ai?', 'Tính theo người nạp'],
+            ['Hạn mức ngày được tính lại lúc nào?', 'Tính lại từ 0 giờ mỗi ngày'],
+            ['Thuê bao trả sau có nạp được không?', 'Được, cả thuê bao trả trước và trả sau'],
+            ['Chọn sai nhà mạng thì xử lý thế nào?', 'Hệ thống tự đổi cho đúng với số điện thoại đã nhập'],
+            ['Số dư không đủ thì hệ thống phản hồi thế nào?', 'Gợi ý nạp thêm tiền vào ví'],
+            ['Thông báo nạp thành công gửi qua đâu?', 'Qua SMS']
           ]
         } },
       { game: 'viet-scenario', title: 'Viết scenario', skill: 'Viết test scenario', key: 'Kịch bản', spot: [68, 29, 27, 510] },

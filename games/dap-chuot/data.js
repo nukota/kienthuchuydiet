@@ -21,29 +21,29 @@ const DATA = {
       id: 'nap-tien',
       title: 'Nạp tiền điện thoại',
       requirement: [
-        'Để người dùng nạp tiền điện thoại nhanh mà không cần ra cửa hàng, người dùng ví đã xác thực tài khoản có thể nạp tiền cho số di động của mình hoặc của người khác. Người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ. Tổng tiền nạp tối đa 2.000.000đ mỗi ngày. Giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán. Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.'
+        'Tính năng nạp tiền giúp người dùng ví nạp tiền điện thoại nhanh mà không cần ra cửa hàng. Chỉ người dùng đã xác thực tài khoản mới được nạp tiền. Người dùng nạp được cho số điện thoại của mình hoặc của người khác. Để nạp tiền, người dùng chọn nhà mạng, nhập số cần nạp và chọn mệnh giá. Mệnh giá là một trong 6 giá trị: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ. Giao dịch nạp tiền chỉ được thực hiện khi số dư ví lớn hơn hoặc bằng mệnh giá. Mỗi ngày, tổng tiền nạp không vượt quá hạn mức 2.000.000đ, tính cả giao dịch đang thực hiện. Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.'
       ],
       statements: [
-        { id: 'm1', type: 'noi-ro', text: 'Có 6 mệnh giá từ 10.000đ đến 500.000đ', reason: 'Requirement liệt kê đủ 6 mệnh giá.' },
-        { id: 'm2', type: 'noi-ro', text: 'Số dư không đủ thì không nạp được', reason: '"Chỉ được thực hiện khi số dư ví đủ".' },
-        { id: 'm3', type: 'noi-ro', text: 'Người dùng nạp được tiền cho số của người khác', reason: '"Của mình hoặc của người khác".' },
-        { id: 'm4', type: 'noi-ro', text: 'Tổng tiền nạp trong một ngày không vượt quá 2.000.000đ', reason: '"Tối đa 2.000.000đ mỗi ngày".' },
-        { id: 'm5', type: 'noi-ro', text: 'Nạp thành công thì người dùng nhận được thông báo', reason: '"Gửi thông báo cho người dùng".' },
-        { id: 'm6', type: 'noi-ro', text: 'Khi nạp tiền, người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá', reason: 'Requirement viết đúng ba thao tác này.' },
+        { id: 'm1', type: 'noi-ro', text: 'Người dùng chọn được một trong 6 mệnh giá, từ 10.000đ đến 500.000đ', reason: 'Requirement liệt kê đủ 6 mệnh giá.' },
+        { id: 'm2', type: 'noi-ro', text: 'Số dư ví nhỏ hơn mệnh giá thì không nạp được', reason: 'Requirement viết giao dịch chỉ được thực hiện khi số dư "lớn hơn hoặc bằng mệnh giá".' },
+        { id: 'm3', type: 'noi-ro', text: 'Người dùng nạp được tiền cho số của người khác', reason: 'Requirement viết "của mình hoặc của người khác".' },
+        { id: 'm4', type: 'noi-ro', text: 'Trong một ngày, người dùng không nạp được quá 2.000.000đ', reason: 'Requirement viết "không vượt quá hạn mức 2.000.000đ".' },
+        { id: 'm5', type: 'noi-ro', text: 'Nạp thành công thì người dùng nhận được thông báo', reason: 'Requirement viết "gửi thông báo cho người dùng".' },
+        { id: 'm6', type: 'noi-ro', text: 'Khi nạp tiền, người dùng chọn nhà mạng, nhập số cần nạp và chọn mệnh giá', reason: 'Requirement viết đúng ba thao tác này.' },
 
-        { id: 'm7', type: 'ngam-hieu', text: 'Nạp thất bại thì không bị trừ tiền ví', reason: 'Chỉ viết trường hợp thành công thì trừ tiền.' },
-        { id: 'm8', type: 'ngam-hieu', text: 'Tiền được nạp đúng vào số đã nhập', reason: 'Không viết ra, nhưng nạp sang số khác là sai.' },
-        { id: 'm9', type: 'ngam-hieu', text: 'Một giao dịch thành công chỉ bị trừ tiền một lần', reason: 'Không viết ra, nhưng trừ hai lần là lỗi mất tiền.' },
-        { id: 'm10', type: 'ngam-hieu', text: 'Tài khoản chưa xác thực thì không nạp được tiền', reason: 'Chỉ viết người đã xác thực thì nạp được, không viết chiều ngược lại.' },
-        { id: 'm11', type: 'ngam-hieu', text: 'Số điện thoại không hợp lệ thì không nạp được', reason: 'Không có số nhận hợp lệ thì không thể nạp.' },
-        { id: 'm12', type: 'ngam-hieu', text: 'Giao dịch thất bại không tính vào hạn mức ngày', reason: 'Hạn mức tính trên tiền đã nạp, giao dịch thất bại thì chưa nạp được đồng nào.' },
+        { id: 'm7', type: 'ngam-hieu', text: 'Nạp thất bại thì không bị trừ tiền ví', reason: 'Requirement chỉ viết trừ tiền sau khi nạp thành công. Thất bại mà vẫn trừ là lỗi mất tiền.' },
+        { id: 'm8', type: 'ngam-hieu', text: 'Tiền được nạp vào đúng số điện thoại đã nhập', reason: 'Requirement không viết, nhưng nạp nhầm sang số khác thì chắc chắn là lỗi.' },
+        { id: 'm9', type: 'ngam-hieu', text: 'Một giao dịch thành công chỉ bị trừ tiền một lần', reason: 'Requirement không viết, nhưng trừ hai lần cho một giao dịch thì chắc chắn là lỗi.' },
+        { id: 'm10', type: 'ngam-hieu', text: 'Số điện thoại được nạp nhận đúng mệnh giá đã chọn', reason: 'Requirement không viết, nhưng chọn 50.000đ mà chỉ nhận 20.000đ thì chắc chắn là lỗi.' },
+        { id: 'm11', type: 'ngam-hieu', text: 'Số điện thoại không tồn tại thì không nạp được', reason: 'Requirement không viết, nhưng không có số nhận thì không thể nạp thành công.' },
+        { id: 'm12', type: 'ngam-hieu', text: 'Giao dịch thất bại không bị tính vào hạn mức ngày', reason: 'Hạn mức tính trên tiền nạp, mà giao dịch thất bại thì chưa nạp được đồng nào.' },
 
-        { id: 'm13', type: 'chua-ro', text: 'Số dư không đủ thì màn hình gợi ý nạp thêm tiền vào ví', reason: 'Không viết màn hình phản hồi thế nào khi thiếu tiền.' },
-        { id: 'm14', type: 'chua-ro', text: 'Hạn mức 2.000.000đ mỗi ngày tính theo người nạp', reason: 'Cũng có thể tính theo số được nạp.' },
-        { id: 'm15', type: 'chua-ro', text: 'Hạn mức ngày được tính lại từ 0 giờ', reason: 'Cũng có thể tính theo 24 giờ gần nhất.' },
-        { id: 'm16', type: 'chua-ro', text: 'Thông báo nạp thành công được gửi qua SMS', reason: 'Có viết gửi thông báo, không viết gửi qua đâu.' },
-        { id: 'm17', type: 'chua-ro', text: 'Thuê bao trả sau cũng nạp được tiền', reason: 'Requirement không nói tới loại thuê bao.' },
-        { id: 'm18', type: 'chua-ro', text: 'Chọn sai nhà mạng thì hệ thống tự đổi theo số điện thoại đã nhập', reason: 'Cũng có thể báo lỗi để người dùng tự chọn lại.' }
+        { id: 'm13', type: 'chua-ro', text: 'Số dư không đủ thì hệ thống gợi ý nạp thêm tiền vào ví', reason: 'Requirement không viết hệ thống phản hồi thế nào. Cũng có thể chỉ báo lỗi.' },
+        { id: 'm14', type: 'chua-ro', text: 'Hạn mức 2.000.000đ mỗi ngày tính theo người nạp', reason: 'Requirement không viết tính theo ai. Cũng có thể tính theo số điện thoại được nạp.' },
+        { id: 'm15', type: 'chua-ro', text: 'Hạn mức ngày được tính lại từ 0 giờ', reason: 'Requirement chỉ viết "mỗi ngày". Cũng có thể tính theo 24 giờ gần nhất.' },
+        { id: 'm16', type: 'chua-ro', text: 'Thông báo nạp thành công được gửi qua SMS', reason: 'Requirement có viết gửi thông báo, nhưng không viết gửi qua đâu. Cũng có thể gửi trong ứng dụng.' },
+        { id: 'm17', type: 'chua-ro', text: 'Thuê bao trả sau cũng nạp được tiền', reason: 'Requirement không nói tới loại thuê bao. Cũng có thể chỉ cho nạp thuê bao trả trước.' },
+        { id: 'm18', type: 'chua-ro', text: 'Chọn sai nhà mạng thì hệ thống tự đổi cho đúng với số điện thoại đã nhập', reason: 'Requirement không viết cách xử lý. Cũng có thể báo lỗi để người dùng tự chọn lại.' }
       ]
     },
     {
