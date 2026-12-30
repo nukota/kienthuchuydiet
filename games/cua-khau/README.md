@@ -45,7 +45,12 @@ Hết ván, trước màn tổng kết có một thông báo:
 | Qua bài nhưng có sai | Thành phố hiện an toàn nhưng chúng ta không chắc chắn về tương lai. |
 | Xét hết hàng nhưng chưa đủ điểm | Đã xét hết hàng chờ |
 
-Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi liệt kê từng người bị từ chối nhầm và duyệt nhầm kèm quốc tịch thật và lý do.
+Màn tổng kết xếp 18 gương mặt thành 3 hàng theo lệnh, đúng thứ tự xếp hàng:
+
+- Dấu ✓ xanh là quyết định đúng, dấu ✗ đỏ là sai, xám mờ là chưa kịp xét và không bấm được. Người bị duyệt nhầm có mặt gian.
+- Bấm vào một gương mặt thì bảng bên cạnh hiện mệnh đề, lệnh lúc đó, quốc tịch thật và lý do. Requirement luôn hiện ngay dưới bảng này.
+- Đoạn requirement mà người đang xem nói tới được đóng khung. Rê chuột qua gương mặt khác thì khung chuyển sang đoạn của người đó. Chỉ có ở bài có `labels` và `about`.
+- Mới vào thì mở sẵn câu sai đầu tiên. Nút "Câu sai tiếp theo" đi lần lượt qua các câu sai. Không sai câu nào thì mở người đầu tiên và không có nút này.
 
 ## Các màn
 
@@ -59,7 +64,7 @@ Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi li
 - `data.js`: các con số chỉnh độ khó, tên người, câu thoại, rồi tới `types` và `levels`. Thêm bài bằng cách thêm một phần tử vào `levels`:
   - `id`, `title`: mã và tên bài. Không đổi `id` sau khi đã có người chơi, vì điểm tốt nhất lưu theo `id`.
   - `requirement`: mỗi phần tử là một đoạn văn.
-  - `labels` (không bắt buộc): các đoạn đã gắn nhãn ở ải Gắn nhãn, để tô màu trong requirement. Tên nhãn không chen vào câu mà nằm ở chú thích màu bên dưới. Phải trùng nguyên văn.
+  - `labels` (không bắt buộc): các đoạn đã gắn nhãn ở ải Gắn nhãn, để tô màu trong requirement. Tên nhãn không chen vào câu mà nằm ở chú thích màu bên dưới. Mỗi phần tử là `[nhãn, đoạn nguyên văn, id của ý]`, `id` giống trong `games/gan-nhan/data.js` để màn tổng kết đóng khung đúng đoạn theo `about`.
   - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần đúng 6 mệnh đề (bằng `perOrder`).
   - `about` (không bắt buộc): `id` của ý trong `games/gan-nhan/data.js` mà mệnh đề nói tới, để gắn mệnh đề vào ý đó.
 - Cách chơi ở trang mở đầu của cổng nằm trong `guide` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `viewIntro` trong `main.js`.
