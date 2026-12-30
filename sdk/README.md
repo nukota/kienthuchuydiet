@@ -38,16 +38,16 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 | `sample` | Câu ví dụ: `{ words: [{ text, color, cut }], note }`. `cut: true` là chữ bị gạch, `note` là dòng nhỏ bên dưới |
 | `kinds` | Các loại cần phân biệt: `[{ name, text, color, ink }]`. `color` là màu nền của tên, `ink` là màu chữ, mặc định trắng |
 
-`guide` do `shell/opening/guide.js` vẽ, hiện có Cửa khẩu dùng:
+`guide` do `shell/opening/guide.js` vẽ, hiện có Cửa khẩu và Phiên tòa dùng. Màu và khung của từng game ở `shell/opening/themes.css`:
 
 | Trường | Ý nghĩa |
 |---|---|
 | `goal` | Chơi để học được gì, hiện trên cùng |
 | `role` | Người chơi đóng vai ai và làm việc gì, một câu |
 | `steps` | Các bước chơi, mỗi bước một ô, nên có 3 bước: `{ title, text, says, kinds, order }`. Chỉ `title` là bắt buộc, `text` là dòng nhỏ dưới ô |
-| `steps[].says` | Lời khai mẫu, hiện trong bong bóng trên hình hàng người chờ nhập cảnh |
+| `steps[].says` | Lời khai mẫu, hiện trong bong bóng trên hình minh họa. Hình của từng game khai báo ở `PICS` trong `shell/opening/guide.js` |
 | `steps[].kinds` | Các loại cần phân biệt, giống `kinds` của `how` |
-| `steps[].order` | Bảng lệnh và hai con dấu: `{ title, kind: { name, color, ink }, yes: [dấu, khi nào], no: [dấu, khi nào] }` |
+| `steps[].order` | Bảng lệnh và hai con dấu: `{ title, kind: { name, color, ink }, yes: [dấu, khi nào], no: [dấu, khi nào] }`. `kind` không bắt buộc |
 | `warn` | Một câu cảnh báo nổi bật, không bắt buộc |
 | `win`, `lose` | Khi nào thắng, khi nào thua |
 

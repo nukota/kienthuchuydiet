@@ -326,7 +326,7 @@
           ${level.objects.map(branch).join('')}</section>
         <aside class="side summary"><section class="card">
           <div class="score ${pass ? 'good' : ''}"><p>Kết quả</p><strong>${n}/${all} scenario đúng</strong>
-            <p>${pass ? 'Đạt rồi, bạn có chìa Kịch bản. Muốn luyện thêm thì thử Chợ cá và Trùm Review trên bản đồ.' : `Cần đúng ít nhất ${need} scenario để lấy chìa khóa. Xem lại rồi thử lần nữa nhé.`}</p></div>
+            <p>${pass ? 'Đạt rồi, bạn có chìa Kịch bản. Muốn luyện thêm thì thử Chợ cá và Phiên tòa trên bản đồ.' : `Cần đúng ít nhất ${need} scenario để lấy chìa khóa. Xem lại rồi thử lần nữa nhé.`}</p></div>
           <div class="row"><button class="btn line" data-act="restart">Làm lại từ đầu</button><button class="btn" data-act="exit">Về bản đồ</button></div></section>
           ${others.length ? `<details class="card more"><summary>Câu ngoài bộ mẫu (${others.length})</summary><p class="hint">Không cộng, không trừ điểm.</p><ul class="answers">${others.map(s => { const also = gradeOne(s) === 'also', c = cond(s.cond);
             return `<li class="${also ? 'ok' : 'none'}"><div><b>${line(s)}</b><span class="mark">${also ? '✓ Đúng, không bắt buộc' : '○ Cần xem lại'}</span></div><p>${also || !c.actions ? c.why : 'Hành động này không đi với điều kiện đó.'}</p></li>`; }).join('')}</ul></details>` : ''}</aside>

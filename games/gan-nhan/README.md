@@ -38,7 +38,7 @@ Màn kết quả chia hai cột:
 
 ## Dữ liệu và file
 
-- `data.js`: `labels` là 6 nhãn (Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc). Đổi tên nhãn thì đổi cả ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Trùm Review, `levels` là các bài. Mỗi bài có `id` trùng id hành trình, `title`, `requirement` và `answers`. Mỗi đáp án có:
+- `data.js`: `labels` là 6 nhãn (Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc). Đổi tên nhãn thì đổi cả ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Phiên tòa, `levels` là các bài. Mỗi bài có `id` trùng id hành trình, `title`, `requirement` và `answers`. Mỗi đáp án có:
   - `id`: các ải sau dùng lại, đổi thì phải đổi cả `games/cua-khau/data.js` và `games/ve-mindmap/data.js`.
   - `label`, `quote` (nguyên văn trong requirement, lấy lần xuất hiện đầu tiên), `text` (tên gọn ghi lại cho các ải sau), `why`.
 - `main.js`: luật chơi. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
