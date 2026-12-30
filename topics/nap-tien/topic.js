@@ -16,12 +16,12 @@ registerTopic({
     ['xt', 'Điều kiện', 'đã xác thực tài khoản'],
     ['sdd', 'Đối tượng', 'số di động'],
     ['cm', 'Ràng buộc', 'của mình hoặc của người khác'],
-    ['hv1', 'Hành vi', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
+    ['hv1', 'Hành vi người dùng', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
     ['mg', 'Ràng buộc', '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ'],
     ['hm', 'Ràng buộc', 'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày'],
     ['gd', 'Đối tượng', 'Giao dịch'],
     ['sd', 'Điều kiện', 'khi số dư ví đủ để thanh toán'],
-    ['hv2', 'Hành vi', 'trừ tiền ví và gửi thông báo cho người dùng']
+    ['hv2', 'Hành vi hệ thống', 'trừ tiền ví và gửi thông báo cho người dùng']
   ],
   // BA/PO trả lời các mệnh đề Chưa rõ m13 tới m18 trong cua-khau.js.
   more: {
@@ -38,10 +38,10 @@ registerTopic({
     labels: [
       ['sdd2', 'Đối tượng', 'Số di động được nạp'],
       ['tb', 'Ràng buộc', 'thuê bao trả trước hoặc trả sau'],
-      ['hv3', 'Hành vi', 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập'],
+      ['hv3', 'Hành vi hệ thống', 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập'],
       ['tn', 'Ràng buộc', 'Hạn mức 2.000.000đ tính theo người nạp và tính lại từ 0 giờ mỗi ngày'],
-      ['hv4', 'Hành vi', 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví'],
-      ['hv5', 'Hành vi', 'Thông báo nạp thành công được gửi qua SMS']
+      ['hv4', 'Hành vi hệ thống', 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví'],
+      ['hv5', 'Hành vi hệ thống', 'Thông báo nạp thành công được gửi qua SMS']
     ]
   },
   mindmap: {

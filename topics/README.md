@@ -25,7 +25,7 @@ Không cần sửa code của game, lộ trình hay cổng. Thiếu `topic.js` t
 | `more` | Phần BA/PO trả lời thêm, dùng từ ải Mindmap: `text` và `labels` là đoạn bổ sung đã gắn nhãn, `answers` là các cặp hỏi đáp, `example` là một điều chưa rõ, viết thành câu hỏi |
 | `mindmap` | Mindmap đúng: `goal`, `objects` (`id`, `name`) và `cards` (`id`, `object`, `text`) |
 
-- Nhãn là một trong 5 nhãn ở `games/gan-nhan/data.js`. Đề nên có đủ cả 5.
+- Nhãn là một trong 6 nhãn ở `games/gan-nhan/data.js`. Đề nên có đủ cả 6.
 - Đoạn nguyên văn phải có trong requirement (của `more` thì trong `more.text`), nằm gọn trong một câu và không chồng lên nhau. Trùng nhiều chỗ thì lấy chỗ đầu tiên.
 - `id` của thẻ trong `mindmap.cards` phải có trong `labels` hoặc `more.labels`. Nhãn và đoạn nguyên văn của thẻ lấy từ đó.
 
@@ -38,7 +38,7 @@ Mỗi file chỉ gọi `registerContent({...})`.
 | `gan-nhan.js` | `answers`: tên gọn (`text`) và lý do (`why`) của từng đoạn | Đủ mọi `id` trong `labels` |
 | `cua-khau.js` | `statements`: 18 mệnh đề, đúng 6 mệnh đề mỗi loại | `about` là `id` trong `labels`. Các mệnh đề Chưa rõ được trả lời trong `more` |
 | `ve-mindmap.js` | `cards`: lý do (`why`) và các chỗ khác cũng đúng (`also`) | Đủ mọi `id` trong `mindmap.cards` |
-| `viet-scenario.js` | `actions`, `results`, `conditions` | `card` là `id` trong `mindmap.cards`. Thẻ nào không phải Hành vi cũng cần ít nhất một điều kiện `need` |
+| `viet-scenario.js` | `actions`, `results`, `conditions` | `card` là `id` trong `mindmap.cards`. Thẻ nào không phải Hành vi người dùng hay Hành vi hệ thống cũng cần ít nhất một điều kiện `need` |
 | `cho-ca.js` | `ca`: 6 cá thường rồi tới 1 cá hiếm | `ghi` là `id` trong `conditions` |
 | `scenario-inspector.js` | `opp`, `open`, `sc`, `final` | `ev` là số thứ tự câu trong `requirement`, tính từ 0 |
 

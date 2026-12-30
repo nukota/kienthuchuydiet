@@ -3,13 +3,13 @@
 - **Người làm:** chưa ghi
 - **Thể loại:** gắn nhãn văn bản
 - **Giai đoạn kiểm thử:** Phân tích yêu cầu (`analysis`)
-- **Kỹ năng luyện:** tách requirement thành mục tiêu, đối tượng, hành vi, điều kiện, ràng buộc
+- **Kỹ năng luyện:** tách requirement thành mục tiêu, đối tượng, hành vi người dùng, hành vi hệ thống, điều kiện, ràng buộc
 
 Là ải 1 của hành trình, dùng cho mọi đề. Cách chơi lấy từ bước gắn nhãn của prototype v7, cố ý không thêm yếu tố game.
 
 ## Cách chơi
 
-Requirement hiện nguyên một đoạn văn. Người chơi chọn một trong 5 nhãn, rồi đánh dấu đoạn thuộc nhãn đó bằng một trong hai cách:
+Requirement hiện nguyên một đoạn văn. Người chơi chọn một trong 6 nhãn, rồi đánh dấu đoạn thuộc nhãn đó bằng một trong hai cách:
 
 - Kéo chuột qua đoạn.
 - Bấm từ đầu rồi bấm từ cuối. Đoạn một từ thì bấm từ đó hai lần. Dùng được trên điện thoại và bàn phím (`Tab`, `Enter`, `Esc` để hủy).
@@ -24,10 +24,12 @@ Bấm vào đoạn đã tô để đổi nhãn hoặc gỡ nhãn. Bấm "Kiểm 
 - **Qua khi:** đúng từ 70% số đoạn (`DATA.passRate`), tức 8/11.
 - **Thua khi:** không có.
 
-Màn kết quả chia hai cột:
+Màn kết quả:
 
-- **Trái:** requirement đã có đủ nhãn đúng, đánh dấu đoạn đúng, sai, thiếu, dư, xem theo đoạn văn hoặc từng câu. Bên dưới là bảng tổng hợp theo nhãn.
-- **Phải:** điểm, danh sách đoạn cần xem lại và nút làm lại. Mỗi đoạn một dòng, bấm vào thì mở lý do và requirement làm nổi đoạn đó, mỗi lúc chỉ mở một dòng. Khi đạt thì có thêm việc tiếp theo.
+- **Trên cùng:** số đoạn đúng, còn thiếu mấy đoạn để đạt, nút làm lại và nút về bản đồ.
+- **Trái:** requirement tô màu theo nhãn đúng. Khung đỏ liền là sai nhãn, khung đỏ đứt là bỏ sót, gạch chấm xám là gắn dư. Xem "Từng câu" thì có thêm tên nhãn. Bên dưới là số đoạn đúng của từng nhãn, bấm vào để mở các đoạn thuộc nhãn đó.
+- **Phải:** giải thích một đoạn: nhãn đã gắn và nhãn đúng, vì sao, và câu hỏi để lần sau nhận ra (`ask`). Mới vào thì mở đoạn sai đầu tiên, bấm vào đoạn khác hoặc "Câu sai trước", "Câu sai tiếp theo" để chuyển.
+
 Đáp án đúng được ghi lại cho các ải sau.
 
 ## Các màn
@@ -39,7 +41,7 @@ Màn kết quả chia hai cột:
 
 ## Dữ liệu và file
 
-- `data.js`: `passRate` và 5 nhãn (`labels`), dùng cho mọi đề.
+- `data.js`: `passRate` và 6 nhãn (`labels`: Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc), dùng cho mọi đề. `tip` là giải thích lúc gắn, `ask` là câu hỏi để nhận ra nhãn ở màn kết quả. Đổi tên nhãn thì đổi cả ở `topics/` và ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Trùm Review.
 - `topics/<đề>/topic.js`: requirement và đáp án gắn nhãn (`labels`). `topics/<đề>/gan-nhan.js`: `answers`, mỗi đoạn có `text` (tên gọn ghi lại cho các ải sau) và `why`. Xem `topics/README.md`.
 - `main.js`: luật chơi. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`: `marks` là nhãn của từng từ (`null` nếu chưa gắn), `done` là đã kiểm tra hay chưa.

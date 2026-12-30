@@ -28,7 +28,7 @@ const chu=t=>t.trim().split(/\s+/).length;
 // lời kỳ kèo chỉ theo số từ đã gạch, không mách đúng sai
 const KEO=['Bớt một ngàn hả? Ừ, được.','Hai ngàn luôn? Kỹ dữ ta!','Nữa hả? Cá tươi mà cậu!','Bốn ngàn rồi đó nghen!','Trời, bớt gì bớt dữ vậy!','Tui bán chớ tui cho đâu!','Lột da tui luôn đi cậu!','Nghe hết ra câu rồi đó!'];
 // Requirement chỉ tô màu theo nhãn, tên nhãn nằm ở chú thích bên dưới.
-const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
+const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
 function colored(text, labels = []) {
   let html = '', at = 0;
   labels.map(([, label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {

@@ -13,9 +13,9 @@ registerTopic({
     ['mt', 'Mục tiêu', 'trả tiền điện tại nhà mà không phải ra điểm thu'],
     ['ndv', 'Đối tượng', 'người dùng ví'],
     ['xt', 'Điều kiện', 'đã xác thực tài khoản'],
-    ['hv1', 'Hành vi', 'thanh toán hóa đơn điện bằng cách nhập mã khách hàng'],
+    ['hv1', 'Hành vi người dùng', 'thanh toán hóa đơn điện bằng cách nhập mã khách hàng'],
     ['mkh', 'Ràng buộc', 'gồm 13 ký tự'],
-    ['hv2', 'Hành vi', 'Hệ thống tra cứu và hiển thị'],
+    ['hv2', 'Hành vi hệ thống', 'Hệ thống tra cứu và hiển thị'],
     ['hd', 'Đối tượng', 'kỳ hóa đơn'],
     ['ct', 'Điều kiện', 'chưa thanh toán'],
     ['tb', 'Ràng buộc', 'toàn bộ số tiền của kỳ hóa đơn'],
@@ -36,11 +36,11 @@ registerTopic({
     text: 'Mã khách hàng có thể gồm cả chữ và số, và được lưu lại cho lần thanh toán sau. Khi có nhiều kỳ chưa thanh toán, hệ thống hiển thị tất cả. Người dùng phải trả kỳ cũ trước rồi mới trả được kỳ mới. Hóa đơn quá hạn vẫn thanh toán được. Thông báo thanh toán thành công được gửi qua SMS.',
     labels: [
       ['ks', 'Ràng buộc', 'Mã khách hàng có thể gồm cả chữ và số'],
-      ['hv3', 'Hành vi', 'được lưu lại cho lần thanh toán sau'],
-      ['hv4', 'Hành vi', 'Khi có nhiều kỳ chưa thanh toán, hệ thống hiển thị tất cả'],
+      ['hv3', 'Hành vi hệ thống', 'được lưu lại cho lần thanh toán sau'],
+      ['hv4', 'Hành vi hệ thống', 'Khi có nhiều kỳ chưa thanh toán, hệ thống hiển thị tất cả'],
       ['kc', 'Điều kiện', 'phải trả kỳ cũ trước rồi mới trả được kỳ mới'],
       ['qh', 'Ràng buộc', 'Hóa đơn quá hạn vẫn thanh toán được'],
-      ['hv5', 'Hành vi', 'Thông báo thanh toán thành công được gửi qua SMS']
+      ['hv5', 'Hành vi hệ thống', 'Thông báo thanh toán thành công được gửi qua SMS']
     ]
   },
   mindmap: {

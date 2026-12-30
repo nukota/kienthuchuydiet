@@ -9,7 +9,7 @@
 // road là đường đi vẽ trên bản đồ, gồm hai path SVG: [theo khung 1200x580 của map.svg, theo khung 100x1125 của map-tall.svg].
 // road của lộ trình là đường chính. road của minigame là nhánh rẽ, bắt đầu từ một điểm nằm trên đường chính.
 // spot là vị trí trên bản đồ: [% ngang, % dọc] theo map.svg và [% ngang, px dọc] theo map-tall.svg cho màn hình hẹp.
-// story là bối cảnh: title và intro ở đầu trang bản đồ, door là đích cuối đường, done hiện khi đủ chìa. Câu mở đầu riêng của đề (story trong topic.js) đứng trước intro.
+// story là bối cảnh: title và intro ở đầu trang bản đồ, done hiện khi đủ chìa, door là cánh cửa cuối đường. Chặng sau cửa chưa có nên cửa luôn đóng, title là chữ ghi dưới cửa. Câu mở đầu riêng của đề (story trong topic.js) đứng trước intro.
 // key: tên chìa khóa nhận được khi đạt ải chính đó (passed).
 // bridge (trong gates): thông báo trước khi vào ải, tùy người chơi đã chơi xong minigame bridge.game hay chưa.
 //   before: chưa chơi, có nút mời chơi. after: đã chơi, kèm các câu trả lời của BA/PO.
@@ -17,10 +17,10 @@
 window.ROUTE = {
   road: ['M-20 300C60 300 80 190 168 190S340 155 492 155 680 190 816 190 960 158 1092 158', 'M27 -10V70C27 150 20 210 27 290S20 430 27 510 34 845 27 965'],
   story: {
-    title: 'Mở khóa phòng test',
-    intro: 'Muốn vào phòng test thì phải biết cần test những gì. Đạt từ 70% mỗi ải để lấy đủ 3 chìa khóa mở cửa. Qua ải, bản đồ còn hé lộ minigame để luyện thêm, chơi hay không tùy bạn.',
-    done: 'Đủ 3 chìa khóa rồi, mời vào phòng test!',
-    door: { title: 'Phòng test', spot: [91, 24, 27, 965] }
+    title: 'Thu thập 3 chìa khóa',
+    intro: 'Hãy qua 3 ải để biết cần test những gì, mỗi ải đạt từ 70% là có một chìa khóa. Sau mỗi ải sẽ có thêm minigame để bạn luyện tập, không bắt buộc.',
+    done: 'Bạn đã có đủ 3 chìa khóa! Chặng tiếp theo sẽ sớm ra mắt.',
+    door: { title: 'Sắp ra mắt', spot: [91, 24, 27, 965] }
   },
   gates: [
     { game: 'gan-nhan', title: 'Gắn nhãn', skill: 'Phân tích requirement', key: 'Hiểu đề', spot: [14, 29, 27, 70] },

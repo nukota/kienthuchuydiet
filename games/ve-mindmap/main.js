@@ -31,7 +31,7 @@
   }
 
   /* ---------- Vẽ ---------- */
-  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
+  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
   let showLabels = true;
   // Requirement đầy đủ đã gắn nhãn: phần gốc từ ải 1 và phần bổ sung sau khi hỏi BA/PO. focus là id đoạn cần làm nổi.
   function paint(text, labels, focus) {
@@ -128,7 +128,7 @@
     const map = `<section class="board"><div class="root"><b>${level.title}</b><span>Mục tiêu: ${level.goal}</span></div><ul class="branches">${nodes}</ul></section>`;
     root.innerHTML = state.done ? viewResult(map) : `
       <div class="head"><h1>Vẽ mindmap</h1><span>${rest.length ? `Còn ${rest.length} thẻ chưa xếp` : 'Đã xếp hết'}</span><button class="btn" data-act="check" ${rest.length ? 'disabled' : ''}>Kiểm tra</button></div>
-      <header><p>Từ các đoạn đã gắn nhãn: <b>mục tiêu</b> nằm ở gốc, mỗi <b>đối tượng</b> là một nhánh. Việc của bạn là xếp các thẻ <b>hành vi</b>, <b>điều kiện</b> và <b>ràng buộc</b> vào đúng đối tượng mà nó nói tới.</p></header>
+      <header><p>Từ các đoạn đã gắn nhãn: <b>mục tiêu</b> nằm ở gốc, mỗi <b>đối tượng</b> là một nhánh. Việc của bạn là xếp các thẻ <b>hành vi người dùng</b>, <b>hành vi hệ thống</b>, <b>điều kiện</b> và <b>ràng buộc</b> vào đúng đối tượng mà nó nói tới.</p></header>
       ${labelled(picked)}
       <div class="cols">
         <aside class="card"><h2>Thẻ cần xếp (${rest.length})</h2>
