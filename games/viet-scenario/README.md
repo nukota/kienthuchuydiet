@@ -19,13 +19,13 @@ Mindmap nằm trong một khung nhìn:
 - **Mở một nhánh:** bấm vào nhánh hoặc tên nhánh phía trên khung. Khung phóng tới nhánh đó và hiện các điều kiện để chọn.
 - **Tự di chuyển:** kéo nền, nút − và +, hoặc Ctrl + lăn chuột. Trên màn hình cảm ứng, vuốt dọc vẫn cuộn trang cho tới khi bấm − hoặc +.
 
-Phía trên là requirement đã gắn nhãn, kế thừa từ ải 1, bấm để mở. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
+Phía trên là requirement đầy đủ đã gắn nhãn, giống ải 2, bấm để mở: chỉ tô màu, tên nhãn nằm ở chú thích bên dưới. Trong hành trình, thẻ nằm ở đúng đối tượng người chơi đã đặt ở ải Mindmap.
 
 ## Thắng, thua và tính điểm
 
-- **Điểm:** mỗi scenario trong bộ mẫu được viết đúng kết quả là 1 điểm, tối đa 10. Thẻ có mốc số (số dư, hạn mức ngày) cần đủ ba câu nhỏ hơn, bằng và lớn hơn.
+- **Điểm:** mỗi scenario trong bộ mẫu được viết đúng kết quả là 1 điểm, tối đa 13. Thẻ có mốc số (số dư, hạn mức ngày) cần đủ ba câu nhỏ hơn, bằng và lớn hơn.
 - **Câu ngoài bộ mẫu:** không cộng, không trừ, chỉ được nhận xét.
-- **Qua khi:** đủ từ 70% bộ mẫu (`DATA.passRate`), tức 7/10.
+- **Qua khi:** đủ từ 70% bộ mẫu (`DATA.passRate`), tức 10/13.
 - **Thua khi:** không có.
 
 Màn kết quả gom bộ mẫu theo đối tượng và thẻ trên mindmap, mỗi thẻ ghi đúng mấy câu. Có câu sai hoặc sót thì mặc định chỉ hiện các thẻ cần xem lại, mở sẵn kèm lý do. Thẻ đúng hết thì thu gọn, để danh sách không dài theo số scenario.
@@ -34,11 +34,11 @@ Màn kết quả gom bộ mẫu theo đối tượng và thẻ trên mindmap, m�
 
 | Màn | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Nạp tiền điện thoại: 10 scenario | Xong |
+| 1 | Nạp tiền điện thoại: 13 scenario | Xong |
 
 ## Dữ liệu và file
 
-- `data.js`: mỗi bài trong `levels` có `id` trùng id hành trình, `requirement`, `labels` (các đoạn đã gắn nhãn, giống ải 1), `goal`, `objects`, `behaviors` (gốc, nhánh và hành vi trên mindmap, giống ải 2), `actions`, `results`, `cards` (id trùng `games/gan-nhan/data.js`) và `conditions`. Ý nghĩa từng trường của điều kiện ghi ngay trong file.
+- `data.js`: mỗi bài trong `levels` có `id` trùng id hành trình, `requirement`, `labels` (các đoạn đã gắn nhãn, giống ải 1), `more` (phần bổ sung, giống ải 2), `goal`, `objects`, `behaviors` (gốc, nhánh và hành vi trên mindmap, giống ải 2), `actions`, `results`, `cards` (id trùng `games/ve-mindmap/data.js`) và `conditions`. Ý nghĩa từng trường của điều kiện ghi ngay trong file.
 - `id` của điều kiện cũng là id ghi bằng `SkillLab.note`. `games/cho-ca/data.js` dùng lại qua trường `ghi`.
 - `main.js`: luật chơi. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`: `list` là các câu đã viết (`action`, `result`, `cond`), `done` là đã kiểm tra hay chưa.

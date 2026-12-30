@@ -14,6 +14,17 @@ const veBa=m=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 120q0-
 const chu=t=>t.trim().split(/\s+/).length;
 // lời kỳ kèo chỉ theo số từ đã gạch, không mách đúng sai
 const KEO=['Bớt một ngàn hả? Ừ, được.','Hai ngàn luôn? Kỹ dữ ta!','Nữa hả? Cá tươi mà cậu!','Bốn ngàn rồi đó nghen!','Trời, bớt gì bớt dữ vậy!','Tui bán chớ tui cho đâu!','Lột da tui luôn đi cậu!','Nghe hết ra câu rồi đó!'];
+// Requirement chỉ tô màu theo nhãn, tên nhãn nằm ở chú thích bên dưới.
+const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
+function colored(text, labels = []) {
+  let html = '', at = 0;
+  labels.map(([label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+    html += esc(text.slice(at, s.from)) + `<span class="seg ${LABELS[s.label]}" title="${s.label}">${esc(s.quote)}</span>`;
+    at = s.from + s.quote.length;
+  });
+  return html + esc(text.slice(at));
+}
+const legend = (labels = []) => labels.length ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => labels.some(x => x[0] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
 /* Gọi: ChoCa.mount(el, sap, {luu, onSave(luu), onDone(kq)}) */
 const ChoCa={mount(el,sap,opt={}){
  let S,vi,cur,noi,mat,xong;
@@ -50,7 +61,7 @@ const ChoCa={mount(el,sap,opt={}){
     ${s.thach?`<p class="cau">${sap.ca[cur].tu.map((t,j)=>s.rm.has(j)?'':`<button data-th="${j}" class="${j===s.thach.j?'do':''}" aria-pressed="false">${esc(t[0])}</button>`).join('')}</p>
      <div class="thach"><h3>Cược với bà: câu này còn bớt được nữa không?</h3><div class="the_"><b>Còn, bấm vào từ muốn bỏ</b><span>Bỏ đúng: bớt thêm ${tien(sap.gia+sap.thach.dam)}</span><span class="rui">Bỏ sai nghĩa: trả đủ ${tien(g0)}</span><button class="b1" data-m="dam" ${s.thach.j==null?'disabled':''}>${s.thach.j==null?'Chưa chọn từ nào':`Bỏ luôn chữ “${esc(tuCua(cur,s.thach.j))}”`}</button></div><div class="the_"><b>Hết bớt được rồi</b><span>Đúng là hết: thưởng ${tien(sap.thach.khong)}</span><span class="rui">Còn mà không thấy: trả thêm ${tien(sap.thach.sai)}</span><button class="b1" data-m="khong">Cược là gọn hết rồi</button></div><button class="b2 khoi" data-m="khoi">Không cược, mua luôn ${tien(g)}</button></div>`:s.st?`${ketCon(cur)}${con()||(moHiem()&&!S[H_].st)?`<button class="b1" data-m="ke">${con()?'Xem con tiếp theo':'Xem cá hiếm'}</button>`:''}`:`<p class="cau">${sap.ca[cur].tu.map((t,j)=>`<button data-tu="${j}" aria-pressed="${s.rm.has(j)}">${esc(t[0])}</button>`).join(' ')}</p>
     <div class="nut"><button class="b1" data-m="tra" ${g>vi||y?'disabled':''}>${g>vi?'Chưa đủ tiền, gạch bớt đi':y?'Đổi cách nói đã':doi?'Trả '+tien(g):'Mua luôn '+tien(g)}</button>${s.rm.size?'<button class="b2" data-m="lai1">Trả lại hết từ</button>':''}${g>vi&&!la(cur)?'<button class="b3" data-m="bo">Hết tiền, bỏ con này</button>':''}<span class="kien" aria-label="Còn ${s.kien} lần">${s.kien>1?`Trả bậy <b>${s.kien}</b> lần là mất con này`:'<b>Trả bậy lần nữa là mất con này</b>'}</span></div>`}
-    <details class="req" open><summary>Requirement</summary><p>${esc(sap.req)}</p></details></section>
+    <details class="req" open><summary>Requirement</summary><p>${colored(sap.req,sap.labels)}</p>${legend(sap.labels)}</details></section>
    <aside class="gio"><div class="vi"><span>Ví còn</span><b>${tien(vi)}</b></div><h3>Giỏ cá <span>${gio.filter(i=>!la(i)).length}/${H_} con${S[H_].st==='mua'?' và cá hiếm':''}</span></h3>${gio.length?`<ol>${gio.map(i=>`<li>${veCa(i)}<span>${esc(cau(i))}</span><em>${tien(S[i].gia)}</em></li>`).join('')}</ol>`:'<p class="mo_">Tiền này không đủ mua hết theo giá bà nói. Phải kỳ kèo mới đủ, và còn dư để mua cá hiếm.</p>'}
     <button class="b1" data-m="ve" ${con()?'disabled':''}>${con()?`Còn ${con()} con trên sạp`:moHiem()&&!S[H_].st?'Về nhà, bỏ cá hiếm':'Xách giỏ về nhà'}</button></aside></div></div>`}
  function tra(){const s=S[cur],i=cur;

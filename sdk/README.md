@@ -27,6 +27,7 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 | `icon` | Không | Một emoji, hiện thay hình minh họa khi game chưa có hình hoặc hình bị lỗi |
 | `author` | Không | Người làm |
 | `how` | Không | Cách chơi, hiện ở trang mở đầu khi game là minigame trong hành trình. Xem bên dưới |
+| `guide` | Không | Thay cho `how`: trang mở đầu nêu mục tiêu học, vai trò, các bước, cảnh báo và thắng thua. Xem bên dưới |
 
 `how` là một mảng, mỗi phần tử là một bước. Chỉ `title` là bắt buộc:
 
@@ -36,6 +37,16 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 | `text` | Một, hai câu giải thích |
 | `sample` | Câu ví dụ: `{ words: [{ text, color, cut }], note }`. `cut: true` là chữ bị gạch, `note` là dòng nhỏ bên dưới |
 | `kinds` | Các loại cần phân biệt: `[{ name, text, color, ink }]`. `color` là màu nền của tên, `ink` là màu chữ, mặc định trắng |
+
+`guide` do `shell/opening/guide.js` vẽ, hiện có Cửa khẩu dùng:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `goal` | Chơi để học được gì, hiện trên cùng |
+| `role`, `task` | Người chơi đóng vai ai, và việc cần làm |
+| `steps` | Các bước chơi: `{ title, text, kinds }`. `kinds` giống `kinds` của `how` |
+| `warn` | Một câu cảnh báo nổi bật, không bắt buộc |
+| `win`, `lose` | Khi nào thắng, khi nào thua |
 
 ## Lệnh SDK
 
@@ -79,7 +90,7 @@ Hành trình khai báo ở `shell/journeys.js`. Khi mở game từ hành trình,
 - `lesson`: id của hành trình, ví dụ `'nap-tien'`. Game chọn bài có cùng id và chỉ chơi bài đó.
 - `notes`: mảng ghi chú của các ải trước, đã gộp theo `id`. Mảng có thể rỗng, game vẫn phải chơi được.
 
-Minigame khi có `lesson` thì vào thẳng ván, không hiện trang hướng dẫn riêng, vì cổng đã hiện `how` ở trang mở đầu. Mở riêng game thì vẫn tự hướng dẫn.
+Minigame khi có `lesson` thì vào thẳng ván, không hiện trang hướng dẫn riêng, vì cổng đã hiện `how` hoặc `guide` ở trang mở đầu. Mở riêng game thì vẫn tự hướng dẫn.
 
 Mỗi lượt gửi `finish` bằng điểm của chính lượt đó, không gửi điểm cộng dồn, để trang Tiến độ so được các lần làm.
 

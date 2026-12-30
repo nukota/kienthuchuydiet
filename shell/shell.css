@@ -35,7 +35,26 @@ p{margin:0}
 /* Bản đồ các ải: đường uốn ngang theo map.svg, màn hình hẹp thì uốn dọc theo map-tall.svg. */
 .journey{display:grid;gap:14px}
 .journey-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.map{position:relative;overflow:hidden;list-style:none;height:1125px;margin:0;padding:0;background:url(map/map-tall.svg) center/100% 100%;border-radius:20px}
+.map{position:relative;overflow:hidden;height:1125px;background:url(map/map-tall.svg) center/100% 100%;border-radius:20px}
+.stops{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+/* Đường đi do shell.js vẽ, để nhánh tới minigame chỉ có khi minigame đã hé lộ. */
+.road{position:absolute;inset:0;width:100%;height:100%}.road.wide{display:none}
+.road path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.road .edge{stroke:var(--ink);stroke-width:28px}.road .edge.main{stroke-width:33px}
+.road .fill{stroke:#FFE27A;stroke-width:19px}.road .fill.main{stroke-width:24px}
+.road .dash{stroke:#fff;stroke-width:3px;stroke-dasharray:10 13}.road .dash.main{stroke-width:4px;stroke-dasharray:14 16}
+/* Hé lộ minigame (shell/reveal.js): trời tối lại, đốm sáng chạy từ ải vừa đạt và vẽ ra con đường, mây tụ rồi bung ra thẻ minigame. */
+.map::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 12% 9%,#fff 0 2px,transparent 3px),radial-gradient(circle at 31% 5%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 52% 11%,#fff 0 2px,transparent 3px),radial-gradient(circle at 76% 6%,#fff 0 2px,transparent 3px),radial-gradient(circle at 95% 10%,#fff 0 1.5px,transparent 2.5px),linear-gradient(#141B45E6,#1B2F5ACC 55%,#17404FB8)}
+.map.dusk::before{opacity:1}
+.stop.veiled{visibility:hidden}
+.fx{position:absolute;inset:0;pointer-events:none}.fx i{position:absolute;display:block}
+.fx .comet{width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--c),0 0 26px 12px var(--c),0 0 70px 34px color-mix(in srgb,var(--c) 45%,transparent)}
+.fx .spark{width:14px;height:14px;margin:-7px;background:var(--c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.fx .cloud{filter:drop-shadow(2.5px 0 var(--ink)) drop-shadow(-2.5px 0 var(--ink)) drop-shadow(0 2.5px var(--ink)) drop-shadow(0 -2.5px var(--ink))}
+.fx .puff{border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff 55%,#E1ECFB)}
+.fx .ring{width:120px;height:120px;margin:-60px;border:8px solid var(--c);border-radius:50%}
+.fx .bit{width:10px;height:14px;margin:-7px -5px;border:1.5px solid var(--ink);border-radius:2px;background:var(--c)}
+.new{position:absolute;z-index:1;top:-12px;right:calc(50% - 74px);padding:2px 10px;border:2px solid var(--ink);border-radius:99px;background:#FF6F91;color:var(--ink);font-size:13px;font-weight:700;transform:rotate(8deg)}
 .stop{position:absolute;left:var(--nx);top:var(--ny);width:min(164px,46%);transform:translate(-50%,-52px)}
 .stop>*{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);text-align:center;text-decoration:none}
 .stop img{flex:none;width:84px;height:84px;transition:transform .15s}
@@ -62,6 +81,7 @@ p{margin:0}
 .here::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
 @media (min-width:760px){
   .map{height:580px;background-image:url(map/map.svg)}
+  .road.wide{display:block}.road.tall{display:none}
   .stop{left:clamp(78px,var(--x),calc(100% - 78px));top:var(--y);width:clamp(134px,17.5%,170px);transform:translate(-50%,-62px)}
   .stop>*>img{width:96px;height:96px}
   .here{top:-28px}
@@ -133,6 +153,26 @@ a.step:hover{background:#2A3568}
 .step[aria-current] b{background:#fff;color:var(--ink)}
 .extra{gap:6px;padding:0 6px;border-bottom-width:1px;color:var(--game,#C9D3EC);font-size:13px}.extra b{border:2px dashed #7F8DC0;background:none;font-size:12px}.extra .seen{border-style:solid;border-color:var(--game,#C9D3EC)}
 .extra[aria-current]{padding-right:10px}.extra[aria-current] b{border-color:var(--game,#C9D3EC);background:none}
+/* Minigame vừa hé lộ (revealSteps trong shell/reveal.js): .pending chờ tới lượt bật ra, .fresh bật ra, to hơn và có nền theo màu của game tới khi rời trang. */
+.play{position:relative;overflow:hidden}.play>.fx{z-index:3;overflow:hidden}
+.stage::after{content:'';position:absolute;inset:0;background:#0D1233;opacity:0;pointer-events:none;transition:opacity .45s}
+.bar>*,.step{transition:opacity .45s}
+.spot .stage::after{opacity:.66}.spot .bar>:not(.steps),.spot .step:not(.fresh){opacity:.28}
+.pending{max-width:0;padding:0;opacity:0;overflow:hidden;visibility:hidden}
+.fresh{border-bottom-width:4px;background:color-mix(in srgb,var(--game,#fff) 26%,transparent);animation:step-in .5s cubic-bezier(.2,.8,.3,1),step-glow 1.2s ease-in-out .5s 6}
+.fresh b{width:32px;height:32px;border:2px solid var(--game,#fff);background:var(--ink);font-size:17px;animation:step-pop .8s ease-out,step-hop 1.2s ease-in-out .9s 6}
+@keyframes step-in{from{max-width:0;padding-left:0;padding-right:0;opacity:0}to{max-width:200px}}
+@keyframes step-glow{50%{background:color-mix(in srgb,var(--game,#fff) 60%,transparent);box-shadow:0 0 22px 4px var(--game,#fff)}}
+@keyframes step-pop{from{transform:scale(0) rotate(-180deg)}55%{transform:scale(1.6) rotate(12deg)}75%{transform:scale(.9)}}
+@keyframes step-hop{30%{transform:translateY(-4px) rotate(-8deg)}60%{transform:none}}
+.callout{position:absolute;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:max-content;max-width:min(320px,calc(100% - 20px));padding:8px 12px 12px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 10px 30px #0D123366;animation:callout-in .5s cubic-bezier(.3,1.6,.5,1),callout-nod 1.2s ease-in-out .6s 4}
+.callout::before{content:'';position:absolute;left:var(--tip);bottom:100%;margin-left:-12px;border:12px solid transparent;border-top:0;border-bottom-color:#fff}
+.callout strong{flex:1;font-family:var(--head);font-weight:400;white-space:nowrap}
+.callout button{width:44px;height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--mut);font:inherit;cursor:pointer}
+.callout a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--c);color:var(--ink);font-weight:700;text-decoration:none}
+@keyframes callout-in{from{transform:translateY(-14px) scale(.5);opacity:0}}
+@keyframes callout-nod{50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.fresh,.fresh b,.callout{animation:none}.bar>*,.step,.stage::after{transition:none}}
 /* Màn hình vừa: đủ chỗ cho tên minigame, trừ lúc thanh đang hiện thông báo kết quả. */
 @media (max-width:1439px){.bar:has(.note:not(:empty)) .extra:not([aria-current])>span{display:none}}
 @media (max-width:1199px){.extra:not([aria-current])>span{display:none}}
@@ -177,6 +217,13 @@ a.step:hover{background:#2A3568}
 /* Điện thoại xoay ngang: ẩn nhãn, bớt phần đứng yên để còn chỗ đọc. */
 @media (max-height:480px){.opening.fit .opening-tag{display:none}.opening.fit .opening-head{padding-top:8px}.opening.fit h1{font-size:22px}.opening.fit .opening-acts{padding-top:8px;padding-bottom:8px}.opening.fit .play-now{min-height:44px}}
 .note{margin-left:auto;font-size:14px}
+/* Thông báo trước khi vào ải, nội dung ở bridge trong shell/journeys.js */
+.bridge{flex:1;display:flex;min-width:0;overflow:auto;padding:20px clamp(16px,6vw,110px);background:#EFA978 right center/cover}
+.bridge-card{width:min(100%,600px);margin:auto 0;padding:24px 28px;border:3px solid var(--ink);border-radius:20px;background:#fff;font-size:17px}
+.bridge h1{margin:0 0 8px;font-size:26px}.bridge p{margin:0 0 14px}.bridge .muted{font-size:15px}
+.bridge dl{margin:0 0 16px;font-size:15px}.bridge dl div{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+.bridge dt{color:var(--mut)}.bridge dd{margin:0;font-weight:700}.bridge-acts{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:600px){.bridge{padding:12px}.bridge-card{margin:auto;padding:18px}.bridge h1{font-size:22px}.bridge dl div{grid-template-columns:1fr;gap:0}}
 .stage{position:relative;flex:1;display:flex;min-height:0}
 .stage iframe{flex:1;min-width:0;height:100%;border:0;background:#fff}
 

@@ -6,19 +6,23 @@ registerGame({
   kind: 'Nhập vai',
   cover: 'assets/cover.svg',
   icon: '🛂',
-  how: [
-    { title: 'Suy ra quốc tịch của từng người',
-      text: 'Mỗi người tị nạn mang một mệnh đề về requirement. Loại thông tin của mệnh đề chính là quốc tịch của họ, hồ sơ không ghi sẵn.',
-      kinds: [
-        { name: 'Nói rõ', color: '#2459C4', text: 'Chỉ ra được câu trong requirement viết điều này.' },
-        { name: 'Ngầm hiểu', color: '#6B3FA8', text: 'Requirement không viết, nhưng ai đọc cũng hiểu như nhau. Làm khác đi là sai.' },
-        { name: 'Chưa rõ', color: '#F2933A', ink: '#1D2B33', text: 'Requirement không viết, và có nhiều cách làm hợp lý. Phải hỏi lại BA/PO.' }
-      ] },
-    { title: 'Đóng dấu theo chỉ định',
-      text: 'Duyệt người đúng quốc tịch đang được cho phép, từ chối những người còn lại. Cứ 6 người thì có chỉ định mới.' },
-    { title: 'Đừng để khủng bố lọt vào thành phố',
-      text: 'Người bị duyệt nhầm là khủng bố trà trộn. Đủ 4 người thì thành phố bị đánh bom và ván kết thúc.' },
-    { title: 'Đạt 13/18 điểm là qua bài',
-      text: 'Mỗi quyết định đúng được 1 điểm. Không giới hạn thời gian.' }
-  ]
+  // Trang hướng dẫn riêng ở trang mở đầu của cổng, xem mục guide trong sdk/README.md. Đổi luật thì sửa cả ở đây.
+  guide: {
+    goal: 'Phân biệt được điều requirement nói rõ, ngầm hiểu và chưa rõ, để kịp hỏi lại BA/PO thay vì viết scenario theo suy đoán.',
+    role: 'Bạn là sĩ quan cửa khẩu',
+    task: 'Mỗi người khai một điều về requirement. Loại của điều đó là quốc tịch của họ.',
+    steps: [
+      { title: 'Xem chỉ định', text: 'Quốc tịch nào đang được vào. Cứ 6 người thì đổi một lần.' },
+      { title: 'Đọc lời khai, đoán quốc tịch',
+        kinds: [
+          { name: 'Nói rõ', color: '#2459C4', text: 'Có viết trong requirement' },
+          { name: 'Ngầm hiểu', color: '#6B3FA8', text: 'Không viết, nhưng ai cũng hiểu như nhau' },
+          { name: 'Chưa rõ', color: '#F2933A', ink: '#1D2B33', text: 'Không viết, có nhiều cách làm, phải hỏi BA/PO' }
+        ] },
+      { title: 'Đóng dấu', text: 'Đúng quốc tịch thì Duyệt, còn lại thì Từ chối.' }
+    ],
+    warn: 'Người bạn cho nhập cư sai có thể là khủng bố!!!!',
+    win: 'Quyết định đúng từ 13/18 người',
+    lose: 'Duyệt nhầm 4 người, bom nổ'
+  }
 });

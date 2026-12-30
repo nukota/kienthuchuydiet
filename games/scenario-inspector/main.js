@@ -73,6 +73,17 @@ function afterList(c, n, title, sub) {
     return `<div class="ai ${drop ? 'dropped' : ''}"><span class="an">${k + 1}</span><div>${sent(x.A, cc, rr, 'ac')}${tag}</div></div>`;
   }).join('')}</div>`;
 }
+// Requirement chỉ tô màu theo nhãn, tên nhãn nằm ở chú thích bên dưới.
+const LABELS = {'Mục tiêu': 'goal', 'Đối tượng': 'target', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule'};
+function colored(text, labels = []) {
+  let html = '', at = 0;
+  labels.map(([label, quote]) => ({label, quote, from: text.indexOf(quote)})).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+    html += esc(text.slice(at, s.from)) + `<span class="seg ${LABELS[s.label]}" title="${s.label}">${esc(s.quote)}</span>`;
+    at = s.from + s.quote.length;
+  });
+  return html + esc(text.slice(at));
+}
+const legend = (labels = []) => labels.length ? `<ul class="legend" aria-label="Chú thích màu">${Object.keys(LABELS).filter(l => labels.some(x => x[0] === l)).map(l => `<li class="${LABELS[l]}">${l}</li>`).join('')}</ul>` : '';
 function vPlay(anim) {
   const c = C(), o = c.opp, fin = S.i >= c.sc.length;
   const prog = c.sc.map((_, k) => `<i class="${S.log[k] ? (S.log[k].ok ? 'y' : 'n') : k === S.i ? 'on' : ''}"></i>`).join('') + `<i class="${S.log[c.sc.length] ? (S.log[c.sc.length].ok ? 'y' : 'n') : fin ? 'on' : ''}"></i>`;
@@ -93,7 +104,7 @@ function vPlay(anim) {
     ? `<span class="ask">Câu chốt: chọn TẤT CẢ rule chưa có scenario nào kiểm tra</span><span class="sm mut">Phải chọn đúng và đủ. Thiếu một câu hoặc chọn thừa một câu đều tính là sai, mất 1 tim.</span><div class="opts">${c.final.opts.map((t, k) => `<button class="opt ${S.sel.includes(k) ? 'on' : ''}" data-act="sel" data-v="${k}"><span class="cb" aria-hidden="true"></span><span><strong>${esc(t)}</strong></span></button>`).join('')}</div><button class="big object" data-act="fin" data-v="-1" ${S.sel.length ? '' : 'disabled'}>CHỐT: PHẢN ĐỐI!</button>`
     : `<span class="ask">Câu chốt: độ phủ</span><div class="opts">${c.final.opts.map((t, k) => `<button class="opt" data-act="fin" data-v="${k}"><span><strong>${esc(t)}</strong></span></button>`).join('')}</div>`;
   else if (S.phase === 'fb') ctl = `<div class="fb ${S.fb.ok ? 'ok' : 'no'}">${titleHtml(S.fb.title)}${S.fb.i != null && S.fb.i < c.sc.length ? whyBlock(c, S.fb.i) : S.fb.why}</div><button class="btn" data-act="next">${S.hearts === 0 ? 'Kết thúc phiên' : fin && S.log[c.sc.length] ? 'Kết thúc phiên' : 'Tiếp →'}</button>`;
-  const req = `<section class="req ${S.reqOpen ? 'open' : ''}"><button class="rh" data-act="req" aria-expanded="${S.reqOpen}"><span class="lb">Requirement · ${esc(c.title)}</span><span class="cv"><span class="hint">${S.reqOpen ? 'Thu gọn' : 'Xem'}</span><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>${S.reqOpen ? `<ol>${c.req.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : ''}</section>`;
+  const req = `<section class="req ${S.reqOpen ? 'open' : ''}"><button class="rh" data-act="req" aria-expanded="${S.reqOpen}"><span class="lb">Requirement · ${esc(c.title)}</span><span class="cv"><span class="hint">${S.reqOpen ? 'Thu gọn' : 'Xem'}</span><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>${S.reqOpen ? `<ol>${c.req.map(r => `<li>${colored(r, c.labels)}</li>`).join('')}</ol>${legend(c.labels)}` : ''}</section>`;
   // Câu chốt: bộ scenario bên trái, câu hỏi bên phải đứng yên khi cuộn, để đối chiếu từng rule.
   if (S.phase === 'final') return `<main class="play fin"><div class="prog">${prog}</div><div class="colL">${room}${afterList(c)}${req}</div><div class="colR"><div class="ctl">${ctl}</div></div></main>`;
   return `<main class="play"><div class="prog">${prog}</div><div class="colL">${room}<div class="ctl">${ctl}</div></div><div class="colR">${req}${afterList(c, S.phase === 'fb' ? S.i + 1 : S.i, 'Các scenario đã review', `(${S.phase === 'fb' ? S.i + 1 : S.i}/${c.sc.length}, đã sửa theo đáp án)`)}</div></main>`;
