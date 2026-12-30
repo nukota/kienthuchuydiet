@@ -74,8 +74,8 @@ const ChoCa={mount(el,sap,opt={}){
  const isShortest=i=>!longer(i);
  function verdict(i,extra){if(extra.size)return`<p class="verdict extra"><b>Thừa ${extra.size} từ:</b> <em>${quoted(i,extra)}</em>. Bỏ đi thì <strong>bớt thêm ${tien(extra.size*gt(i))}</strong>.</p>`;
   return isShortest(i)?'<p class="verdict ok">Không thừa, không thiếu từ nào.</p>':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì <strong>ngắn hơn ${longer(i)} từ</strong>.</p>`}
- function attempt(i,[,reply,rm],n){const s=S[i],lack=thieu_(i,rm),raise=sap.ca[i].phu??sap.phu,end=s.st==='mat'&&!s.kien&&n===s.loi.length-1?'nên không bán nữa':raise?`nên tăng ${tien(raise)}`:'';
-  return `<li><p>${sentence(i,rm,{lack})}</p><p class="verdict lack">${lack.size?`Thiếu ${lack.size} từ: ${quoted(i,lack)}.`:'Câu chưa đủ nghĩa.'} Bà không hiểu${end?' '+end:''}.</p><p class="reply">Bà nói: “${esc(reply)}”</p></li>`}
+ function attempt(i,[,reply,rm],n){const s=S[i],lack=thieu_(i,rm),raise=sap.ca[i].phu??sap.phu,end=s.st==='mat'&&!s.kien&&n===s.loi.length-1?'nên <strong>không bán nữa</strong>':raise?`nên <strong>tăng ${tien(raise)}</strong>`:'';
+  return `<li><p>${sentence(i,rm,{lack})}</p><p class="verdict lack">${lack.size?`<b>Thiếu ${lack.size} từ:</b> <em>${quoted(i,lack)}</em>.`:'<b>Câu chưa đủ nghĩa.</b>'} Bà không hiểu${end?' '+end:''}.</p><p class="reply">Bà nói: “${esc(reply)}”</p></li>`}
  const betText=q=>q.dam?`Bạn bỏ thêm “${esc(q.chu)}”, ${q.loi?'thua: '+esc(q.loi):'thắng, vẫn đủ nghĩa.'}`:q.con.length?`Bạn nói hết bớt được, mà còn “${esc(q.con.join('”, “'))}” bỏ được.`:'Bạn nói hết bớt được, thắng.';
  // Phiếu cá: kết quả của một con, dùng ở bảng Đã mua (title là tên bảng) và màn tổng kết. Ở màn tổng kết trên điện thoại thì gập phần chi tiết cho ngắn.
  function slip(i,title=''){const s=S[i],bought=s.st==='mua',extra=spare(i),saved=goc(i)-s.gia,best=bought&&isShortest(i),
