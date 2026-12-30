@@ -3,6 +3,7 @@
 // mini: true là minigame, không chặn ải nào. Đặt ngay sau ải mà nó luyện thêm.
 // intro (trong gates): đoạn giới thiệu ở trang mở đầu của minigame, nói nó luyện gì và vì sao đáng chơi, viết liền mạch, không đặt câu hỏi.
 // Cách chơi ở cùng trang đó lấy từ trường how trong game.js của game. Tranh nền là shell/opening/<game>.svg.
+// fit: true thì ở trang mở đầu chỉ phần cách chơi cuộn, tên game và hàng nút đứng yên. Không ghi thì cả thẻ cuộn.
 // color: màu của minigame trên thanh lộ trình, lấy theo tranh của game. Chọn màu sáng để đọc được trên nền xanh đậm.
 // after: ải chính phải đạt thì minigame mới mở. Không ghi thì minigame mở từ đầu.
 // spot là vị trí trên bản đồ: [% ngang, % dọc] theo map.svg và [% ngang, px dọc] theo map-tall.svg cho màn hình hẹp.
@@ -26,10 +27,10 @@ window.JOURNEYS = [
       { game: 've-mindmap', title: 'Mindmap', skill: 'Hệ thống hóa nghiệp vụ', key: 'Sắp xếp', spot: [41, 23, 27, 290] },
       { game: 'viet-scenario', title: 'Viết scenario', skill: 'Viết test scenario', key: 'Kịch bản', spot: [68, 29, 27, 510] },
       { game: 'cho-ca', mini: true, after: 'viet-scenario', title: 'Chợ cá', skill: 'Rút gọn scenario',
-        color: '#7FE0DA',
+        color: '#7FE0DA', fit: true,
         intro: 'Câu scenario dài dòng thì người đọc dễ hiểu sai, mà cắt quá tay lại mất luôn điều cần kiểm tra. Ở chợ cá, bỏ được một từ thừa là bớt được một ngàn, nên bạn sẽ quen tay gọt câu thật gọn mà vẫn giữ đủ hành động, kết quả và điều kiện.', spot: [69, 71, 75, 735] },
       { game: 'scenario-inspector', mini: true, title: 'Trùm Review', skill: 'Review scenario',
-        color: '#FFD25E',
+        color: '#FFD25E', fit: true,
         intro: 'Viết xong một bộ scenario chưa chắc nó đã đúng và đủ. Ở đây bạn ngồi ghế người review, vạch ra chỗ trùng lặp, thiếu điều kiện, sai nghiệp vụ hay nằm ngoài requirement trước khi đem đi test. Luyện được con mắt này, bạn cũng tự bắt được lỗi trong bộ scenario của chính mình.', spot: [90, 71, 75, 965] }
     ]
   }
