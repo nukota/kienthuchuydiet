@@ -60,7 +60,7 @@ Màn tổng kết nói rõ đã từ chối nhầm bao nhiêu người, rồi li
   - `requirement`: mỗi phần tử là một đoạn văn.
   - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần đúng 6 mệnh đề (bằng `perOrder`).
   - `about` (không bắt buộc): `id` của ý trong `games/gan-nhan/data.js` mà mệnh đề nói tới, để gắn mệnh đề vào ý đó.
-- Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `viewIntro` trong `main.js`.
+- Cách chơi ở trang mở đầu của cổng nằm trong `guide` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `viewIntro` trong `main.js`.
 - `main.js`: luật chơi, bàn làm việc và tổng kết. `scene.js`: cảnh cửa khẩu, người và thành phố, vẽ bằng SVG. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64. `assets/cover.svg`: hình trên thẻ game.
 - Trạng thái lưu bằng `SkillLab.save`:
   - `level`: thứ tự bài đang mở, tính từ 0. `screen`: `intro`, `play` hoặc `result`.
