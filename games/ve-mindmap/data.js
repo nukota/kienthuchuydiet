@@ -38,7 +38,7 @@ const DATA = {
       objects: [
         { id: 'ndv', name: 'Người dùng ví' },
         { id: 'sdd', name: 'Số di động được nạp' },
-        { id: 'gd', name: 'Giao dịch nạp tiền', main: true }
+        { id: 'gd', name: 'Giao dịch nạp tiền' }
       ],
       // object là đáp án chính, also là các đối tượng khác cũng được tính đúng.
       cards: [

@@ -44,12 +44,12 @@
   root.addEventListener('toggle', ev => { if (ev.target.matches('[data-labels]')) showLabels = ev.target.open; }, true);
 
   const homes = c => [c.object, ...(c.also || [])].map(nameOf);
-  // Lúc xếp, thẻ mang màu của nhãn. Khi đã chấm, màu chỉ còn nói đúng hay sai.
+  // Lúc xếp, thẻ mang màu của nhãn. Khi đã chấm, màu chỉ còn nói đúng hay sai, lý do hiện khi rê chuột, bấm hoặc Tab vào thẻ.
   function chip(c) {
     if (!state.done) return `<li class="chip ${LABELS[c.label]}"><div><span><small>${c.label}</small>${c.text}</span><button class="x" data-act="back" data-id="${c.id}" aria-label="Lấy lại thẻ ${c.text}">✕</button></div></li>`;
     const wrong = !fits(c, state.places[c.id]);
     const note = !wrong ? '' : showKey ? `<p>Chuyển từ ${nameOf(state.places[c.id])}</p>` : `<p>Sai → ${homes(c).join(' hoặc ')}</p>`;
-    return `<li class="chip mark ${!wrong ? 'right' : showKey ? 'moved' : 'bad'}" data-card="${c.id}"><div><span><small>${c.label}</small>${c.text}</span><b aria-hidden="true">${wrong && !showKey ? '✗' : '✓'}</b></div>${note}</li>`;
+    return `<li class="chip mark ${!wrong ? 'right' : showKey ? 'moved' : 'bad'}" data-card="${c.id}" tabindex="0" aria-describedby="why-${c.id}"><div><span><small>${c.label}</small>${c.text}</span><b aria-hidden="true">${wrong && !showKey ? '✗' : '✓'}</b></div>${note}<p hidden id="why-${c.id}">${c.why}</p></li>`;
   }
 
   // Đổi giữa bài của người chơi và mindmap đúng: thẻ trượt từ chỗ cũ sang chỗ mới, thẻ sai nằm trên cùng để dễ theo dõi.
@@ -68,12 +68,52 @@
     });
   }
 
+  /* ---------- Ghi chú lý do ---------- */
+  // Một ô ghi chú dùng chung: đi theo con trỏ, hoặc nằm ở góc thẻ khi chạm hay Tab. Sát mép thì lật sang phía còn chỗ.
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('aria-hidden', 'true');   // trình đọc màn hình đã đọc lý do qua aria-describedby của thẻ
+  tip.innerHTML = '<div><p></p></div>';
+  document.body.append(tip);
+  let tipCard = null, lastInput = '';
+  function hideTip() { tipCard = null; tip.classList.remove('on'); }
+  function showTip(el, x, y, above) {
+    const isNew = tipCard !== el;
+    if (isNew) tip.querySelector('p').textContent = card(el.dataset.card).why;
+    const w = tip.offsetWidth, hgt = tip.offsetHeight, gap = 14;
+    const left = x + gap + w > innerWidth - 8, up = (above || y + gap + hgt > innerHeight - 8) && y - gap - hgt > 0;
+    // Vừa hiện thì đặt thẳng vào chỗ, đang hiện thì trượt theo.
+    tip.classList.toggle('jump', !tip.classList.contains('on'));
+    tip.style.translate = `${Math.max(8, left ? x - gap - w : x + gap)}px ${up ? y - gap - hgt : y + gap}px`;
+    if (isNew) { tip.classList.remove('on'); tip.getBoundingClientRect(); }
+    tip.classList.add('on'); tipCard = el;
+  }
+  // Ghi chú nằm ở góc dưới của thẻ, hết chỗ thì lên góc trên, để không che tên thẻ.
+  function atCard(el) {
+    const r = el.getBoundingClientRect();
+    tip.querySelector('p').textContent = card(el.dataset.card).why;
+    const above = r.bottom + tip.offsetHeight > innerHeight;
+    showTip(el, r.left + r.width * 0.6, above ? r.top + 14 : r.bottom - 22, above);
+  }
+  root.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse') return;
+    const el = ev.target.closest('[data-card]');
+    if (el) showTip(el, ev.clientX, ev.clientY); else hideTip();
+  });
+  root.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hideTip(); });
+  addEventListener('pointerdown', ev => { lastInput = ev.pointerType; }, true);
+  addEventListener('keydown', ev => { lastInput = 'key'; if (ev.key === 'Escape') hideTip(); }, true);
+  root.addEventListener('focusin', ev => { if (lastInput !== 'mouse' && ev.target.matches('[data-card]')) atCard(ev.target); });
+  root.addEventListener('focusout', hideTip);
+  addEventListener('scroll', () => { if (!tipCard) return; if (tipCard === document.activeElement && lastInput !== 'mouse') atCard(tipCard); else hideTip(); }, { passive: true });
+
   function render() {
+    hideTip();
     const rest = waiting();
     const nodes = level.objects.map(o => {
       const inside = level.cards.filter(c => (state.done && showKey ? homeOf(c) : state.places[c.id]) === o.id);
       return `<li><section class="node ${picked ? 'target' : ''}" data-drop="${o.id}">
-        <header><h2>${o.name}</h2><span>${o.main ? 'Đối tượng chính' : 'Đối tượng phụ'}</span></header>
+        <header><h2>${o.name}</h2></header>
         <ul class="chips">${inside.map(c => chip(c)).join('')}</ul>
         ${picked ? `<button class="btn line" data-act="place" data-id="${o.id}">Đặt vào đây</button>` : inside.length ? '' : `<p class="empty">${state.done ? 'Không có thẻ nào' : 'Chưa xếp thẻ nào vào đây'}</p>`}
       </section></li>`;
@@ -97,17 +137,9 @@
       <header class="score ${n >= all * DATA.passRate ? 'good' : ''}"><div><h1>Đúng ${n}/${all} thẻ</h1><p>${n === all ? 'Mindmap của bạn khớp với đáp án.' : 'Bấm "Xem mindmap đúng" để thấy các thẻ sai chuyển về đâu.'} ${n >= all * DATA.passRate ? `Ải Viết scenario sẽ dùng mindmap này.` : `Cần đúng ít nhất ${Math.ceil(all * DATA.passRate)} thẻ để lấy chìa khóa.`}</p></div>
         <div class="row"><button class="btn line" data-act="restart">Làm lại từ đầu</button><button class="btn" data-act="exit">Về bản đồ</button></div></header>
       <div class="view"><h2>${showKey ? 'Mindmap đúng' : 'Mindmap của bạn'}</h2><ul class="key"><li class="right">✓ ${showKey ? 'Bạn đã xếp đúng' : 'Đúng'}</li>${n < all ? showKey ? '<li class="moved">✓ Thẻ sai đã chuyển về đúng chỗ</li>' : '<li class="bad">✗ Sai chỗ</li>' : ''}</ul>
-        ${n < all ? `<button class="btn" data-act="flip">${showKey ? 'Xem lại bài của bạn' : 'Xem mindmap đúng'}</button>` : ''}</div>
+        ${n < all ? `<button class="btn" data-act="flip">${showKey ? 'Xem lại bài của bạn' : 'Xem mindmap đúng'}</button>` : ''}<p class="hint">Rê chuột hoặc bấm vào thẻ để xem lý do.</p></div>
       ${map}
-      ${explain()}
       ${labelled()}`;
-  }
-  // Giải thích nằm dưới mindmap: thẻ sai hiện sẵn, thẻ đúng thu gọn.
-  function explain() {
-    const good = level.cards.filter(c => fits(c, state.places[c.id])), bad = level.cards.filter(c => !good.includes(c));
-    const list = cards => `<ul class="whys">${cards.map(c => `<li><b>${c.text}</b><span>${good.includes(c) ? nameOf(state.places[c.id]) : `<s>${nameOf(state.places[c.id])}</s> → <strong>${homes(c).join(' hoặc ')}</strong>`}</span><p>${c.why}</p></li>`).join('')}</ul>`;
-    return `<section class="card">${bad.length ? `<h2>Vì sao ${bad.length} thẻ này sai chỗ</h2>${list(bad)}` : ''}
-      ${good.length ? `<details><summary>Lý do của ${good.length} thẻ đúng</summary>${list(good)}</details>` : ''}</section>`;
   }
 
   /* ---------- Luật ---------- */
