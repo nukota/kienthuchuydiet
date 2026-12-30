@@ -153,7 +153,7 @@ a.step:hover{background:#2A3568}
 .step[aria-current] b{background:#fff;color:var(--ink)}
 .extra{gap:6px;padding:0 6px;border-bottom-width:1px;color:var(--game,#C9D3EC);font-size:13px}.extra b{border:2px dashed #7F8DC0;background:none;font-size:12px}.extra .seen{border-style:solid;border-color:var(--game,#C9D3EC)}
 .extra[aria-current]{padding-right:10px}.extra[aria-current] b{border-color:var(--game,#C9D3EC);background:none}
-/* Minigame vừa hé lộ (revealSteps trong shell/reveal.js): .pending chờ đốm sáng bay tới, .fresh bật ra, to hơn và có nền theo màu của game tới khi rời trang. */
+/* Minigame vừa hé lộ (revealSteps trong shell/reveal.js): .pending chờ tới lượt bật ra, .fresh bật ra, to hơn và có nền theo màu của game tới khi rời trang. */
 .play{position:relative;overflow:hidden}.play>.fx{z-index:3;overflow:hidden}
 .stage::after{content:'';position:absolute;inset:0;background:#0D1233;opacity:0;pointer-events:none;transition:opacity .45s}
 .bar>*,.step{transition:opacity .45s}

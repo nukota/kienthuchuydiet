@@ -165,11 +165,11 @@
     }
   }
 
-  // Hé lộ minigame trên thanh lộ trình: game và các mốc khác tối đi, đốm sáng bay từ giữa màn hình lên đúng chỗ của mốc mới,
-  // mốc bật ra và một bảng nhỏ chỉ vào nó. play là khung chơi, items là [{ key, title, icon, url, color }].
+  // Hé lộ minigame trên thanh lộ trình: game và các mốc khác tối đi, mốc mới bật ra ngay trên thanh
+  // và một bảng nhỏ chỉ vào nó. play là khung chơi, items là [{ key, title, icon, url, color }].
   // landed(key) được gọi khi mốc bật ra. Lớp tối không chặn bấm, người chơi vẫn dùng game bình thường.
   window.revealSteps = async function (play, items, landed) {
-    const bar = play.querySelector('.bar'), stage = play.querySelector('.stage');
+    const bar = play.querySelector('.bar');
     const stepOf = item => [...bar.querySelectorAll('.step')].find(el => el.dataset.key === item.key);   // thanh có thể vẽ lại giữa chừng
     const open = item => { landed(item.key); const el = stepOf(item); el.classList.remove('pending'); el.classList.add('fresh'); };
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
@@ -178,41 +178,20 @@
     }
     await wait(500);   // để người chơi kịp thấy kết quả
     if (!play.isConnected) return;
-    const { fx, centerOf, add, fly, spark } = effects(play);
+    const { fx, centerOf, add, fly } = effects(play);
     play.classList.add('spot');
     await wait(250);
     await Promise.all(items.map(async (item, i) => {
       await wait(i * 420);
       if (!play.isConnected) return;
-      const from = centerOf(stage), comet = add('comet', from, item.color);
-      comet.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.5)', offset: .7 }, { transform: 'scale(1.2)' }], { duration: 380, fill: 'both' });
-      fly(add('ring', from, item.color), [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: 700, easing: 'ease-out' });
-      await wait(380);
-      await new Promise(resolve => {
-        const start = performance.now(), side = (i % 2 ? -1 : 1) * Math.min(220, play.clientWidth * .28);
-        let lastSpark = 0;
-        (function frame(now) {
-          if (!play.isConnected) return;
-          const t = Math.min(Math.max(0, now - start) / 850, 1), k = t * t * (3 - 2 * t), to = centerOf(stepOf(item));
-          const bend = { x: (from.x + to.x) / 2 + side, y: (from.y + to.y) / 2 };
-          const mix = axis => (1 - k) ** 2 * from[axis] + 2 * k * (1 - k) * bend[axis] + k * k * to[axis];
-          const at = { x: mix('x'), y: mix('y') };
-          comet.style.left = at.x + 'px';
-          comet.style.top = at.y + 'px';
-          if (now - lastSpark > 22) { lastSpark = now; spark(at, item.color); }
-          if (t < 1) return requestAnimationFrame(frame);
-          resolve();
-        })(start);
-      });
       open(item);
-      fly(comet, [{ transform: 'scale(1.2)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 350 });
       await wait(260);   // mốc đã mở đủ rộng, tâm không còn xê dịch nhiều
       if (!play.isConnected) return;
       const center = centerOf(stepOf(item).querySelector('b'));
       for (const delay of [0, 220]) fly(add('ring', center, item.color), [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 850, delay, easing: 'ease-out' });
       for (let n = 0; n < 22; n++) {
         const x = rand(-130, 130), y = rand(20, 130), spin = rand(-540, 540);
-        fly(add(n % 4 ? 'bit' : 'spark', center, n % 3 ? COLORS[n % COLORS.length] : item.color),
+        fly(add('bit', center, n % 3 ? COLORS[n % COLORS.length] : item.color),
           [{ transform: 'scale(.4)', opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)' },
             { transform: `translate(${x}px,${y}px) rotate(${spin}deg) scale(1.1)`, opacity: 1, offset: .45, easing: 'ease-in' },
             { transform: `translate(${x * 1.15}px,${y + rand(60, 130)}px) rotate(${spin * 1.8}deg) scale(.7)`, opacity: 0 }],

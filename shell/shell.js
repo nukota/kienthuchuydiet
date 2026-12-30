@@ -407,7 +407,7 @@
     const next = h('span', { class: 'next' });
     const steps = h('div', { class: 'steps' }, u.title);
     let shownKeys = null;   // các bước đang có trên thanh, để biết minigame nào vừa được hé lộ
-    const looks = {};       // minigame vừa hé lộ: 'pending' khi còn chờ đốm sáng bay tới, 'fresh' khi đã bật ra
+    const looks = {};       // minigame vừa hé lộ: 'pending' khi còn chờ tới lượt, 'fresh' khi đã bật ra
     const frame = h('iframe', { title: u.title, src: `games/${encodeURIComponent(g.id)}/index.html`, allow: 'fullscreen; autoplay' });
     frame.addEventListener('load', () => frame.focus());   // để game nhận bàn phím ngay
     const saved = ok => { if (!ok) note.textContent = 'Trình duyệt không cho lưu tiến độ.'; return ok; };
