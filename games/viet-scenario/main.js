@@ -63,7 +63,7 @@
   }
 
   /* ---------- Vẽ ---------- */
-  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi': 'act', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
+  const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
   // Requirement đầy đủ đã gắn nhãn: phần gốc từ ải 1 và phần bổ sung sau khi hỏi BA/PO. focus là id đoạn cần làm nổi.
   function paint(text, labels, focus) {
     let html = '', from = 0;
@@ -161,7 +161,7 @@
         ${open ? `<div class="row">${level.conditions.filter(x => x.card === c.id).map(x => chip('cond', x.id, x.text)).join('')}</div>` : ''}</li>`; }).join('');
       return `<li class="${b.loose ? 'loose' : ''}"><section class="node ${open ? 'open' : ''}" data-branch="${i}">
         <h3>${open ? esc(b.name) : `<button data-act="zoom" data-i="${i}" ${at === null ? '' : 'tabindex="-1"'}>${esc(b.name)}</button>`}</h3>
-        ${b.acts.length && open ? `<p class="hint">${b.acts.length} hành vi, không cần chọn điều kiện</p>` : b.acts.length ? `<ul class="cards">${b.acts.map(x => `<li class="from act"><p><small>Hành vi</small><b>${x.text}</b></p></li>`).join('')}</ul>` : ''}
+        ${b.acts.length && open ? `<p class="hint">${b.acts.length} hành vi, không cần chọn điều kiện</p>` : b.acts.length ? `<ul class="cards">${b.acts.map(x => `<li class="from ${LABELS[x.label]}"><p><small>${x.label}</small><b>${x.text}</b></p></li>`).join('')}</ul>` : ''}
         ${cards ? `<ul class="cards">${cards}</ul>` : ''}
         ${b.loose ? (open ? `<div class="row">${b.loose.map(c => chip('cond', c.id, c.text)).join('')}</div>` : '<p class="hint">Tình huống không gắn với thẻ nào</p>') : ''}
       </section></li>`;

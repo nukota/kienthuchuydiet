@@ -157,7 +157,7 @@ kbd{position:absolute;top:6px;right:6px;min-width:22px;padding:0 5px;border-radi
 .beside{display:grid;gap:14px;position:sticky;top:16px}
 .source{padding:14px 20px 12px}
 .source p{margin-top:4px;font-size:14px;line-height:1.8}
-.source .legend{justify-content:space-between;gap:2px 8px;margin-top:8px;padding:8px 0 0;font-size:13px}
+.source .legend{gap:2px 14px;margin-top:8px;padding:8px 0 0;font-size:13px}
 .source .legend li::before{width:16px;height:13px}
 .source .seg.hit{box-shadow:inset 0 0 0 2px var(--acc)}
 .person-card{overflow:hidden}
@@ -209,7 +209,7 @@ kbd{position:absolute;top:6px;right:6px;min-width:22px;padding:0 5px;border-radi
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}.boom .flash,.boom .blast{display:none}}
 /* Requirement đã gắn nhãn, kế thừa từ ải 1 */
-.goal{--b:#F1EBFD;--n:#5A35A6}.object{--b:#DFF5F5;--n:#0D5E63}.act{--b:#E2EEFF;--n:#1B4B97}.cond{--b:#FFF1C2;--n:#6B4700}.rule{--b:#FFE3EC;--n:#8F1C4B}
+.goal{--b:#F1EBFD;--n:#5A35A6}.object{--b:#DFF5F5;--n:#0D5E63}.act{--b:#E2EEFF;--n:#1B4B97}.sys{--b:#EAF6D6;--n:#3F6212}.cond{--b:#FFF1C2;--n:#6B4700}.rule{--b:#FFE3EC;--n:#8F1C4B}
 .labelled{line-height:2}
 .seg{padding:1px 3px;border-radius:4px;background:var(--b);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* Chú thích màu nhãn */
@@ -218,4 +218,4 @@ kbd{position:absolute;top:6px;right:6px;min-width:22px;padding:0 5px;border-radi
 @media (max-width:700px){.legend{gap:3px 12px;padding:6px 14px 8px;font-size:12.500px}}
 .sheet:not(.order)>.legend{margin-top:12px;padding:10px 0 0}
 .order .labelled{line-height:1.72}.order .req{padding-bottom:6px}
-@media (min-width:701px){.order .legend{justify-content:space-between;gap:2px 8px;padding:6px 18px 8px;font-size:13px}.order .legend li{gap:5px}.order .legend li::before{width:16px;height:13px}.order .labelled{line-height:1.66}}
+@media (min-width:701px){.order .legend{gap:2px 14px;padding:6px 18px 8px;font-size:13px}.order .legend li{gap:5px}.order .legend li::before{width:16px;height:13px}.order .labelled{line-height:1.66}}

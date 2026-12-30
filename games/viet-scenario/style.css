@@ -69,7 +69,7 @@ h1{margin-bottom:4px;font-size:26px}h2{font-size:17px}h3{font-size:15px}
 .mine li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .x{flex:none;width:36px;height:36px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}.x:hover{background:#E6EEFD}
 /* Requirement đã gắn nhãn, kế thừa từ ải 1 */
-.goal{--b:#E8DEFC;--soft:#F1EBFD;--k:#5A35A6}.object{--b:#C9EEEE;--soft:#DFF5F5;--k:#0D5E63}.act{--b:#CFE2FF;--soft:#E2EEFF;--k:#1B4B97}.cond{--b:#FFE79A;--soft:#FFF1C2;--k:#6B4700}.rule{--b:#FFD0E0;--soft:#FFE3EC;--k:#8F1C4B}
+.goal{--b:#E8DEFC;--soft:#F1EBFD;--k:#5A35A6}.object{--b:#C9EEEE;--soft:#DFF5F5;--k:#0D5E63}.act{--b:#CFE2FF;--soft:#E2EEFF;--k:#1B4B97}.sys{--b:#D9EFB5;--soft:#EAF6D6;--k:#3F6212}.cond{--b:#FFE79A;--soft:#FFF1C2;--k:#6B4700}.rule{--b:#FFD0E0;--soft:#FFE3EC;--k:#8F1C4B}
 .extra{margin:14px 0 0;color:var(--acc)}
 .req{font-size:16px;line-height:1.9}
 .seg{padding:1px 3px;border-radius:4px;background:var(--soft);-webkit-box-decoration-break:clone;box-decoration-break:clone}
