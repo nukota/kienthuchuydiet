@@ -10,6 +10,7 @@
   let state;
   let busy = false;      // đang đóng dấu hoặc đang chờ xác nhận lệnh, chưa nhận quyết định mới
   let lesson = null;     // id bài khi chơi trong hành trình của cổng: chỉ chơi bài đó, null thì chơi mọi bài
+  let picked = null;     // id người đang xem ở màn tổng kết
   let round = 0;         // tăng khi rời màn chơi, để các bước hẹn giờ của ván cũ tự bỏ
 
   const level = () => DATA.levels[state.level];
@@ -188,8 +189,8 @@
   const LABELS = { 'Mục tiêu': 'goal', 'Đối tượng': 'object', 'Hành vi người dùng': 'act', 'Hành vi hệ thống': 'sys', 'Điều kiện': 'cond', 'Ràng buộc': 'rule' };
   const requirement = () => level().requirement.map(p => {
     let html = '', at = 0;
-    (level().labels || []).map(([label, quote]) => ({ label, quote, from: p.indexOf(quote) })).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
-      html += p.slice(at, s.from) + `<span class="seg ${LABELS[s.label]}" title="${s.label}">${s.quote}</span>`;
+    (level().labels || []).map(([label, quote, id]) => ({ label, quote, id, from: p.indexOf(quote) })).filter(s => s.from >= 0).sort((a, b) => a.from - b.from).forEach(s => {
+      html += p.slice(at, s.from) + `<span class="seg ${LABELS[s.label]}" data-id="${s.id}" title="${s.label}">${s.quote}</span>`;
       at = s.from + s.quote.length;
     });
     return `<p class="${html ? 'labelled' : ''}">${html}${p.slice(at)}</p>`;
@@ -209,7 +210,7 @@
     root.className = state.screen;
     root.innerHTML = { intro: viewIntro, play: viewPlay, result: viewResult }[state.screen]();
     if (state.screen === 'play') startShift();
-    if (state.screen === 'result') writeNotes();
+    if (state.screen === 'result') { writeNotes(); point(picked); }
   }
 
   // Chỉ hiện khi mở riêng game. Trong hành trình, cổng đã hướng dẫn ở trang mở đầu (how trong game.js).
@@ -341,46 +342,90 @@
     wait(470, () => { ink.classList.add('on'); file.classList.add('hit'); });
   }
 
+  // Tổng kết: 18 gương mặt xếp theo lệnh, bấm vào ai thì bảng bên cạnh giải thích người đó.
+  const VERDICTS = { approved: 'Duyệt đúng', refused: 'Từ chối đúng', leaked: 'Duyệt nhầm', denied: 'Từ chối nhầm', waiting: 'Chưa xét' };
+  const LOOKS = { approved: 'right', refused: 'right', leaked: 'wrong', denied: 'wrong', waiting: 'waiting' };
+  const lookOf = id => LOOKS[verdict(id)];
+  const mistakes = () => state.queue.filter(id => lookOf(id) === 'wrong');
+  const tag = type => `<span class="tag ${type}">${typeOf(type).name}</span>`;
+
   function viewResult() {
     const lv = level();
     const ok = won();
     const next = state.level + 1 < DATA.levels.length;
     const sum = total();
-    const [leaked, denied, waiting] = ['leaked', 'denied', 'waiting'].map(having);
-    const list = (title, ids, none) => `
-      <section class="review"><h2>${title}${ids.length ? ` (${ids.length})` : ''}</h2>
-        ${ids.length ? `<ul>${ids.map(id => { const s = statement(id); return `
-          <li><p class="said">${s.text}</p>
-            <p>Quốc tịch thật: <span class="tag ${s.type}">${typeOf(s.type).name}</span>${verdict(id) === 'leaked' ? `<span class="then">Lệnh lúc đó: ${typeOf(orderAt(state.queue.indexOf(id))).name}</span>` : ''}</p>
-            <p>${s.reason}</p></li>`; }).join('')}</ul>` : `<p>${none}</p>`}
-      </section>`;
+    picked = mistakes()[0] || state.queue[0];
+    const again = `<button class="btn ${ok ? 'line' : ''}" data-act="level" data-i="${state.level}">Chơi lại</button>`;
+    const onward = lesson
+      ? `<button class="btn ${ok ? '' : 'line'}" data-act="exit">Về bản đồ</button>`
+      : `<button class="btn ${ok ? '' : 'line'}" data-act="level" data-i="${next ? state.level + 1 : 0}">${next ? 'Bài tiếp theo' : 'Về bài 1'}</button>`;
+    const face = (id, i) => {
+      const look = lookOf(id);
+      return `<li><button class="face ${look} ${verdict(id)}" data-act="pick" data-id="${id}" ${look === 'waiting' ? 'disabled' : ''}
+        aria-label="Người số ${i + 1}: ${VERDICTS[verdict(id)]}" aria-pressed="${id === picked}">${Scene.portrait(state.seed + i)}${look === 'waiting' ? '' : '<i></i>'}</button></li>`;
+    };
+    const rows = state.orders.map((type, r) => `
+      <div class="row"><h3>Lệnh ${r + 1}: chỉ cho vào ${tag(type)}</h3>
+        <ol>${state.queue.slice(r * DATA.perOrder, (r + 1) * DATA.perOrder).map((id, j) => face(id, r * DATA.perOrder + j)).join('')}</ol></div>`).join('');
     return `
       <header class="sheet total ${ok ? 'ok' : 'fail'}">
         <div>
           <h1>${score()}/${lv.statements.length} điểm</h1>
-          <p>${bombed() ? 'Thành phố bị đánh bom, chưa qua bài.' : ok ? 'Thành phố an toàn, bạn đã qua bài này.' : `Chưa qua bài. Cần ít nhất ${need(lv)} điểm.`}
-            ${lesson ? 'Những điều chưa rõ sẽ được BA/PO trả lời khi bạn sang ải Mindmap.' : `Tổng điểm tốt nhất của ${DATA.levels.length} bài: ${sum.score}/${sum.maxScore}.`}</p>
+          <p>${bombed() ? `Duyệt nhầm ${DATA.plotters} người, thành phố bị đánh bom.` : ok ? 'Thành phố an toàn, bạn đã qua bài này.' : `Chưa qua bài. Cần ít nhất ${need(lv)} điểm.`}</p>
+          ${lesson ? '' : `<p class="sum">Tổng điểm tốt nhất của ${DATA.levels.length} bài: ${sum.score}/${sum.maxScore}.</p>`}
         </div>
-        <div class="acts">
-          <button class="btn ${ok || lesson ? 'line' : ''}" data-act="level" data-i="${state.level}">Chơi lại bài này</button>
-          ${lesson ? '<button class="btn" data-act="exit">Về bản đồ</button>' : `<button class="btn ${ok ? '' : 'line'}" data-act="level" data-i="${next ? state.level + 1 : 0}">${next ? 'Bài tiếp theo' : 'Về bài 1'}</button>`}
-        </div>
+        <div class="acts">${ok ? again + onward : onward + again}</div>
       </header>
-      <p class="headline">${denied.length ? `Bạn đã từ chối nhầm <strong>${denied.length} người</strong> đúng yêu cầu của lệnh.` : 'Bạn không từ chối nhầm ai đúng yêu cầu của lệnh.'}</p>
-      <dl class="tally">
-        <div><dt>Duyệt đúng</dt><dd>${having('approved').length}</dd></div>
-        <div><dt>Từ chối đúng</dt><dd>${having('refused').length}</dd></div>
-        <div class="bad"><dt>Duyệt nhầm</dt><dd>${leaked.length}</dd></div>
-        <div class="bad"><dt>Từ chối nhầm</dt><dd>${denied.length}</dd></div>
-        ${waiting.length ? `<div><dt>Chưa kịp xét</dt><dd>${waiting.length}</dd></div>` : ''}
-      </dl>
       <div class="after">
-        <aside class="sheet"><h2>${lv.title}</h2>${requirement()}${legend()}</aside>
-        <div class="reviews">
-          ${list('Từ chối nhầm', denied, 'Không có ai.')}
-          ${list('Duyệt nhầm', leaked, 'Không có ai.')}
+        <section class="sheet board">
+          <header><h2>Ca trực của bạn</h2>
+            <ul class="key"><li class="right"><i></i>Đúng</li><li class="wrong"><i></i>Sai</li>${having('waiting').length ? '<li class="waiting"><i></i>Chưa xét</li>' : ''}</ul></header>
+          ${rows}
+        </section>
+        <div class="beside">
+          <section class="sheet person-card" aria-live="polite">${viewPicked()}</section>
+          <section class="sheet source"><h2>Requirement</h2>${requirement()}${legend()}</section>
         </div>
       </div>`;
+  }
+
+  function viewPicked() {
+    const i = state.queue.indexOf(picked);
+    const s = statement(picked);
+    const wrong = mistakes();
+    const at = wrong.indexOf(picked);
+    return `
+      <div class="about ${lookOf(picked)} ${verdict(picked)}">${Scene.portrait(state.seed + i)}
+        <div><span class="verdict">${VERDICTS[verdict(picked)]}</span><p>${s.text}</p></div></div>
+      <dl class="facts">
+        <div><dt>Lệnh lúc đó</dt><dd>${tag(orderAt(i))}</dd></div>
+        <div><dt>Quốc tịch thật</dt><dd>${tag(s.type)}</dd></div>
+        <div><dt>Vì sao</dt><dd>${s.reason}</dd></div>
+      </dl>
+      ${wrong.length > 1 || (wrong.length && at < 0) ? `<div class="step"><span>${at < 0 ? '' : `Câu sai ${at + 1}/${wrong.length}`}</span>
+        <button class="btn" data-act="next">${at < 0 ? 'Xem câu sai' : 'Câu sai tiếp theo'}</button></div>` : ''}`;
+  }
+
+  function pick(id) {
+    picked = id;
+    const card = root.querySelector('.person-card');
+    card.innerHTML = viewPicked();
+    point(id);
+    root.querySelectorAll('.face').forEach(f => f.setAttribute('aria-pressed', f.dataset.id === id));
+    card.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Đóng khung đoạn requirement mà mệnh đề nói tới.
+  function point(id) {
+    const about = statement(id).about;
+    root.querySelectorAll('.source .seg').forEach(s => s.classList.toggle('hit', s.dataset.id === about));
+  }
+
+  // Câu sai kế tiếp theo thứ tự xếp hàng, hết thì quay lại câu đầu.
+  function nextMistake() {
+    const wrong = mistakes();
+    pick(wrong[(wrong.indexOf(picked) + 1) % wrong.length]);
+    root.querySelector('[data-act="next"]').focus({ preventScroll: true });
   }
 
   /* ---------- Điều khiển ---------- */
@@ -398,8 +443,17 @@
     if (act === 'round') newRound();
     if (act === 'ack') acknowledge();
     if (act === 'in' || act === 'out') decide(act);
+    if (act === 'pick') pick(btn.dataset.id);
+    if (act === 'next') nextMistake();
     if (act === 'exit') SkillLab.exit();
     if (act === 'result') { round++; render(); scrollTo(0, 0); }
+  });
+
+  // Rê chuột qua một gương mặt thì chỉ đoạn của người đó, rời ra thì về lại người đang xem.
+  root.addEventListener('mouseover', ev => {
+    if (root.className !== 'result') return;   // state.screen đổi sang result từ lúc bom nổ, trước khi vẽ tổng kết
+    const face = ev.target.closest('.face:not(:disabled)');
+    point(face ? face.dataset.id : picked);
   });
 
   addEventListener('keydown', ev => {
