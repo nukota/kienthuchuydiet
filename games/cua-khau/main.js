@@ -120,9 +120,10 @@
     live.textContent = `Hồ sơ ${index() + 1} trên ${state.queue.length}. ${statement(state.queue[index()]).text}`;
   }
 
-  // Người vừa được đóng dấu rời văn phòng. Từ chối nhầm không có dấu hiệu gì khác, tới lúc tổng kết mới biết.
+  // Người vừa được đóng dấu rời văn phòng. Người bị từ chối nhầm bước ra than một câu rồi mới quay về, lý do sai để ở màn tổng kết.
   function leave(id) {
     const v = verdict(id);
+    Scene.hush();
     if (v === 'approved') {
       Scene.gate();
       Scene.move(id, 'town', 0, 2600);
@@ -133,6 +134,13 @@
       Scene.gate();
       Scene.move(id, 'corner', n - 1, 1200);
       wait(1100, () => { Scene.say(id, line, 3200, true); live.textContent = `Người vừa qua cổng vào hang ổ tội phạm và nói: ${line}`; });
+    } else if (v === 'denied') {
+      const n = having('denied').length;
+      const line = DATA.pleas[(n - 1) % DATA.pleas.length];
+      Scene.move(id, 'plea', 0, 420);
+      Scene.missed(n);
+      wait(420, () => { Scene.say(id, line, 1900); live.textContent = `Từ chối nhầm. Người vừa bị từ chối nói: ${line}`; });
+      wait(2320, () => Scene.move(id, 'back', 0, 2600));
     } else {
       Scene.move(id, 'back', 0, 2600);
     }
@@ -251,7 +259,7 @@
     const inCorner = having('leaked');
     Scene.mount(root.querySelector('.scene'), state.queue.map((id, i) => ({ id, n: state.seed + i, i }))
       .filter(p => p.i >= at || inCorner.includes(p.id))
-      .map(p => p.i >= at ? { ...p, place: 'queue', at: p.i - at } : { ...p, place: 'corner', at: inCorner.indexOf(p.id) }));
+      .map(p => p.i >= at ? { ...p, place: 'queue', at: p.i - at } : { ...p, place: 'corner', at: inCorner.indexOf(p.id) }), having('denied').length);
     drawFile();
     showOrder(at % DATA.perOrder === 0);
   }

@@ -13,6 +13,8 @@ const DATA = {
 
   // Câu nói của người được duyệt sai chỉ định, theo thứ tự vào hang ổ tội phạm. Câu cuối nói khi đã đủ người.
   schemes: ['Hề hề, qua cửa dễ như chơi.', 'Dấu duyệt đẹp lắm, ngài sĩ quan ạ.', 'Suỵt. Chờ thêm một người nữa thôi.', 'Đủ người rồi. Hành động!'],
+  // Câu than của người bị từ chối nhầm, nói trước khi quay về.
+  pleas: ['Ơ, tôi đúng quốc tịch mà!', 'Sĩ quan xem lại lệnh giúp tôi với!', 'Tôi khai đúng mà sao không cho vào?'],
   thanks: ['Cảm ơn sĩ quan!', 'Tới nơi rồi!', 'Cuối cùng cũng được vào!', 'Chào thành phố!'],
 
   types: [
