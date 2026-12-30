@@ -42,8 +42,9 @@ Sau khi mua xong hoặc mất một con, thẻ trả giá đổi thành **phiế
 - Nhãn "Thừa" hoặc "Thiếu" nằm ngay dưới từ đó. Từ thừa chỉ có ở câu đã mua, từ thiếu chỉ có ở câu trả bậy.
 - Kết quả cược là một nhãn cạnh trạng thái.
 - Câu không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn vẫn tính là "Còn gọn hơn được", kèm câu gọn nhất.
-- Bảng đầu màn tổng kết xếp cá thành ô bằng nhau kèm giá đã mua, con chưa mua thì mờ đi, cá hiếm một ô riêng ở dưới.
 - Phiếu không hiện lời bà bán cá.
+
+Màn tổng kết cùng bố cục với lúc chơi: sạp cá ở trên, mỗi con kèm giá đã mua và trạng thái, con không mua được thì mờ đi. Bấm một con thì phiếu của con đó hiện ở dưới, cạnh bảng tổng. Mới vào thì hiện con không mua được, không có thì tới con còn gọn hơn được. Đổi con đang xem không gửi lại kết quả cho cổng.
 
 ## Các màn
 

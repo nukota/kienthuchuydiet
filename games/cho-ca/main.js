@@ -75,10 +75,11 @@ const ChoCa={mount(el,sap,opt={}){
  const hint=(i,extra)=>extra.size||isShortest(i)?'':`<p class="verdict extra">Không thừa từ nào, nhưng gạch cách khác thì <strong>ngắn hơn ${longer(i)} từ</strong>.</p>`;
  const row=(name,html,price='',kind='')=>`<div class="line ${kind}"><span>${name}</span><p>${html}</p><b>${price}</b></div>`;
  const attempts=i=>S[i].loi.map(([,,rm],n,all)=>{const lack=thieu_(i,rm);return row(all.length>1?`Trả bậy ${n+1}`:'Trả bậy',sentence(i,rm,{lack})+(lack.size?'':' (chưa đủ nghĩa)'),'','tried')}).join('');
- // Phiếu cá: kết quả của một con, dùng ở bảng Đã mua (title là tên bảng) và màn tổng kết.
- function slip(i,title=''){const s=S[i],bought=s.st==='mua',extra=spare(i),saved=goc(i)-s.gia,best=bought&&isShortest(i),
-   state=!bought?['lost',title?'Không mua được':NHAN_[s.st]]:best?['ok','Gọn hết cỡ']:['extra',extra.size?'Còn thừa từ':'Còn gọn hơn được'];
-  return `<article class="slip ${state[0]} ${la(i)?'gold':''}"><div class="slip-top">${fish(i)}<div>${title?`<h2>${title}</h2>`:''}<span class="state">${state[1]}</span>${s.kqT?`<span class="state bet ${s.kqT.trung?'won':''}">${s.kqT.trung?'Thắng':'Thua'} cược</span>`:''}</div>${bought?`<div class="paid"><b>${tien(s.gia)}</b><small>${saved>0?'Bớt '+tien(saved):saved<0?'Đắt hơn giá gốc '+tien(-saved):'Bằng giá gốc'}</small>${s.phu?`<small>gồm ${tien(s.phu)} trả bậy</small>`:''}</div>`:''}</div>
+ // Trạng thái một con: [màu, chữ], dùng ở phiếu cá và ở sạp của màn tổng kết
+ const status=i=>S[i].st!=='mua'?['lost',NHAN_[S[i].st]||'Chưa mua']:isShortest(i)?['ok','Gọn hết cỡ']:['extra',spare(i).size?'Còn thừa từ':'Còn gọn hơn được'];
+ // Phiếu cá: kết quả của một con, title là tên bảng. Dùng khi vừa mua xong và ở màn tổng kết.
+ function slip(i,title){const s=S[i],bought=s.st==='mua',extra=spare(i),saved=goc(i)-s.gia,best=bought&&isShortest(i),state=bought?status(i):['lost','Không mua được'];
+  return `<article class="slip ${state[0]} ${la(i)?'gold':''}"><div class="slip-top">${fish(i)}<div><h2>${title}</h2><span class="state">${state[1]}</span>${s.kqT?`<span class="state bet ${s.kqT.trung?'won':''}">${s.kqT.trung?'Thắng':'Thua'} cược</span>`:''}</div>${bought?`<div class="paid"><b>${tien(s.gia)}</b><small>${saved>0?'Bớt '+tien(saved):saved<0?'Đắt hơn giá gốc '+tien(-saved):'Bằng giá gốc'}</small>${s.phu?`<small>gồm ${tien(s.phu)} trả bậy</small>`:''}</div>`:''}</div>
    ${row('Câu gốc',esc(cauGoc(i)),tien(goc(i)))}
    ${best?'':row('Gọn nhất',esc(cauGon(i)),tien(re(i)),'best')}
    ${attempts(i)}
@@ -115,23 +116,28 @@ const ChoCa={mount(el,sap,opt={}){
   else if(!con_.length)mua(Math.max(0,g-H.khong),['hieu',`Khôn dữ! Bớt từ nào nữa cũng sai nghĩa hết. Thưởng ${tien(H.khong)}!`]);
   else mua(Math.min(vi,g+H.sai),['lam',`Hí hí, còn chữ “${con_[0]}” bỏ được mà không thấy! Thua tui ${tien(H.sai)} nha!`]);ve()}
  const khoiCa=()=>{const g=giaTra(cur),con_=conBo(cur);if(g>vi){S[cur].thach=null;mat='lam';noi='Ủa, tiền đâu mà mua? Gạch bớt nữa đi!';return ve()}mua(g,['',con_.length?'Chắc ăn dữ! Mà câu đó tui còn lời nha.':'Chắc ăn dữ! Uổng ghê, câu đó gọn hết cỡ rồi.']);ve()};
- function ket(moi){const mua=S.map((x,i)=>i).filter(i=>S[i].st==='mua'),hiem=S[H_].st==='mua',hut=S.map((x,i)=>i).filter(i=>S[i].st!=='mua'&&!la(i)),max=sum(i=>goc(i)-re(i)),bot=Math.max(0,mua.reduce((a,i)=>la(i)?a:a+goc(i)-S[i].gia,0)),hoi=mua.filter(i=>!la(i)&&!isShortest(i)),tT=S.filter(x=>x.kqT),tD=tT.filter(x=>x.kqT.trung).length,tot=mua.filter(i=>!la(i)&&!hoi.includes(i)),sai=S.reduce((a,x)=>a+x.loi.length,0),thieu=hut.length;
+ // Con đáng xem trước ở màn tổng kết: con không mua được, rồi tới con còn gọn hơn được
+ const firstToSee=()=>{const all=S.map((x,i)=>i).filter(i=>S[i].st);return all.find(i=>S[i].st!=='mua')??all.find(i=>!isShortest(i))??all[0]};
+ // Màn tổng kết. moi: true là vừa về nhà (gửi kết quả), false là mở lại bài đã xong, bỏ trống là chỉ đổi con đang xem.
+ function ket(moi){if(!S[cur].st)cur=firstToSee();const mua=S.map((x,i)=>i).filter(i=>S[i].st==='mua'),hiem=S[H_].st==='mua',hut=S.filter((x,i)=>x.st!=='mua'&&!la(i)),max=sum(i=>goc(i)-re(i)),bot=Math.max(0,mua.reduce((a,i)=>la(i)?a:a+goc(i)-S[i].gia,0)),tT=S.filter(x=>x.kqT),tD=tT.filter(x=>x.kqT.trung).length,sai=S.reduce((a,x)=>a+x.loi.length,0),thieu=hut.length;
   const h=thieu?`Về nhà thiếu ${thieu} con cá!`:hiem?'Vua đi chợ! Có cả cá hiếm!':bot>=max?'Trả giá bậc thầy!':bot>=max*.7?'Đi chợ khéo ghê!':'Đủ cá, mà bà bán cá còn lời dữ!';
-  const group=(title,note,list)=>list.length?`<section class="group"><h3>${title} <span>${note}</span></h3><div class="slips">${list.map(i=>slip(i)).join('')}</div></section>`:'';
   const fact=(name,value)=>`<li><span>${name}</span> <b>${value}</b></li>`;
-  el.innerHTML=`<div class="cho"><section class="kq"><div><h2>${h}</h2><ul class="saved">${fact('Bớt được',tien(bot))}${fact('Tối đa',tien(max))}</ul><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,bot/max*100)}%"></i></div>
-    <ul class="facts">${fact('Cá đã mua',`${H_-thieu}/${H_}`)}${fact('Trả bậy',sai+' lần')}${tT.length?fact('Thắng cược',`${tD}/${tT.length}`):''}</ul></div>
-    <ul class="catch">${sap.ca.map((c,i)=>{const got=S[i].st==='mua';return `<li class="${la(i)?'gold':''} ${got?'':'missed'}">${fish(i,!got)}<span>${la(i)?'Cá hiếm: ':''}${got?tien(S[i].gia):'Chưa mua'}</span></li>`}).join('')}</ul></section>
-   ${group('Không mua được','Scenario này không có trong giỏ',hut)}${group('Còn nói gọn hơn được','Đúng nghĩa nhưng hơi dài',hoi)}${group('Gọn mà đủ nghĩa','',tot)}${group('Cá hiếm','',S[H_].st?[H_]:[])}
-   <div class="nut end"><button class="${opt.onExit?'b2':'b1'}" data-m="choi">Đi chợ lại</button>${opt.onExit?'<button class="b1" data-m="thoat">Về bản đồ</button>':''}</div></div>`;
+  el.innerHTML=`<div class="cho result"><section class="sap"><div class="mai"></div><div class="quay"><div class="ba">${veBa(thieu?'lam':'hieu')}<h2 class="noi ${thieu?'lam':'hieu'}">${h}</h2></div>
+   <div class="da" role="group" aria-label="Kết quả từng con cá">${sap.ca.map((c,i)=>{const [color,label]=status(i),got=S[i].st==='mua';return `<button data-ca="${i}" class="${la(i)?'hiem':''} ${S[i].st?'':'locked'} ${got?'':'missed'} ${i===cur?'nay':''}" aria-current="${i===cur}" ${S[i].st?'':'disabled'}>${fish(i,!S[i].st)}<span>${la(i)?'Cá hiếm: ':''}${got?tien(S[i].gia):la(i)?'chưa mua':'Chưa mua'}${S[i].st?`<small class="${color}">${label}</small>`:''}</span></button>`}).join('')}</div></div></section>
+   <div class="hai"><section class="ban">${slip(cur,NHAN_[S[cur].st])}<button class="b1" data-m="xem">Xem con tiếp theo</button></section>
+   <aside class="gio"><ul class="saved">${fact('Bớt được',tien(bot))}${fact('Tối đa',tien(max))}</ul><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,bot/max*100)}%"></i></div>
+    <ul class="facts">${fact('Cá đã mua',`${H_-thieu}/${H_}`)}${fact('Trả bậy',sai+' lần')}${tT.length?fact('Thắng cược',`${tD}/${tT.length}`):''}</ul>
+    ${opt.onExit?'<button class="b1" data-m="thoat">Về bản đồ</button>':''}<button class="${opt.onExit?'b2':'b1'}" data-m="choi">Đi chợ lại</button></aside></div></div>`;
+  if(moi==null)return;
   opt.onKet&&opt.onKet();
   if(moi&&opt.onDone)opt.onDone({sap:sap.ten,score:Math.min(bot,max)/1000,maxScore:max/1000,thangThach:tD,caHiem:hiem,mua:mua.filter(i=>!la(i)).length,traBay:sai});scrollTo(0,0)}
  el.addEventListener('toggle',ev=>{if(ev.target.matches('.req'))reqOpen=ev.target.open},true);
  el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const x=b.dataset,s=S[cur];let f=null;
+  if(xong&&(x.ca!=null||x.m==='xem')){if(x.ca!=null)cur=+x.ca;else do cur=(cur+1)%S.length;while(!S[cur].st);luuLai();ket();el.querySelector(x.ca!=null?`.da [data-ca="${cur}"]`:'[data-m=xem]').focus({preventScroll:true});return}
   if(x.ca!=null){mo(+x.ca);f=`.da [data-ca="${cur}"]`}
   else if(x.th!=null){s.thach.j=s.thach.j===+x.th?null:+x.th;f=`[data-th="${x.th}"]`}
   else if(x.tu!=null&&!s.thach){const j=+x.tu,them=s.rm.has(j);them?s.rm.delete(j):s.rm.add(j);mat='';noi=them?'Ừ, thêm từ thì thêm tiền!':KEO[Math.min(s.rm.size,KEO.length)-1];f=`[data-tu="${j}"]`}
-  else switch(x.m){case 'dam':return tl(true);case 'khong':return tl(false);case 'khoi':return khoiCa();case 'tra':return tra();case 'ke':sang();break;case 'lai1':s.rm.clear();mat='';noi='Rồi, khỏi kỳ kèo nữa hả?';break;case 'bo':s.st='bo';s.rm.clear();mat='';noi='Hết tiền hả? Thôi để bữa khác ghé!';sang();break;case 've':xong=true;break;case 'thoat':return opt.onExit();case 'choi':opt.onMoi&&opt.onMoi();sap={...sap,ca:[...sap.ca.slice(0,H_).map(c=>[Math.random(),c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),sap.ca[H_]]};moi();scrollTo(0,0)}
+  else switch(x.m){case 'dam':return tl(true);case 'khong':return tl(false);case 'khoi':return khoiCa();case 'tra':return tra();case 'ke':sang();break;case 'lai1':s.rm.clear();mat='';noi='Rồi, khỏi kỳ kèo nữa hả?';break;case 'bo':s.st='bo';s.rm.clear();mat='';noi='Hết tiền hả? Thôi để bữa khác ghé!';sang();break;case 've':xong=true;cur=firstToSee();break;case 'thoat':return opt.onExit();case 'choi':opt.onMoi&&opt.onMoi();sap={...sap,ca:[...sap.ca.slice(0,H_).map(c=>[Math.random(),c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),sap.ca[H_]]};moi();scrollTo(0,0)}
   ve();if(f){const q=el.querySelector(f);q&&q.focus({preventScroll:true})}});
  if(opt.luu){docLai(opt.luu);xong?ket(false):ve()}else{moi();ve()}}};
 /* NỐI VỚI CỔNG
