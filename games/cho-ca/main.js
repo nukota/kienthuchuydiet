@@ -66,7 +66,7 @@ const ChoCa={mount(el,sap,opt={}){
   sap.ca[i].tu.forEach(([text],j)=>{if(rm.has(j)&&!lack.has(j))return;const kind=lack.has(j)?'ins':extra.has(j)?'del':'',last=parts[parts.length-1];
    if(last&&last.kind===kind)last.text+=' '+text;else parts.push({kind,text})});
   if(parts.length)parts[0].text=parts[0].text[0].toUpperCase()+parts[0].text.slice(1);
-  return parts.map(({kind,text})=>kind?`<${kind}><span>${esc(text)}</span><small>${kind==='del'?'thừa':'thiếu'}</small></${kind}>`:esc(text)).join(' ')};
+  return parts.map(({kind,text})=>kind?`<${kind}><span>${esc(text)}</span><small>${kind==='del'?'Thừa':'Thiếu'}</small></${kind}>`:esc(text)).join(' ')};
  const quoted=(i,set)=>[...set].sort((a,b)=>a-b).map(j=>`“${esc(tuCua(i,j))}”`).join(', ');
  const spare=i=>S[i].st==='mua'?thua(i,S[i].rm):new Set();
  // Không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn: số từ chênh so với câu gọn nhất
@@ -121,9 +121,9 @@ const ChoCa={mount(el,sap,opt={}){
  function ket(moi){const mua=S.map((x,i)=>i).filter(i=>S[i].st==='mua'),hiem=S[H_].st==='mua',hut=S.map((x,i)=>i).filter(i=>S[i].st!=='mua'&&!la(i)),max=sum(i=>goc(i)-re(i)),bot=Math.max(0,mua.reduce((a,i)=>la(i)?a:a+goc(i)-S[i].gia,0)),hoi=mua.filter(i=>!la(i)&&!isShortest(i)),tT=S.filter(x=>x.kqT),tD=tT.filter(x=>x.kqT.trung).length,tot=mua.filter(i=>!la(i)&&!hoi.includes(i)),sai=S.reduce((a,x)=>a+x.loi.length,0),thieu=hut.length;
   const h=thieu?`Về nhà thiếu ${thieu} con cá!`:hiem?'Vua đi chợ! Có cả cá hiếm!':bot>=max?'Trả giá bậc thầy!':bot>=max*.7?'Đi chợ khéo ghê!':'Đủ cá, mà bà bán cá còn lời dữ!';
   const group=(title,note,list)=>list.length?`<section class="group"><h3>${title} <span>${note}</span></h3><div class="slips">${list.map(i=>slip(i)).join('')}</div></section>`:'';
-  const fact=(value,name)=>`<li><b>${value}</b><span>${name}</span></li>`;
-  el.innerHTML=`<div class="cho"><section class="kq"><div><h2>${h}</h2><p class="saved"><b>${tien(bot)}</b> <span>bớt được, tối đa ${tien(max)}</span></p><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,bot/max*100)}%"></i></div>
-    <ul class="facts">${fact(`${H_-thieu}/${H_}`,'cá đã mua')}${fact(sai,'lần trả bậy')}${tT.length?fact(`${tD}/${tT.length}`,'lần thắng cược'):''}${fact(hiem?'Có':'Chưa','cá hiếm')}</ul></div>
+  const fact=(name,value)=>`<li><span>${name}</span> <b>${value}</b></li>`;
+  el.innerHTML=`<div class="cho"><section class="kq"><div><h2>${h}</h2><ul class="saved">${fact('Bớt được',tien(bot))}${fact('Tối đa',tien(max))}</ul><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,bot/max*100)}%"></i></div>
+    <ul class="facts">${fact('Cá đã mua',`${H_-thieu}/${H_}`)}${fact('Cá hiếm',hiem?'Đã mua':'Chưa mua')}${fact('Trả bậy',sai+' lần')}${tT.length?fact('Thắng cược',`${tD}/${tT.length}`):''}</ul></div>
     <div class="mam">${hiem?`<div class="mam-rare">${fish(H_)}</div>`:''}<div class="mam-row">${mua.filter(i=>!la(i)).map(i=>fish(i)).join('')||'Mâm trống trơn'}</div></div></section>
    ${group('Không mua được','Scenario này không có trong giỏ',hut)}${group('Còn nói gọn hơn được','Đúng nghĩa nhưng hơi dài',hoi)}${group('Gọn mà đủ nghĩa','',tot)}${group('Cá hiếm','',S[H_].st?[H_]:[])}
    <div class="nut end"><button class="${opt.onExit?'b2':'b1'}" data-m="choi">Đi chợ lại</button>${opt.onExit?'<button class="b1" data-m="thoat">Về bản đồ</button>':''}</div></div>`;

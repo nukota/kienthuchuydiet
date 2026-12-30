@@ -38,7 +38,7 @@ Requirement nằm ở đầu thẻ trả giá. Người chơi thu gọn thì kh�
 
 Sau khi mua xong hoặc mất một con, thẻ trả giá đổi thành **phiếu cá**, màn tổng kết cũng dùng phiếu này:
 
-- Nhãn "thừa" hoặc "thiếu" nằm ngay dưới từ đó, kèm một dòng nói thừa hay thiếu mấy từ, là từ nào. Câu đã mua chỉ có thể thừa, từ thiếu chỉ có ở các lần trả bậy.
+- Nhãn "Thừa" hoặc "Thiếu" nằm ngay dưới từ đó, kèm một dòng nói thừa hay thiếu mấy từ, là từ nào. Câu đã mua chỉ có thể thừa, từ thiếu chỉ có ở các lần trả bậy.
 - Câu không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn vẫn tính là "Còn gọn hơn được", kèm câu gọn nhất.
 - Câu gốc, các lần trả bậy và cược nằm ở phần gập được. Màn tổng kết trên điện thoại gập sẵn phần này, trừ con không mua được.
 
