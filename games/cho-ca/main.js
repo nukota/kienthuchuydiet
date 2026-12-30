@@ -90,7 +90,8 @@ const ChoCa={mount(el,sap,opt={}){
  if(opt.luu){docLai(opt.luu);xong?ket(false):ve()}else{moi();ve()}}};
 /* NỐI VỚI CỔNG
  Chỉ có một sạp nên bài lưu chính là lượt đang chơi, cổng tự giữ lượt điểm cao nhất. */
-/* Trang hướng dẫn chiếm cả màn hình, hiện lúc mới vào và khi bấm nút Hướng dẫn */
+/* Trang hướng dẫn chiếm cả màn hình, hiện khi bấm nút Hướng dẫn. Mở riêng game thì hiện cả lúc mới vào,
+ còn trong hành trình thì cổng đã hướng dẫn ở trang mở đầu (how trong game.js) nên vào thẳng chợ. */
 const huongDan=document.getElementById('hdg');
 document.querySelector('.hd-ba').innerHTML=veBa('hieu');
 const xemHuongDan=mo=>{huongDan.hidden=!mo;for(const id of['dau','cho'])document.getElementById(id).hidden=mo;scrollTo(0,0);document.getElementById(mo?'hdx':'hd').focus({preventScroll:true})};
@@ -108,4 +109,4 @@ SkillLab.ready(({save,lesson})=>{
  ChoCa.mount(document.getElementById('cho'),SAP,{luu:luot,onSave:SkillLab.save,
   ...(lesson?{onKet:ghiSoTay,onMoi:()=>SkillLab.note(null),onExit:SkillLab.exit}:{}),
   onDone:k=>SkillLab.finish({score:k.score,maxScore:k.maxScore,passed:k.mua===soCa})});
- if(!daChoi(luot))xemHuongDan(true)});
+ if(!lesson&&!daChoi(luot))xemHuongDan(true)});

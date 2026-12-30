@@ -7,7 +7,7 @@
 
 ## Cách chơi
 
-Mỗi con cá là một câu scenario dài dòng, giá tính theo số từ. Người chơi bấm vào từ để gạch, giá giảm theo, rồi trả giá để mua. Câu còn lại phải đủ khung: **làm gì + kết quả + khi + điều kiện**. Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`. Hướng dẫn tự mở ở lần chơi đầu, xem lại bằng nút **Hướng dẫn**.
+Mỗi con cá là một câu scenario dài dòng, giá tính theo số từ. Người chơi bấm vào từ để gạch, giá giảm theo, rồi trả giá để mua. Câu còn lại phải đủ khung: **làm gì + kết quả + khi + điều kiện**. Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`. Xem lại hướng dẫn bằng nút **Hướng dẫn**.
 
 Trong game, mỗi ô chữ tính là một từ, ví dụ "nạp tiền" là một từ.
 
@@ -32,7 +32,7 @@ Tiền ban đầu tính tự động từ đề (`noi`), không đủ mua hết 
 - **Chưa qua khi:** về nhà mà thiếu cá.
 - **Gửi cổng khi:** bấm về nhà, mỗi lượt đi chợ một lần.
 
-Lượt mới bắt đầu bằng một trang hướng dẫn, xem lại được bằng nút Hướng dẫn. Khi là minigame trong hành trình, màn tổng kết có thêm nút Về bản đồ và câu gọn nhất của mỗi con được ghi lại bằng `SkillLab.note`.
+Mở riêng game thì lần chơi đầu bắt đầu bằng trang hướng dẫn. Khi là minigame trong hành trình, cổng đã hướng dẫn ở trang mở đầu nên vào thẳng chợ, màn tổng kết có thêm nút Về bản đồ và câu gọn nhất của mỗi con được ghi lại bằng `SkillLab.note`.
 
 Màn tổng kết so câu gốc, câu người chơi trả và câu gọn nhất, tô rõ từ thừa và từ thiếu.
 
@@ -52,6 +52,7 @@ Mỗi lần bấm **Đi chợ lại** thì thứ tự 6 con thường được x
   - `thach`: luật cược. `tu` là số từ phải gạch, `tile` là khả năng bị rủ, `dam` và `khong` là tiền thưởng, `sai` là tiền phạt.
   - `ghi`: id của scenario tương ứng trong `games/viet-scenario/data.js`.
   - Con cuối cùng trong `ca` luôn là cá hiếm (`hiem: 1`). `mau` phải là một cách gạch gọn nhất.
+- Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở trang hướng dẫn trong `index.html`.
 - `main.js`: luật chơi, giao diện và phần nối với cổng ở cuối file.
 - `style.css`: giao diện. `fonts.css`: font nhúng dạng base64. `assets/cover.svg`: hình trên thẻ game.
 - Trạng thái lưu bằng `SkillLab.save` là lượt đang chơi: `vi` (tiền còn), `cur` (con đang xem), `noi` và `mat` (lời và nét mặt bà bán cá), `xong` (đang ở màn tổng kết), `ca` (thứ tự cá, theo `id`), `S` (trạng thái từng con: `rm` là các từ đã gạch, `st` là đã mua, mất hay bỏ, `loi` là các lần trả bậy, `thach` là cược đang mở).

@@ -29,7 +29,7 @@ Cuối mỗi cấp có một câu chốt: chọn đúng và đủ các rule chư
 - **Thua khi:** hết tim.
 - **Điểm một cấp:** đồng ý đúng 10, đúng loại lỗi 10, đúng bằng chứng 10, đúng câu chốt 20 (`PT`).
 - **Điểm gửi cổng sau mỗi lượt chơi một cấp:** `score` là tổng kỷ lục của mọi cấp, `maxScore` là tổng điểm tối đa (hiện là 350). `passed` là `true` khi đã qua mọi cấp.
-- **Khi là minigame trong hành trình:** chỉ chơi bài trong `LESSONS`, không có màn chọn cấp. Mỗi lượt gửi điểm của chính lượt đó, tối đa 130 ở bài Nạp tiền, `passed` là `true` khi còn tim. Bộ scenario đã sửa được ghi lại bằng `SkillLab.note`.
+- **Khi là minigame trong hành trình:** chỉ chơi bài trong `LESSONS`, không có màn chọn cấp. Cổng đã hướng dẫn ở trang mở đầu nên vào thẳng phần review. Mỗi lượt gửi điểm của chính lượt đó, tối đa 130 ở bài Nạp tiền, `passed` là `true` khi còn tim. Bộ scenario đã sửa được ghi lại bằng `SkillLab.note`.
 
 ## Các màn
 
@@ -50,6 +50,7 @@ Trên cổng hiện chỉ chơi được bài trong hành trình. Ba cấp còn 
   - `final`: câu chốt. `ok` là các lựa chọn đúng, `notes` là giải thích cho từng lựa chọn.
   - `LESSONS`: bài dùng trong hành trình, theo id hành trình, cấu trúc như một phần tử của `CASES`.
   - `TYPES`: loại lỗi. `PT`: điểm. `LINES`: lời thoại.
+- Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `vIntro` trong `main.js`.
 - `main.js`: luật chơi, giao diện và phần nối với cổng.
 - `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`: `v` và các trường trong `SAVED` của `main.js`. Quan trọng nhất là `cleared` (cấp đã qua), `best` (kỷ lục từng cấp), `c` và `i` (cấp và scenario đang chơi), `hearts`, `score`, `log`. Thay hẳn bộ cấp thì tăng `SAVE_VERSION`, bài lưu và kỷ lục cũ sẽ bị bỏ.

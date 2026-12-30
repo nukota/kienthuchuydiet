@@ -1,0 +1,68 @@
+/* Khung thẻ ở trang mở đầu minigame, mỗi game một chủ đề theo tranh nền cùng tên. Khung chung ở shell/shell.css. */
+
+/* ---------- Cửa khẩu: hồ sơ nhập cảnh, đầu thẻ như trạm gác, vạch chắn và dấu mộc ---------- */
+[data-game="cua-khau"] .opening-text{border-color:#1D2B33;border-radius:8px;background:#FBF3DF;color:#1D2B33;box-shadow:0 0 0 6px #FBF3DF,0 0 0 8px #1D2B33,0 18px 30px #1D2B3366}
+[data-game="cua-khau"] .opening-head{padding-bottom:30px;background:#2F5A62;color:#fff;border-radius:4px 4px 0 0}
+[data-game="cua-khau"] .opening-head::after{content:"";position:absolute;inset:auto 0 0;height:14px;border:solid #1D2B33;border-width:2px 0;background:repeating-linear-gradient(-55deg,#C5382C 0 22px,#F4F1E6 22px 44px)}
+[data-game="cua-khau"] .opening-head::before{content:"";position:absolute;right:20px;top:14px;width:78px;height:78px;transform:rotate(10deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23FFD98A' stroke-width='4'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='37' stroke-width='2.500' stroke-dasharray='5 4'/%3E%3Cpath d='M50 24l8 17 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2z' fill='%23FFD98A' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-game="cua-khau"] .opening-tag{padding:2px 12px;border:2px solid #FFD98A;border-radius:4px;background:none;color:#FFD98A}
+[data-game="cua-khau"] h1{padding-right:90px;color:#fff}
+[data-game="cua-khau"] .opening-body{padding-top:14px}
+[data-game="cua-khau"] h2{display:flex;align-items:center;gap:12px;color:#A3261C}
+[data-game="cua-khau"] h2::after{content:"";flex:1;border-top:2px dashed #C9B78E}
+[data-game="cua-khau"] .how{gap:0}
+[data-game="cua-khau"] .how li{padding:7px 0 7px 46px}
+[data-game="cua-khau"] .how li+li{border-top:1px dashed #C9B78E}
+[data-game="cua-khau"] .how li::before{top:6px;width:32px;height:32px;border:2px solid #A3261C;border-radius:50%;outline:1px solid #A3261C;outline-offset:-5px;background:none;color:#A3261C;transform:rotate(-12deg)}
+[data-game="cua-khau"] .how li:nth-child(even)::before{transform:rotate(9deg)}
+[data-game="cua-khau"] .how dt{border-radius:3px}
+[data-game="cua-khau"] .opening-note{color:#5F5538}
+[data-game="cua-khau"] .opening-acts{border-top:2px solid #1D2B33;border-radius:0 0 4px 4px;background:#EFE2C0}
+[data-game="cua-khau"] .play-now{border:3px double #fff;border-radius:6px;outline:3px solid #1C7A4C;background:#1C7A4C;margin:3px}
+[data-game="cua-khau"] .quiet{color:#23505A}
+
+/* ---------- Chợ cá: bảng gỗ treo ở sạp, số thứ tự là con cá, chân thẻ là mặt nước ---------- */
+[data-game="cho-ca"] .opening-text{border:4px solid #5B3416;border-radius:18px;background:#FFFBEF;box-shadow:0 14px 0 -4px #0F7B8055,0 20px 30px #0F4B5055}
+[data-game="cho-ca"] .opening-head{padding-bottom:30px;border-radius:13px 13px 0 0;color:#FFF6DF;background:
+  radial-gradient(circle at 16px 16px,#E9CF8C 5px,#0000 6px),radial-gradient(circle at calc(100% - 16px) 16px,#E9CF8C 5px,#0000 6px),
+  repeating-linear-gradient(#0000 0 46px,#4F2C11 46px 49px),repeating-linear-gradient(2deg,#7A4A22 0 9px,#744520 9px 14px)}
+[data-game="cho-ca"] .opening-head::after{content:"";position:absolute;inset:auto 0 0;height:18px;background:radial-gradient(circle at 18px 18px,#FFFBEF 17px,#0000 18px) 0 0/36px 18px repeat-x}
+[data-game="cho-ca"] .opening-tag{position:relative;margin-left:4px;padding:3px 14px 3px 28px;border-radius:0 6px 6px 0;background:radial-gradient(circle at 17px 50%,#7A4A22 3.500px,#0000 4px),#FFCB57;color:#3A2408;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
+[data-game="cho-ca"] h1{color:#FFE27A;text-shadow:0 3px 0 #3D210B}
+[data-game="cho-ca"] h2{color:#0B666A}
+[data-game="cho-ca"] .how li{--fish:#FFB48C;padding-left:58px}
+[data-game="cho-ca"] .how li:nth-child(2){--fish:#8FCDE6}[data-game="cho-ca"] .how li:nth-child(3){--fish:#F7C75A}[data-game="cho-ca"] .how li:nth-child(4){--fish:#94D3AC}
+[data-game="cho-ca"] .how li::before{width:48px;height:28px;padding-right:12px;border-radius:0;background:var(--fish);clip-path:path("M0 14C5 4 13 0 20 0C28 0 34 5 38 10L48 2Q44 14 48 26L38 18C34 23 28 28 20 28C13 28 5 24 0 14Z")}
+[data-game="cho-ca"] .how h3{line-height:28px}
+[data-game="cho-ca"] .how-sample{border:2px dashed #E0A93B;background:#FFF3CF}
+[data-game="cho-ca"] .how-sample s,[data-game="cho-ca"] .how-sample small{color:#5D5640}
+[data-game="cho-ca"] .opening-acts{border:0;border-radius:0 0 13px 13px;padding-top:24px;background:radial-gradient(circle at 14px -4px,#0000 13px,#BFE6E6 14px) 0 0/28px 100% repeat-x}
+[data-game="cho-ca"] .play-now{border-color:#0B666A;border-radius:99px;background:#0F7B80;box-shadow:0 4px 0 #084C4F}
+[data-game="cho-ca"] .quiet{color:#084C4F}
+
+/* ---------- Trùm Review: trang truyện tranh, tiêu đề nghiêng, lời giới thiệu trong bong bóng thoại ---------- */
+[data-game="scenario-inspector"] .opening-text{border:5px solid #1E2840;border-radius:12px;background:#fff;box-shadow:10px 10px 0 #1E2840}
+[data-game="scenario-inspector"] .opening-head{padding-bottom:16px;border-bottom:5px solid #1E2840;border-radius:6px 6px 0 0;background:radial-gradient(#C9302F 2px,#0000 2.500px) 0 0/12px 12px,#E5484D}
+[data-game="scenario-inspector"] .opening-tag{border:3px solid #1E2840;border-radius:4px;background:#fff;transform:rotate(-2deg)}
+[data-game="scenario-inspector"] h1{justify-self:start;margin:2px 0 6px;padding:2px 18px 4px;border:4px solid #1E2840;background:#FFD25E;box-shadow:5px 5px 0 #1E2840;transform:rotate(-1.500deg)}
+[data-game="scenario-inspector"] .opening-intro{position:relative;margin-top:10px;padding:10px 16px;border:3px solid #1E2840;border-radius:18px;background:#fff}
+[data-game="scenario-inspector"] .opening-intro::before{content:"";position:absolute;left:34px;top:-15px;width:26px;height:15px;background:#1E2840;clip-path:polygon(0 100%,100% 100%,20% 0)}
+[data-game="scenario-inspector"] .opening-intro::after{content:"";position:absolute;left:38px;top:-7px;width:16px;height:10px;background:#fff;clip-path:polygon(0 100%,100% 100%,16% 0)}
+[data-game="scenario-inspector"] .opening-body{padding-top:14px}
+[data-game="scenario-inspector"] h2{display:inline-block;margin-bottom:10px;padding:1px 14px 3px;background:#1E2840;color:#FFD25E;transform:skewX(-8deg)}
+[data-game="scenario-inspector"] .how li{padding:8px 12px 9px 50px;border:3px solid #1E2840;border-radius:6px;background:#FFF6D6}
+[data-game="scenario-inspector"] .how li:nth-child(2){background:#EAF4FF}[data-game="scenario-inspector"] .how li:nth-child(3){background:#FFE9E9}[data-game="scenario-inspector"] .how li:nth-child(4){background:#E9F9F0}
+[data-game="scenario-inspector"] .how li::before{top:0;width:36px;height:34px;border-radius:0 0 10px;background:#1E2840;color:#FFD25E;font-size:17px}
+[data-game="scenario-inspector"] .how dt{border:2px solid #1E2840}
+[data-game="scenario-inspector"] .opening-acts{border-top:5px solid #1E2840;border-radius:0 0 6px 6px;background:#FFD25E}
+[data-game="scenario-inspector"] .play-now{border:3px solid #1E2840;background:#C9302F;box-shadow:4px 4px 0 #1E2840}
+[data-game="scenario-inspector"] .quiet{color:#1E2840}
+
+@media (min-width:760px){[data-game="scenario-inspector"] .how dl div{grid-template-columns:188px minmax(0,1fr)}}
+@media (max-width:759px){
+  .opening .play-now{padding:0 20px}
+  [data-game="cua-khau"] .opening-text{margin-inline:8px;width:calc(100% - 16px)}
+  [data-game="scenario-inspector"] .opening-text{width:calc(100% - 6px);box-shadow:6px 6px 0 #1E2840}
+}
+@media (hover:hover){.opening .play-now{transition:transform .12s}.opening .play-now:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.opening .play-now{transition:none}.opening .play-now:hover{transform:none}}

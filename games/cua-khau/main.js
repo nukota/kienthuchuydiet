@@ -65,6 +65,7 @@
 
   /* ---------- Luật ---------- */
   function openLevel(i) {
+    if (lesson) return newRound();
     round++;
     Object.assign(state, { level: i, screen: 'intro', orders: [], queue: [], marks: {} });
     save(); render(); scrollTo(0, 0);
@@ -190,6 +191,7 @@
     if (state.screen === 'result') writeNotes();
   }
 
+  // Chỉ hiện khi mở riêng game. Trong hành trình, cổng đã hướng dẫn ở trang mở đầu (how trong game.js).
   function viewIntro() {
     const tabs = DATA.levels.map((lv, i) => `
       <button class="tab" data-act="level" data-i="${i}" ${i === state.level ? 'aria-current="true"' : ''}>
@@ -197,7 +199,7 @@
         <span>${lv.id in state.best ? `Tốt nhất ${state.best[lv.id]}/${lv.statements.length}${state.passed[lv.id] ? ', đã qua' : ''}` : 'Chưa chơi'}</span>
       </button>`).join('');
     return `
-      <header class="hello"><h1>Kiểm soát cửa khẩu</h1>${lesson ? '' : `<nav class="tabs" aria-label="Chọn bài">${tabs}</nav>`}</header>
+      <header class="hello"><h1>Kiểm soát cửa khẩu</h1><nav class="tabs" aria-label="Chọn bài">${tabs}</nav></header>
       <div class="brief">
         <div class="side">
           <section class="sheet"><h2>Requirement</h2>${requirement()}</section>
@@ -392,6 +394,6 @@
     state = restore(saved);
     // Thoát sau quyết định cuối nhưng trước khi ghi điểm: ghi điểm rồi vào thẳng tổng kết.
     if (state.screen === 'play' && over()) record();
-    render();
+    if (lesson && state.screen === 'intro') newRound(); else render();
   });
 })();

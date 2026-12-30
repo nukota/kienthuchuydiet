@@ -50,13 +50,13 @@ let inLesson = false;
 const SAVE_VERSION = 2;
 const SAVED = ['cleared', 'best', 'sel', 'evSel', 'reqOpen', 'goodOpen', 'screen', 'c', 'i', 'phase', 'hearts', 'score', 'log', 'pick', 'say', 'sweat', 'fb', 'wreck', 'laugh', 'shred', 'flip'];
 function render(anim) { SkillLab.save(Object.assign({v: SAVE_VERSION}, Object.fromEntries(SAVED.map(k => [k, S[k]])))); document.getElementById('app').innerHTML = topBar() + ({intro: vIntro, tiers: vTiers, play: vPlay, end: vEnd, final: vFinal})[S.screen](anim); }
+// Chỉ hiện khi mở riêng game. Trong hành trình, cổng đã hướng dẫn ở trang mở đầu (how trong game.js).
 function vIntro() {
   return `<main><div class="card"><h2>Cách chơi</h2>
    <p>Đồng nghiệp sẽ trình bày từng test scenario và khẳng định "không có lỗi". Việc của bạn: nghe, rồi <b style="color:var(--hl)">Đồng ý</b> hoặc hô <b style="color:var(--bad)">PHẢN ĐỐI!</b></p>
    <p>Phản đối thì phải nói rõ <b>lỗi gì</b> và đưa <b>bằng chứng</b>.</p>
    <div class="types">${Object.entries(TYPES).map(([k, t]) => `<div class="ty ty-${k}"><strong>${t.name}</strong><span>${esc(t.d)}</span></div>`).join('')}</div>
-   <p class="sm mut">Bạn có tim uy tín. Phản đối sai, đưa bằng chứng sai hay để lọt lỗi đều mất 1 tim. ${inLesson ? `Bạn có ${CASES[0].hearts} tim.` : 'Có 3 cấp: Tập Sự, Chính Thức, Trùm Review.'}</p>
-   ${inLesson ? '<p class="sm"><b>Khác với ải Viết scenario:</b> ở đây scenario thành công phải ghi đủ mọi điều kiện, thiếu một điều kiện là lỗi.</p>' : ''}
+   <p class="sm mut">Bạn có tim uy tín. Phản đối sai, đưa bằng chứng sai hay để lọt lỗi đều mất 1 tim. Có 3 cấp: Tập Sự, Chính Thức, Trùm Review.</p>
    <button class="btn" data-act="start">Bắt đầu review</button></div></main>`;
 }
 const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
@@ -220,7 +220,6 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t || t.disabled || busy) return;
   const a = t.dataset.act;
   if (a === 'exit') SkillLab.exit();
-  else if (a === 'start' && inLesson) startCase();
   else if (a === 'start' || a === 'totiers') { S.screen = 'tiers'; render(); scrollTo(0, 0); }
   else if (a === 'pick') { S.c = +t.dataset.v; startCase(); }
   else if (a === 'sel') { const k = +t.dataset.v; S.sel = S.sel.includes(k) ? S.sel.filter(x => x !== k) : S.sel.concat(k); const y = document.querySelector('.colR').scrollTop; render(); document.querySelector('.colR').scrollTop = y; document.querySelector(`[data-act=sel][data-v="${k}"]`).focus({preventScroll: true}); }
@@ -249,6 +248,7 @@ function restore(save) {
 SkillLab.ready(({save, lesson}) => {
   inLesson = Object.hasOwn(LESSONS, lesson || '');
   if (inLesson) CASES.splice(0, CASES.length, LESSONS[lesson]);
-  restore(save); render();
+  restore(save);
+  if (inLesson && ['intro', 'tiers'].includes(S.screen)) startCase(); else render();
   if (inLesson && S.screen === 'end') writeNotes();
 });
