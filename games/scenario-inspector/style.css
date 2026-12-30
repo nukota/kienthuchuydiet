@@ -146,7 +146,7 @@ main{flex:1;padding:14px 24px 28px;display:flex;flex-direction:column;gap:16px}
 .req ol li+li{border-top:1.500px dashed var(--hair)}
 .req ol li::before{content:counter(r);position:absolute;left:0;top:8px;width:25px;height:25px;font-size:14px}
 /* Requirement tô màu theo nhãn ở ải 1, kèm chú thích */
-.goal{--b:#F1EBFD;--n:#5A35A6}.target{--b:#DFF5F5;--n:#0D5E63}.act{--b:#E2EEFF;--n:#1B4B97}.cond{--b:#FFF1C2;--n:#6B4700}.rule{--b:#FFE3EC;--n:#8F1C4B}
+.goal{--b:#F1EBFD;--n:#5A35A6}.target{--b:#DFF5F5;--n:#0D5E63}.act{--b:#E2EEFF;--n:#1B4B97}.sys{--b:#EAF6D6;--n:#3F6212}.cond{--b:#FFF1C2;--n:#6B4700}.rule{--b:#FFE3EC;--n:#8F1C4B}
 .seg{padding:1px 3px;border-radius:4px;background:var(--b);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:8px 16px 10px;border-top:2px solid var(--hair);list-style:none;font-size:13px;font-weight:600}
 .legend li{display:flex;align-items:center;gap:6px}.legend li::before{content:"";width:18px;height:13px;border-radius:3px;border:1px solid var(--n);background:var(--b)}

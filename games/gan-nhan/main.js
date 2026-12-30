@@ -231,6 +231,12 @@
   // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
   SkillLab.ready(({ save: saved, lesson }) => {
     load(lesson);
+    // Bài lưu từ lúc còn một nhãn "Hành vi": bài đã chấm thì giữ kết quả, bài đang làm dở thì gắn lại các đoạn đó.
+    if (saved && Array.isArray(saved.marks)) saved.marks = saved.marks.map((m, i) => {
+      if (m !== 'Hành vi') return m;
+      const a = saved.done && answers.find(x => x.from <= i && x.to >= i && x.label.startsWith(m));
+      return a ? a.label : null;
+    });
     const ok = saved && Array.isArray(saved.marks) && saved.marks.length === words.length && saved.marks.every(m => m === null || styleOf(m));
     state = ok ? saved : { marks: words.map(() => null), done: false };
     render();

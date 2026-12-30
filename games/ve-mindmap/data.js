@@ -14,12 +14,12 @@ const DATA = {
         ['xt', 'Điều kiện', 'đã xác thực tài khoản'],
         ['sdd', 'Đối tượng', 'số di động'],
         ['cm', 'Ràng buộc', 'của mình hoặc của người khác'],
-        ['hv1', 'Hành vi', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
+        ['hv1', 'Hành vi người dùng', 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá'],
         ['mg', 'Ràng buộc', '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ'],
         ['hm', 'Ràng buộc', 'Tổng tiền nạp tối đa 2.000.000đ mỗi ngày'],
         ['gd', 'Đối tượng', 'Giao dịch'],
         ['sd', 'Điều kiện', 'khi số dư ví đủ để thanh toán'],
-        ['hv2', 'Hành vi', 'trừ tiền ví và gửi thông báo cho người dùng']
+        ['hv2', 'Hành vi hệ thống', 'trừ tiền ví và gửi thông báo cho người dùng']
       ],
       // Phần bổ sung sau khi hỏi BA/PO, trả lời các mệnh đề Chưa rõ m13 tới m18 trong games/cua-khau/data.js.
       // Giống nhau ở games/ve-mindmap/data.js và games/viet-scenario/data.js.
@@ -28,10 +28,10 @@ const DATA = {
         labels: [
           ['sdd2', 'Đối tượng', 'Số di động được nạp'],
           ['tb', 'Ràng buộc', 'thuê bao trả trước hoặc trả sau'],
-          ['hv3', 'Hành vi', 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập'],
+          ['hv3', 'Hành vi hệ thống', 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập'],
           ['tn', 'Ràng buộc', 'Hạn mức 2.000.000đ tính theo người nạp và tính lại từ 0 giờ mỗi ngày'],
-          ['hv4', 'Hành vi', 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví'],
-          ['hv5', 'Hành vi', 'Thông báo nạp thành công được gửi qua SMS']
+          ['hv4', 'Hành vi hệ thống', 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví'],
+          ['hv5', 'Hành vi hệ thống', 'Thông báo nạp thành công được gửi qua SMS']
         ]
       },
       goal: 'Nạp tiền nhanh, không cần ra cửa hàng',
@@ -42,10 +42,10 @@ const DATA = {
       ],
       // object là đáp án chính, also là các đối tượng khác cũng được tính đúng.
       cards: [
-        { id: 'hv1', object: 'gd', label: 'Hành vi', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá', quote: 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá', why: 'Làm xong ba thao tác này là tạo ra một giao dịch.' },
-        { id: 'hv2', object: 'gd', label: 'Hành vi', text: 'Trừ tiền ví, gửi thông báo qua SMS', quote: 'trừ tiền ví và gửi thông báo cho người dùng', why: 'Đây là việc hệ thống làm khi một giao dịch thành công.' },
-        { id: 'hv3', object: 'gd', also: ['sdd'], label: 'Hành vi', text: 'Chọn sai nhà mạng thì tự đổi theo số', quote: 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập', why: 'Việc này xảy ra khi đang tạo giao dịch. Nhà mạng là thông tin của số được nạp, nên đặt ở Số di động được nạp cũng đúng.' },
-        { id: 'hv4', object: 'gd', also: ['ndv'], label: 'Hành vi', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví', quote: 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví', why: 'Việc này xảy ra khi giao dịch không thực hiện được. Số dư là của người dùng ví, nên đặt ở Người dùng ví cũng đúng.' },
+        { id: 'hv1', object: 'gd', label: 'Hành vi người dùng', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá', quote: 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá', why: 'Làm xong ba thao tác này là tạo ra một giao dịch.' },
+        { id: 'hv2', object: 'gd', label: 'Hành vi hệ thống', text: 'Trừ tiền ví, gửi thông báo qua SMS', quote: 'trừ tiền ví và gửi thông báo cho người dùng', why: 'Đây là việc hệ thống làm khi một giao dịch thành công.' },
+        { id: 'hv3', object: 'gd', also: ['sdd'], label: 'Hành vi hệ thống', text: 'Chọn sai nhà mạng thì tự đổi theo số', quote: 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập', why: 'Việc này xảy ra khi đang tạo giao dịch. Nhà mạng là thông tin của số được nạp, nên đặt ở Số di động được nạp cũng đúng.' },
+        { id: 'hv4', object: 'gd', also: ['ndv'], label: 'Hành vi hệ thống', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví', quote: 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví', why: 'Việc này xảy ra khi giao dịch không thực hiện được. Số dư là của người dùng ví, nên đặt ở Người dùng ví cũng đúng.' },
         { id: 'xt', object: 'ndv', label: 'Điều kiện', text: 'Đã xác thực tài khoản', quote: 'đã xác thực tài khoản', why: 'Xác thực là trạng thái tài khoản của người dùng ví.' },
         { id: 'cm', object: 'sdd', label: 'Ràng buộc', text: 'Của mình hoặc của người khác', quote: 'của mình hoặc của người khác', why: 'Đoạn này nói số được nạp là số của ai.' },
         { id: 'mg', object: 'gd', label: 'Ràng buộc', text: '6 mệnh giá từ 10.000đ đến 500.000đ', quote: '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ', why: 'Mệnh giá là số tiền của một giao dịch.' },
