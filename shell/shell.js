@@ -352,16 +352,18 @@
       kinds && h('dl', {}, kinds.map(k => h('div', {}, h('dt', { style: `background:${k.color};color:${k.ink || '#fff'}` }, k.name), h('dd', {}, k.text)))));
   }
 
-  // Trang mở đầu minigame: tranh phủ kín màn hình, giới thiệu và cách chơi ở cùng một thẻ. Bấm chơi là vào thẳng ván.
+  // Trang mở đầu minigame: tranh phủ kín màn hình, giới thiệu và cách chơi ở cùng một thẻ. Khung thẻ theo chủ đề ở shell/opening/themes.css, chọn qua data-game. Bấm chơi là vào thẳng ván.
   function openingPage(u, gates, play) {
     const after = nextOf(u, gates);
-    return h('section', { class: 'opening', style: `background-image:url(shell/opening/${encodeURIComponent(u.game.id)}.svg)` },
+    return h('section', { class: 'opening', 'data-game': u.game.id, style: `background-image:url(shell/opening/${encodeURIComponent(u.game.id)}.svg)` },
       h('div', { class: 'opening-text' },
-        h('span', { class: 'opening-tag' }, 'Minigame, không bắt buộc'),
-        h('h1', {}, u.title),
-        h('p', {}, u.intro),
-        u.game.how && [h('h2', {}, 'Cách chơi'), h('ol', { class: 'how' }, u.game.how.map(howStep))],
-        h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.'),
+        h('header', { class: 'opening-head' },
+          h('span', { class: 'opening-tag' }, 'Minigame, không bắt buộc'),
+          h('h1', {}, u.title),
+          h('p', { class: 'opening-intro' }, u.intro)),
+        h('div', { class: 'opening-body' },
+          u.game.how && [h('h2', {}, 'Cách chơi'), h('ol', { class: 'how' }, u.game.how.map(howStep))],
+          h('p', { class: 'opening-note' }, 'Không chơi vẫn lấy đủ 3 chìa khóa.')),
         h('div', { class: 'opening-acts' },
           h('button', { type: 'button', class: 'btn play-now', onclick: play }, played(u) ? 'Vào chơi lại' : 'Chơi thử'),
           h('a', { class: 'btn quiet', href: after ? after.url : '#/' }, after ? `Bỏ qua, sang ${after.title} →` : 'Để sau, về bản đồ'))));
