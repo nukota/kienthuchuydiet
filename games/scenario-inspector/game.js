@@ -16,10 +16,10 @@ registerGame({
         text: 'Cuối bài, tìm các rule chưa có scenario nào kiểm tra.' },
       { title: 'Phản đối: nêu đúng lỗi và bằng chứng',
         kinds: [
-          { name: 'Trùng lặp', color: '#2459C4', text: 'Giống một scenario trước đó' },
-          { name: 'Thiếu điều kiện', color: '#FFC93C', ink: '#1E2840', text: 'Chưa đủ để biết chắc kết quả' },
-          { name: 'Sai nghiệp vụ', color: '#6B3FA8', text: 'Thành công ghi thành thất bại, hoặc ngược lại' },
-          { name: 'Nằm ngoài requirement', color: '#FF8A3D', ink: '#1E2840', text: 'Requirement không hề nói tới' }
+          { name: 'Trùng lặp', color: '#4A70B8', text: 'Giống một scenario trước đó' },
+          { name: 'Thiếu điều kiện', color: '#F4D98C', ink: '#1E2840', text: 'Chưa đủ để biết chắc kết quả' },
+          { name: 'Sai nghiệp vụ', color: '#7A5FA6', text: 'Thành công ghi thành thất bại, hoặc ngược lại' },
+          { name: 'Nằm ngoài requirement', color: '#F2B98F', ink: '#1E2840', text: 'Requirement không hề nói tới' }
         ] }
     ],
     warn: 'Khắt khe hơn ải Viết scenario: thành công mà ghi thiếu một điều kiện cũng là lỗi!',

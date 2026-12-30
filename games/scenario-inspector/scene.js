@@ -5,10 +5,10 @@ const INK = '#1E2840';
 /* ---------- Đồng nghiệp ---------- */
 // Ngoại hình chọn theo emoji đầu tiên của opp trong dữ liệu. Emoji lạ thì dùng DEFAULT_LOOK.
 const LOOKS = {
-  '👩‍🏫': {skin: '#F6CBA4', hair: '#5A2E22', coat: '#E5484D', cut: 'bun', glasses: true},
-  '👩‍💼': {skin: '#FAD7B5', hair: '#232A45', coat: '#8A56C9', cut: 'long'},
-  '🧑‍💻': {skin: '#E9B48A', hair: '#232A45', coat: '#1F9D7A', cut: 'short'},
-  '👨‍💻': {skin: '#E9B48A', hair: '#3A2A22', coat: '#F2803A', cut: 'short', glasses: true}};
+  '👩‍🏫': {skin: '#F6CBA4', hair: '#5A2E22', coat: '#C96A66', cut: 'bun', glasses: true},
+  '👩‍💼': {skin: '#FAD7B5', hair: '#232A45', coat: '#8B78B5', cut: 'long'},
+  '🧑‍💻': {skin: '#E9B48A', hair: '#232A45', coat: '#5B9A86', cut: 'short'},
+  '👨‍💻': {skin: '#E9B48A', hair: '#3A2A22', coat: '#C98A5E', cut: 'short', glasses: true}};
 const DEFAULT_LOOK = LOOKS['🧑‍💻'];
 
 const HAIR_BACK = {
@@ -66,10 +66,10 @@ function sceneHtml(opp, mood, extra) {
 /* ---------- Biểu tượng ---------- */
 const icon = (body, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 const line = (d, w = 4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const HEART = `<path d="M12 21C5 15 2 12 2 7.800A5 5 0 0 1 12 6a5 5 0 0 1 10 1.800C22 12 19 15 12 21z" fill="var(--h,#E5484D)" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`;
+const HEART = `<path d="M12 21C5 15 2 12 2 7.800A5 5 0 0 1 12 6a5 5 0 0 1 10 1.800C22 12 19 15 12 21z" fill="var(--h,#D05F5C)" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`;
 const IC = {
   ok: icon(line('M5 13l5 5L19 7')), no: icon(line('M6 6l12 12M18 6L6 18')), heart: icon(HEART),
-  star: icon('<path d="M12 2l3 7 7.500.6-5.700 5 1.800 7.400L12 18l-6.600 4 1.800-7.400-5.700-5L9 9z" fill="var(--s,#FFD25E)" stroke="#1E2840" stroke-width="2" stroke-linejoin="round"/>'),
+  star: icon('<path d="M12 2l3 7 7.500.6-5.700 5 1.800 7.400L12 18l-6.600 4 1.800-7.400-5.700-5L9 9z" fill="var(--s,#F2C75C)" stroke="#1E2840" stroke-width="2" stroke-linejoin="round"/>'),
   broken: icon(HEART + '<path d="M13 5l-4 6 5 3-3 6" fill="none" stroke="#1E2840" stroke-width="2.500" stroke-linejoin="round"/>'),
   target: icon(`<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="2.500" fill="currentColor"/>`)};
 
@@ -82,7 +82,5 @@ function burst(points, inner, seed = 0) {
   }).join(' ');
 }
 const burstSvg = (fill, points = 18, inner = 36) => `<svg class="burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${burst(points, inner)}" fill="${INK}" transform="translate(1.500 2.500)"/><polygon points="${burst(points, inner)}" fill="${fill}" stroke="${INK}" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
-// Cánh tay chỉ thẳng khi phản đối.
-const POINTING = `<svg class="pointing" viewBox="0 0 420 150" aria-hidden="true"><g stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M250 38l180-14v112l-180-14z" fill="#2459C4"/><path d="M226 34h30v94h-30z" fill="#fff"/><path d="M228 42c-28-10-62-8-84 4l-126 2c-16 2-16 26 0 27l106 3c-2 26 12 46 40 48 24 2 46 0 64-6z" fill="#F6CBA4"/><path d="M124 78c14 4 34 4 48-2M130 98c14 4 30 3 42-2M142 114c10 3 20 2 30-2" fill="none"/></g></svg>`;
 const TABLE = `<svg class="tb" viewBox="0 0 200 120" aria-hidden="true"><g stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M34 34h14v78H34zM152 34h14v78h-14z" fill="#A85B22"/><path d="M10 14h180v24H10z" fill="#E08A3C"/></g></svg>`;
 const DOOR = `<svg class="dr" viewBox="0 0 120 150" aria-hidden="true"><g stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M10 6h100v140H10z" fill="#17203A"/><path d="M10 6l64 18v116l-64 6z" fill="#E08A3C"/><circle cx="60" cy="86" r="5" fill="#FFD25E"/></g></svg>`;

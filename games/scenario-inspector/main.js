@@ -10,9 +10,8 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ========== HIỆU ỨNG ========== */
 function fx(text, ok) {
-  const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 400);
-  const o = document.createElement('div'); o.className = 'objection' + (ok ? ' ok' : ''); o.innerHTML = `${ok ? '' : POINTING}<div class="shout">${burstSvg(ok ? '#1F9D5C' : '#E5484D')}<span>${text}</span></div>`; document.body.appendChild(o); setTimeout(() => o.remove(), 950);
-  if (navigator.vibrate) try { navigator.vibrate(ok ? 30 : [40, 30, 60]); } catch (e) {}
+  const o = document.createElement('div'); o.className = 'objection' + (ok ? ' ok' : ''); o.innerHTML = `<div class="shout">${burstSvg(ok ? '#3E8E66' : '#C75450')}<span>${text}</span></div>`; document.body.appendChild(o); setTimeout(() => o.remove(), 700);
+  if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
 }
 function shredCard(cb) {
   const el = document.querySelector('.scen'); if (!el) return cb();
@@ -20,23 +19,17 @@ function shredCard(cb) {
   setTimeout(() => {
     const r = el.getBoundingClientRect();
     ['l', 'r'].forEach(side => { const c = el.cloneNode(true); c.className = 'scen half ' + side; Object.assign(c.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); document.body.appendChild(c); setTimeout(() => c.remove(), 1000); });
-    for (let k = 0; k < 14; k++) { const b = document.createElement('span'); b.className = 'confetti'; b.style.left = (r.left + Math.random() * r.width) + 'px'; b.style.top = (r.top + Math.random() * r.height) + 'px'; b.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); b.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg'); document.body.appendChild(b); setTimeout(() => b.remove(), 1200); }
     el.style.visibility = 'hidden';
     if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {}
     setTimeout(cb, 450);
   }, 420);
 }
-function crack() {
-  const c = document.createElement('div'); c.className = 'crack';
-  const x = 40 + Math.random() * 20, y = 35 + Math.random() * 20;
-  const lines = Array.from({length: 9}, (_, k) => { const a = k / 9 * Math.PI * 2 + Math.random() * .4; let px = x, py = y, d = `M${x} ${y}`; for (let j = 0; j < 4; j++) { px += Math.cos(a + (Math.random() - .5) * .8) * (6 + Math.random() * 10); py += Math.sin(a + (Math.random() - .5) * .8) * (6 + Math.random() * 10); d += ` L${px.toFixed(1)} ${py.toFixed(1)}`; } return `<path d="${d}"/>`; }).join('');
-  c.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}<circle cx="${x}" cy="${y}" r="2.2"/></svg>`;
-  document.body.appendChild(c); setTimeout(() => c.remove(), 1500);
+function breakHeart() {
   const h = document.querySelector('.hearts'); if (h) { const r = h.getBoundingClientRect(); const b = document.createElement('span'); b.className = 'heartbreak'; b.innerHTML = IC.broken; b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = r.bottom + 'px'; document.body.appendChild(b); setTimeout(() => b.remove(), 1100); }
 }
 function bigFx(html, cls, ms) { const o = document.createElement('div'); o.className = 'bigfx ' + cls; o.innerHTML = html; document.body.appendChild(o); setTimeout(() => o.remove(), ms || 1600); }
 function shake() { const r = document.querySelector('.room'); if (r) { r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); } }
-function loseHeart() { S.hearts = Math.max(0, S.hearts - 1); S.laugh = true; setTimeout(crack, 20); if (S.hearts === 0) setTimeout(() => bigFx(DOOR + '<b>Bạn bị mời ra khỏi phòng họp!</b>', 'door', 1900), 500); setTimeout(() => { const h = document.querySelector('.hearts'); if (h) { h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); } }, 30); }
+function loseHeart() { S.hearts = Math.max(0, S.hearts - 1); S.laugh = true; setTimeout(breakHeart, 20); if (S.hearts === 0) setTimeout(() => bigFx(DOOR + '<b>Bạn bị mời ra khỏi phòng họp!</b>', 'door', 1900), 500); setTimeout(() => { const h = document.querySelector('.hearts'); if (h) { h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); } }, 30); }
 
 /* ========== GIAO DIỆN ========== */
 // Thanh trên cùng khi chơi: tiến độ từng scenario và tim uy tín.
@@ -147,7 +140,7 @@ function vEnd() {
    <section class="hero ${S.hearts === 0 ? 'lose' : ''}"><div class="ehd"><span class="case">${esc(c.tier)} · ${esc(c.title.split(' · ')[1])}</span><h1>${S.hearts === 0 ? 'Mất hết uy tín' : stars === 3 ? 'Thắng tuyệt đối' : 'Thắng vụ này'}</h1>
     <div class="stars" role="img" aria-label="${stars} trên 3 sao">${[1, 2, 3].map(k => `<span class="${k <= stars ? '' : 'off'}">${IC.star}</span>`).join('')}</div>
     <p>Đúng ${caught}/${rows.length} lượt, còn ${S.hearts}/${c.hearts} tim</p></div>
-    <div class="score">${burstSvg('#FFD25E', 16, 38)}<strong>${S.score}</strong><span>điểm</span></div>${person(c.opp[0], mood)}</section>
+    <div class="score">${burstSvg('#F6DC94', 16, 40)}<strong>${S.score}</strong><span>điểm</span></div>${person(c.opp[0], mood)}</section>
    <div class="card">
    ${bad.length ? `<section class="eg"><h2>Cần xem lại <span class="mut">(${bad.length})</span></h2>${badHtml}</section>` : '<p class="sm">Không sai lượt nào.</p>'}
    ${good.length ? `<section class="eg"><div class="egh"><h2>Làm đúng <span class="mut">(${good.length})</span></h2><button class="tgl" data-act="good" aria-expanded="${S.goodOpen}">${S.goodOpen ? 'Ẩn câu scenario' : 'Xem câu scenario'}</button></div><div class="egl">${goodHtml}</div></section>` : ''}
@@ -200,8 +193,8 @@ function agree() {
 function object() {
   fx('PHẢN ĐỐI!');
   const s = SC();
-  if (!s.issue) { later(() => { loseHeart(); done(false, 'Phản đối nhầm', `Scenario này ổn. ${esc(s.why)}`, rnd(LINES.wrongObj), false); }, 700); }
-  else later(() => { S.phase = 'type'; S.say = 'Hả?! Lỗi gì, em nói thử coi!'; S.sweat = true; render(); document.querySelector('.ctl').scrollIntoView({block: 'nearest'}); }, 700);
+  if (!s.issue) { later(() => { loseHeart(); done(false, 'Phản đối nhầm', `Scenario này ổn. ${esc(s.why)}`, rnd(LINES.wrongObj), false); }, 450); }
+  else later(() => { S.phase = 'type'; S.say = 'Hả?! Lỗi gì, em nói thử coi!'; S.sweat = true; render(); document.querySelector('.ctl').scrollIntoView({block: 'nearest'}); }, 450);
 }
 function pickType(t) {
   const s = SC();
@@ -243,7 +236,7 @@ function finRows(f, pick) {
 function pickFinal(k) {
   const f = C().final, pick = f.multi ? S.sel.slice().sort() : [k], ok = pick.length === f.ok.length && f.ok.every(x => pick.includes(x));
   S.log[C().sc.length] = {ok, label: ok ? 'Phát hiện chỗ thiếu độ phủ' : 'Bỏ sót chỗ thiếu độ phủ', why: f.why, pick};
-  if (ok) { S.score += PT.final; fx('PHẢN ĐỐI!'); later(() => { bigFx(C().boss ? TABLE + '<b>LẬT BÀN!</b><span>SẬP LUÔN CẢ PHÒNG HỌP!</span>' : TABLE + '<b>LẬT BÀN!</b><span>ĐÒN QUYẾT ĐỊNH!</span>', 'flip' + (C().boss ? ' boss' : ''), C().boss ? 2300 : 1700); S.flip = true; S.laugh = false; S.fb = {ok, title: `Đòn quyết định! +${PT.final}`, why: finRows(f, pick) + '<span class="mut sm">Đối phương ngất xỉu.</span>'}; S.say = f.caught; S.sweat = true; S.phase = 'fb'; render(); scrollTo(0, 0); shake(); if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} }, 700); }
+  if (ok) { S.score += PT.final; fx('PHẢN ĐỐI!'); later(() => { bigFx(C().boss ? TABLE + '<b>LẬT BÀN!</b><span>SẬP LUÔN CẢ PHÒNG HỌP!</span>' : TABLE + '<b>LẬT BÀN!</b><span>ĐÒN QUYẾT ĐỊNH!</span>', 'flip', 1400); S.flip = true; S.laugh = false; S.fb = {ok, title: `Đòn quyết định! +${PT.final}`, why: finRows(f, pick) + '<span class="mut sm">Đối phương ngất xỉu.</span>'}; S.say = f.caught; S.sweat = true; S.phase = 'fb'; render(); scrollTo(0, 0); shake(); if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} }, 700); }
   else { const miss = f.ok.filter(x => !pick.includes(x)), extra = pick.filter(x => !f.ok.includes(x));
     loseHeart(); S.fb = {ok, title: miss.length && !extra.length ? `Chọn chưa đủ: còn sót ${miss.length} rule` : !miss.length ? `Chọn thừa ${extra.length} rule đã có scenario` : 'Chọn chưa đúng', why: '<span class="sm">Có ' + f.ok.length + ' rule chưa có scenario kiểm tra.</span>' + finRows(f, pick)}; S.say = f.escaped; S.sweat = false; S.phase = 'fb'; render(); scrollTo(0, 0); shake(); }
 }
