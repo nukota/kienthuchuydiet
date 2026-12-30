@@ -95,7 +95,7 @@
 
   // Các nhánh theo thứ tự trên mindmap. Nhánh cuối là các điều kiện không thuộc thẻ nào.
   function branches() {
-    const list = level.objects.map(name => ({ name, cards: level.cards.filter(c => objectOf(c) === name), acts: level.behaviors.filter(b => b.object === name) }));
+    const list = level.objects.map(name => ({ name, cards: level.cards.filter(c => objectOf(c) === name), acts: level.behaviors.filter(b => objectOf(b) === name) }));
     const loose = level.conditions.filter(c => !c.card);
     return loose.length ? [...list, { name: 'Khác', cards: [], acts: [], loose }] : list;
   }

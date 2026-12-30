@@ -40,15 +40,12 @@ const DATA = {
         { id: 'sdd', name: 'Số di động được nạp' },
         { id: 'gd', name: 'Giao dịch nạp tiền', main: true }
       ],
-      // Hành vi có sẵn trên mindmap, người chơi không phải xếp.
-      actions: [
-        { id: 'hv1', object: 'gd', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá' },
-        { id: 'hv2', object: 'gd', text: 'Trừ tiền ví, gửi thông báo qua SMS' },
-        { id: 'hv3', object: 'gd', text: 'Chọn sai nhà mạng thì tự đổi theo số' },
-        { id: 'hv4', object: 'gd', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví' }
-      ],
       // object là đáp án chính, also là các đối tượng khác cũng được tính đúng.
       cards: [
+        { id: 'hv1', object: 'gd', label: 'Hành vi', text: 'Chọn nhà mạng, nhập số, chọn mệnh giá', quote: 'chọn nhà mạng, nhập số điện thoại và chọn mệnh giá', why: 'Làm xong ba thao tác này là tạo ra một giao dịch.' },
+        { id: 'hv2', object: 'gd', label: 'Hành vi', text: 'Trừ tiền ví, gửi thông báo qua SMS', quote: 'trừ tiền ví và gửi thông báo cho người dùng', why: 'Đây là việc hệ thống làm khi một giao dịch thành công.' },
+        { id: 'hv3', object: 'gd', also: ['sdd'], label: 'Hành vi', text: 'Chọn sai nhà mạng thì tự đổi theo số', quote: 'Nếu người dùng chọn sai nhà mạng, hệ thống tự đổi theo số điện thoại đã nhập', why: 'Việc này xảy ra khi đang tạo giao dịch. Nhà mạng là thông tin của số được nạp, nên đặt ở Số di động được nạp cũng đúng.' },
+        { id: 'hv4', object: 'gd', also: ['ndv'], label: 'Hành vi', text: 'Thiếu số dư thì gợi ý nạp thêm vào ví', quote: 'Khi số dư ví không đủ, hệ thống gợi ý nạp thêm tiền vào ví', why: 'Việc này xảy ra khi giao dịch không thực hiện được. Số dư là của người dùng ví, nên đặt ở Người dùng ví cũng đúng.' },
         { id: 'xt', object: 'ndv', label: 'Điều kiện', text: 'Đã xác thực tài khoản', quote: 'đã xác thực tài khoản', why: 'Xác thực là trạng thái tài khoản của người dùng ví.' },
         { id: 'cm', object: 'sdd', label: 'Ràng buộc', text: 'Của mình hoặc của người khác', quote: 'của mình hoặc của người khác', why: 'Đoạn này nói số được nạp là số của ai.' },
         { id: 'mg', object: 'gd', label: 'Ràng buộc', text: '6 mệnh giá từ 10.000đ đến 500.000đ', quote: '10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ', why: 'Mệnh giá là số tiền của một giao dịch.' },

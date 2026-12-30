@@ -6,6 +6,7 @@
   // state = { places: { id thẻ: id object }, order: [id thẻ], done }
   let state;
   let picked = null;
+  let showKey = false;   // màn kết quả: đang xem mindmap đúng thay vì bài của người chơi
 
   const save = () => SkillLab.save(state);
   const card = id => level.cards.find(c => c.id === id);
@@ -42,33 +43,50 @@
   }
   root.addEventListener('toggle', ev => { if (ev.target.matches('[data-labels]')) showLabels = ev.target.open; }, true);
 
-  function chip(c, objectId) {
-    const bad = state.done && !fits(c, objectId);
-    return `<li class="chip ${c.label === 'Điều kiện' ? 'cond' : 'rule'} ${bad ? 'bad' : ''}">
-      <div><span><small>${c.label}</small>${c.text}</span>${state.done ? `<b>${bad ? '✗' : '✓'}</b>` : `<button class="x" data-act="back" data-id="${c.id}" aria-label="Lấy lại thẻ ${c.text}">✕</button>`}</div>
-      ${bad ? `<p>Đúng chỗ: <b>${[c.object, ...(c.also || [])].map(nameOf).join('</b> hoặc <b>')}</b>. ${c.why}</p>` : ''}</li>`;
+  const homes = c => [c.object, ...(c.also || [])].map(nameOf);
+  // Lúc xếp, thẻ mang màu của nhãn. Khi đã chấm, màu chỉ còn nói đúng hay sai.
+  function chip(c) {
+    if (!state.done) return `<li class="chip ${LABELS[c.label]}"><div><span><small>${c.label}</small>${c.text}</span><button class="x" data-act="back" data-id="${c.id}" aria-label="Lấy lại thẻ ${c.text}">✕</button></div></li>`;
+    const wrong = !fits(c, state.places[c.id]);
+    const note = !wrong ? '' : showKey ? `<p>Chuyển từ ${nameOf(state.places[c.id])}</p>` : `<p>Sai → ${homes(c).join(' hoặc ')}</p>`;
+    return `<li class="chip mark ${!wrong ? 'right' : showKey ? 'moved' : 'bad'}" data-card="${c.id}"><div><span><small>${c.label}</small>${c.text}</span><b aria-hidden="true">${wrong && !showKey ? '✗' : '✓'}</b></div>${note}</li>`;
+  }
+
+  // Đổi giữa bài của người chơi và mindmap đúng: thẻ trượt từ chỗ cũ sang chỗ mới, thẻ sai nằm trên cùng để dễ theo dõi.
+  function flip() {
+    const spots = () => new Map([...root.querySelectorAll('[data-card]')].map(el => [el.dataset.card, el.getBoundingClientRect()]));
+    const old = spots();
+    showKey = !showKey;
+    render();
+    root.querySelector('[data-act=flip]').focus({ preventScroll: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.querySelectorAll('[data-card]').forEach(el => {
+      const a = old.get(el.dataset.card), b = el.getBoundingClientRect(), wrong = !el.classList.contains('right');
+      if (Math.hypot(a.left - b.left, a.top - b.top) < 1) return;
+      const z = { position: 'relative', zIndex: wrong ? 2 : 1 };
+      el.animate([{ ...z, transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { ...z, transform: 'none' }], { duration: wrong ? 900 : 500, easing: 'cubic-bezier(.4,0,.2,1)' });
+    });
   }
 
   function render() {
     const rest = waiting();
     const nodes = level.objects.map(o => {
-      const inside = level.cards.filter(c => state.places[c.id] === o.id);
+      const inside = level.cards.filter(c => (state.done && showKey ? homeOf(c) : state.places[c.id]) === o.id);
       return `<li><section class="node ${picked ? 'target' : ''}" data-drop="${o.id}">
         <header><h2>${o.name}</h2><span>${o.main ? 'Đối tượng chính' : 'Đối tượng phụ'}</span></header>
-        <ul class="chips">${level.actions.filter(a => a.object === o.id).map(a => `<li class="chip act"><div><span><small>Hành vi</small>${a.text}</span></div></li>`).join('')}
-          ${inside.map(c => chip(c, o.id)).join('')}</ul>
-        ${picked ? `<button class="btn line" data-act="place" data-id="${o.id}">Đặt vào đây</button>` : inside.length || state.done ? '' : '<p class="empty">Chưa xếp thẻ nào vào đây</p>'}
+        <ul class="chips">${inside.map(c => chip(c)).join('')}</ul>
+        ${picked ? `<button class="btn line" data-act="place" data-id="${o.id}">Đặt vào đây</button>` : inside.length ? '' : `<p class="empty">${state.done ? 'Không có thẻ nào' : 'Chưa xếp thẻ nào vào đây'}</p>`}
       </section></li>`;
     }).join('');
     const map = `<section class="board"><div class="root"><b>${level.title}</b><span>Mục tiêu: ${level.goal}</span></div><ul class="branches">${nodes}</ul></section>`;
     root.innerHTML = state.done ? viewResult(map) : `
       <div class="head"><h1>Vẽ mindmap</h1><span>${rest.length ? `Còn ${rest.length} thẻ chưa xếp` : 'Đã xếp hết'}</span><button class="btn" data-act="check" ${rest.length ? 'disabled' : ''}>Kiểm tra</button></div>
-      <header><p>Từ các đoạn đã gắn nhãn: <b>mục tiêu</b> nằm ở gốc, mỗi <b>đối tượng</b> là một nhánh, <b>hành vi</b> đã được đặt sẵn. Việc của bạn là xếp các thẻ <b>điều kiện</b> và <b>ràng buộc</b> vào đúng đối tượng mà nó nói tới.</p></header>
+      <header><p>Từ các đoạn đã gắn nhãn: <b>mục tiêu</b> nằm ở gốc, mỗi <b>đối tượng</b> là một nhánh. Việc của bạn là xếp các thẻ <b>hành vi</b>, <b>điều kiện</b> và <b>ràng buộc</b> vào đúng đối tượng mà nó nói tới.</p></header>
       ${labelled(picked)}
       <div class="cols">
         <aside class="card"><h2>Thẻ cần xếp (${rest.length})</h2>
           ${rest.length ? '<p class="hint">Chọn một thẻ rồi chọn đối tượng, hoặc kéo thẻ thả vào.</p>' : '<p class="hint">Đã xếp hết. Bạn vẫn đổi chỗ được trước khi kiểm tra.</p>'}
-          ${rest.map(c => `<button class="tile ${c.label === 'Điều kiện' ? 'cond' : 'rule'}" draggable="true" data-act="pick" data-id="${c.id}" aria-pressed="${picked === c.id}"><small>${c.label}</small>${c.text}${picked === c.id ? `<q>${c.quote}</q>` : ''}</button>`).join('')}</aside>
+          ${rest.map(c => `<button class="tile ${LABELS[c.label]}" draggable="true" data-act="pick" data-id="${c.id}" aria-pressed="${picked === c.id}"><small>${c.label}</small>${c.text}${picked === c.id ? `<q>${c.quote}</q>` : ''}</button>`).join('')}</aside>
         ${map}
       </div>`;
   }
@@ -76,10 +94,20 @@
   function viewResult(map) {
     const n = right(), all = level.cards.length;
     return `
-      <header class="score ${n >= all * DATA.passRate ? 'good' : ''}"><div><h1>Đúng ${n}/${all} thẻ</h1><p>${n === all ? 'Mindmap của bạn khớp với đáp án.' : 'Thẻ có dấu ✗ kèm chỗ đúng và lý do.'} ${n >= all * DATA.passRate ? `Ải Viết scenario sẽ dùng mindmap này.` : `Cần đúng ít nhất ${Math.ceil(all * DATA.passRate)} thẻ để lấy chìa khóa. Xem chỗ sai bên dưới rồi làm lại nhé.`}</p></div>
+      <header class="score ${n >= all * DATA.passRate ? 'good' : ''}"><div><h1>Đúng ${n}/${all} thẻ</h1><p>${n === all ? 'Mindmap của bạn khớp với đáp án.' : 'Bấm "Xem mindmap đúng" để thấy các thẻ sai chuyển về đâu.'} ${n >= all * DATA.passRate ? `Ải Viết scenario sẽ dùng mindmap này.` : `Cần đúng ít nhất ${Math.ceil(all * DATA.passRate)} thẻ để lấy chìa khóa.`}</p></div>
         <div class="row"><button class="btn line" data-act="restart">Làm lại từ đầu</button><button class="btn" data-act="exit">Về bản đồ</button></div></header>
+      <div class="view"><h2>${showKey ? 'Mindmap đúng' : 'Mindmap của bạn'}</h2><ul class="key"><li class="right">✓ ${showKey ? 'Bạn đã xếp đúng' : 'Đúng'}</li>${n < all ? showKey ? '<li class="moved">✓ Thẻ sai đã chuyển về đúng chỗ</li>' : '<li class="bad">✗ Sai chỗ</li>' : ''}</ul>
+        ${n < all ? `<button class="btn" data-act="flip">${showKey ? 'Xem lại bài của bạn' : 'Xem mindmap đúng'}</button>` : ''}</div>
       ${map}
+      ${explain()}
       ${labelled()}`;
+  }
+  // Giải thích nằm dưới mindmap: thẻ sai hiện sẵn, thẻ đúng thu gọn.
+  function explain() {
+    const good = level.cards.filter(c => fits(c, state.places[c.id])), bad = level.cards.filter(c => !good.includes(c));
+    const list = cards => `<ul class="whys">${cards.map(c => `<li><b>${c.text}</b><span>${good.includes(c) ? nameOf(state.places[c.id]) : `<s>${nameOf(state.places[c.id])}</s> → <strong>${homes(c).join(' hoặc ')}</strong>`}</span><p>${c.why}</p></li>`).join('')}</ul>`;
+    return `<section class="card">${bad.length ? `<h2>Vì sao ${bad.length} thẻ này sai chỗ</h2>${list(bad)}` : ''}
+      ${good.length ? `<details><summary>Lý do của ${good.length} thẻ đúng</summary>${list(good)}</details>` : ''}</section>`;
   }
 
   /* ---------- Luật ---------- */
@@ -90,7 +118,7 @@
   }
   function check() {
     if (state.done || waiting().length) return;
-    state.done = true; picked = null;
+    state.done = true; picked = null; showKey = false;
     save();
     writeNotes();
     SkillLab.finish({ score: right(), maxScore: level.cards.length, passed: right() >= level.cards.length * DATA.passRate });
@@ -103,7 +131,7 @@
   // Bổ sung đối tượng cho các ý đã ghi ở ải trước.
   function writeNotes() {
     SkillLab.note([...level.objects.map(o => ({ id: o.id, place: o.name })),
-      ...level.actions.map(a => ({ id: a.id, place: nameOf(a.object) })), ...level.cards.map(c => ({ id: c.id, place: nameOf(homeOf(c)) }))]);
+      ...level.cards.map(c => ({ id: c.id, place: nameOf(homeOf(c)) }))]);
   }
 
   /* ---------- Điều khiển ---------- */
@@ -115,6 +143,7 @@
     if (act === 'place') place(picked, id);
     if (act === 'back') { delete state.places[id]; save(); render(); }
     if (act === 'check') check();
+    if (act === 'flip') flip();
     if (act === 'restart') restart();
     if (act === 'exit') SkillLab.exit();
   });
