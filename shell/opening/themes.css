@@ -40,29 +40,35 @@
 [data-game="cho-ca"] .play-now{border-color:#0B666A;border-radius:99px;background:#0F7B80;box-shadow:0 4px 0 #084C4F}
 [data-game="cho-ca"] .quiet{color:#084C4F}
 
-/* ---------- Trùm Review: trang truyện tranh, tiêu đề nghiêng, lời giới thiệu trong bong bóng thoại ---------- */
-[data-game="scenario-inspector"] .opening-text{--bar:#1E2840;--shade:#1E284066;--gap:24px;border:5px solid #1E2840;border-radius:12px;background:#fff;box-shadow:10px 10px 0 #1E2840}
-[data-game="scenario-inspector"] .opening-head{padding-bottom:16px;border-bottom:5px solid #1E2840;border-radius:6px 6px 0 0;background:radial-gradient(#C9302F 2px,#0000 2.500px) 0 0/12px 12px,#E5484D}
-[data-game="scenario-inspector"] .opening-tag{border:3px solid #1E2840;border-radius:4px;background:#fff;transform:rotate(-2deg)}
-[data-game="scenario-inspector"] h1{justify-self:start;margin:2px 0 6px;padding:2px 18px 4px;border:4px solid #1E2840;background:#FFD25E;box-shadow:5px 5px 0 #1E2840;transform:rotate(-1.500deg)}
-[data-game="scenario-inspector"] .opening-intro{position:relative;margin-top:10px;padding:10px 16px;border:3px solid #1E2840;border-radius:18px;background:#fff}
-[data-game="scenario-inspector"] .opening-intro::before{content:"";position:absolute;left:34px;top:-15px;width:26px;height:15px;background:#1E2840;clip-path:polygon(0 100%,100% 100%,20% 0)}
-[data-game="scenario-inspector"] .opening-intro::after{content:"";position:absolute;left:38px;top:-7px;width:16px;height:10px;background:#fff;clip-path:polygon(0 100%,100% 100%,16% 0)}
-[data-game="scenario-inspector"] .opening-body{padding-top:14px}
-[data-game="scenario-inspector"] h2{display:inline-block;align-self:flex-start;margin-bottom:10px;padding:1px 14px 3px;background:#1E2840;color:#FFD25E;transform:skewX(-8deg)}
-[data-game="scenario-inspector"] .how li{padding:8px 12px 9px 50px;border:3px solid #1E2840;border-radius:6px;background:#FFF6D6}
-[data-game="scenario-inspector"] .how li:nth-child(2){background:#EAF4FF}[data-game="scenario-inspector"] .how li:nth-child(3){background:#FFE9E9}[data-game="scenario-inspector"] .how li:nth-child(4){background:#E9F9F0}
-[data-game="scenario-inspector"] .how li::before{top:0;width:36px;height:34px;border-radius:0 0 10px;background:#1E2840;color:#FFD25E;font-size:17px}
-[data-game="scenario-inspector"] .how dt{border:2px solid #1E2840}
-[data-game="scenario-inspector"] .opening-acts{border-top:5px solid #1E2840;border-radius:0 0 6px 6px;background:#FFD25E}
-[data-game="scenario-inspector"] .play-now{border:3px solid #1E2840;background:#C9302F;box-shadow:4px 4px 0 #1E2840}
-[data-game="scenario-inspector"] .quiet{color:#1E2840}
+/* ---------- Trùm Review: trang truyện tranh, viền đậm, bóng đổ cứng. Dùng khung có mục tiêu học (guide.css) ---------- */
+.guide[data-game="scenario-inspector"]{--k:#1E2840;--red:#C9302F}
+[data-game="scenario-inspector"] .gd-card{width:min(100%,1180px);border-width:5px;background:#fff;box-shadow:10px 10px 0 #1E2840}
+[data-game="scenario-inspector"] .gd-card header{padding-block:12px 14px;border-bottom:5px solid #1E2840;border-radius:4px 4px 0 0;background:radial-gradient(#C9302F 2px,#0000 2.500px) 0 0/12px 12px,#E5484D}
+[data-game="scenario-inspector"] .gd-card header::after{display:none}
+[data-game="scenario-inspector"] .gd-card h1{padding:0 18px 4px;border:4px solid #1E2840;background:#FFD25E;color:#1E2840;box-shadow:5px 5px 0 #1E2840;transform:rotate(-1.500deg)}
+[data-game="scenario-inspector"] .gd-opt{border:3px solid #1E2840;background:#fff;color:#1E2840;transform:rotate(1.500deg)}
+[data-game="scenario-inspector"] .gd-goal{border:3px solid #1E2840;border-left-width:10px;background:#EAF4FF}[data-game="scenario-inspector"] .gd-goal h2{color:#1B4699}
+[data-game="scenario-inspector"] .gd-main ol{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr)}
+[data-game="scenario-inspector"] .gd-main li{border-width:4px;border-radius:6px;background:#FFF6D6}[data-game="scenario-inspector"] .gd-main li:nth-child(2){background:#EAF4FF}[data-game="scenario-inspector"] .gd-main li:nth-child(3){background:#FFEDED}
+[data-game="scenario-inspector"] .gd-main i{border-radius:6px;background:#1E2840;color:#FFD25E}
+[data-game="scenario-inspector"] .gd-says{border-width:3px;background:#fff}
+[data-game="scenario-inspector"] .gd-sign{background:#1E2840}
+[data-game="scenario-inspector"] .gd-mark b{border-color:#1E2840;color:#fff}[data-game="scenario-inspector"] .yes b{background:#177A47}[data-game="scenario-inspector"] .no b{background:#C9302F}
+[data-game="scenario-inspector"] .gd-kinds div{grid-template-columns:194px minmax(0,1fr)}
+[data-game="scenario-inspector"] .gd-kinds .gd-tag{border:2px solid #1E2840;line-height:1.3;white-space:normal}
+[data-game="scenario-inspector"] .gd-text{color:#3F4A70}
+[data-game="scenario-inspector"] .gd-ends div{border-width:3px}
+[data-game="scenario-inspector"] .gd-acts{border-top:5px solid #1E2840;border-radius:0 0 4px 4px;background:#FFD25E}
+[data-game="scenario-inspector"] .gd-play{border:4px solid #1E2840;outline:0 solid #2459C4;background:#C9302F;box-shadow:4px 4px 0 #1E2840}[data-game="scenario-inspector"] .gd-play:focus-visible{outline-width:3px}
+.guide[data-game="scenario-inspector"] .quiet{color:#1E2840}
+@media (max-height:700px){[data-game="scenario-inspector"] .gd-card header{padding-block:6px 9px}[data-game="scenario-inspector"] .gd-warn,[data-game="scenario-inspector"] .gd-goal{margin-bottom:6px;padding-block:3px}[data-game="scenario-inspector"] .gd-main{padding-block:7px 6px}[data-game="scenario-inspector"] .gd-kinds{gap:5px}}
+@media (max-width:1099px){[data-game="scenario-inspector"] .gd-kinds div{grid-template-columns:118px minmax(0,1fr)}}
+@media (max-width:899px){[data-game="scenario-inspector"] .gd-main ol{grid-template-columns:minmax(0,1fr)}}
 
-@media (min-width:760px){[data-game="scenario-inspector"] .how dl div{grid-template-columns:188px minmax(0,1fr)}}
 @media (max-width:759px){
   .opening .play-now{padding:0 20px}
   [data-game="cua-khau"] .opening-text{margin-inline:8px;width:calc(100% - 16px)}
-  [data-game="scenario-inspector"] .opening-text{width:calc(100% - 6px);box-shadow:6px 6px 0 #1E2840}
+  [data-game="scenario-inspector"] .gd-card{box-shadow:6px 6px 0 #1E2840}
 }
 @media (hover:hover){.opening .play-now{transition:transform .12s}.opening .play-now:hover{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.opening .play-now{transition:none}.opening .play-now:hover{transform:none}}

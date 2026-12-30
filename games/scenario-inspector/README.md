@@ -22,6 +22,8 @@ Khi phản đối phải chọn đúng loại lỗi, rồi đưa bằng chứng:
 
 Cuối mỗi cấp có một câu chốt: chọn đúng và đủ các rule chưa có scenario nào kiểm tra. Màn hình rộng hiện bộ scenario bên trái, câu hỏi bên phải và đứng yên khi cuộn, để đối chiếu. Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`.
 
+Khi đưa bằng chứng, người chơi bấm thẳng vào câu requirement (hoặc scenario cũ) trong hồ sơ bên cạnh.
+
 ## Thắng, thua và tính điểm
 
 - **Mất 1 tim khi:** phản đối nhầm, chọn sai loại lỗi, sai bằng chứng, để lọt lỗi, hoặc sai câu chốt.
@@ -50,8 +52,9 @@ Trên cổng hiện chỉ chơi được bài trong hành trình. Ba cấp còn 
   - `final`: câu chốt. `ok` là các lựa chọn đúng, `notes` là giải thích cho từng lựa chọn.
   - `LESSONS`: bài dùng trong hành trình, theo id hành trình, cấu trúc như một phần tử của `CASES`.
   - `TYPES`: loại lỗi. `PT`: điểm. `LINES`: lời thoại.
-- Cách chơi ở trang mở đầu của cổng nằm trong `how` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `vIntro` trong `main.js`.
+- Cách chơi ở trang mở đầu của cổng nằm trong `guide` của `game.js`. Đổi luật hay con số thì sửa cả ở đó và ở `vIntro` trong `main.js`.
 - `main.js`: luật chơi, giao diện và phần nối với cổng.
-- `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
+- `scene.js`: hình vẽ SVG: đồng nghiệp, phòng họp, biểu tượng và hiệu ứng. Ngoại hình chọn theo emoji đầu tiên của `opp` (`LOOKS`), nét mặt đi theo số lỗi đã bị bắt (`moodOf`). Emoji thứ hai của `opp` không còn dùng.
+- `style.css`: giao diện phong cách truyện tranh, cùng bảng màu với tranh ở trang mở đầu. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`: `v` và các trường trong `SAVED` của `main.js`. Quan trọng nhất là `cleared` (cấp đã qua), `best` (kỷ lục từng cấp), `c` và `i` (cấp và scenario đang chơi), `hearts`, `score`, `log`. Thay hẳn bộ cấp thì tăng `SAVE_VERSION`, bài lưu và kỷ lục cũ sẽ bị bỏ.
 - Thư viện ngoài: không. Font: Lexend và Dela Gothic One (SIL OFL 1.1).
