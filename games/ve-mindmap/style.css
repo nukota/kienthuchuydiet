@@ -74,9 +74,14 @@ summary{font-weight:700;cursor:pointer}
 .score{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-radius:18px;background:#FFE9B8}
 .score.good{background:#C5F2D3}
 .cols>.card{align-content:start}
+/* Danh sách thẻ vừa trong màn hình và cuộn riêng, để mindmap luôn nằm cạnh lúc kéo thả */
+.cols>aside{position:sticky;top:80px;grid-template-rows:auto auto minmax(0,1fr);max-height:max(280px,calc(100vh - 124px))}
+.tiles{display:grid;gap:10px;align-content:start;min-height:0;margin:0 -10px -6px;padding:4px 10px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 @media (max-width:860px){
   #game{padding:14px 12px 32px}.head{gap:8px;margin-top:-14px}.head span{font-size:12px;text-align:right}.head .btn{padding:0 14px}h1{font-size:22px}
   .cols,.board{grid-template-columns:minmax(0,1fr)}.board{gap:14px;padding:12px}
+  .cols>aside{position:static;max-height:none;padding:14px}
+  .tiles{grid-auto-flow:column;grid-auto-columns:min(230px,70vw);align-items:start}
   .branches{padding-left:22px}.root::after{display:none}
   .branches>li::before{left:-14px;width:14px}.branches>li::after,.branches>li:first-child::after{left:-14px;top:-14px}
 }

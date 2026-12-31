@@ -20,7 +20,7 @@ Không cần sửa code của game, lộ trình hay cổng. Thiếu `topic.js` t
 |---|---|
 | `id`, `title` | Mã và tên đề |
 | `story` | Câu mở đầu ở trang bản đồ, phần còn lại của bối cảnh nằm trong `shell/route.js` |
-| `requirement` | Mảng, mỗi phần tử là một câu. Trùm Review dẫn chứng theo số thứ tự câu |
+| `requirement` | Mảng, mỗi phần tử là một câu. Phiên tòa dẫn chứng theo số thứ tự câu |
 | `labels` | Đáp án gắn nhãn: `[id, nhãn, đoạn nguyên văn]` |
 | `more` | Phần BA/PO trả lời thêm, dùng từ ải Mindmap: `text` và `labels` là đoạn bổ sung đã gắn nhãn, `answers` là các cặp hỏi đáp, `example` là một điều chưa rõ, viết thành câu hỏi |
 | `mindmap` | Mindmap đúng: `goal`, `objects` (`id`, `name`) và `cards` (`id`, `object`, `text`) |
@@ -42,6 +42,6 @@ Mỗi file chỉ gọi `registerContent({...})`.
 | `cho-ca.js` | `ca`: 6 cá thường rồi tới 1 cá hiếm | `ghi` là `id` trong `conditions` |
 | `scenario-inspector.js` | `opp`, `open`, `sc`, `final` | `ev` là số thứ tự câu trong `requirement`, tính từ 0 |
 
-Cửa khẩu, Chợ cá và Trùm Review chỉ hiện requirement gốc, nên nội dung của ba game này không dùng điều chỉ có trong `more`. Riêng mệnh đề Chưa rõ của Cửa khẩu thì hỏi đúng những điều đó.
+Cửa khẩu, Chợ cá và Phiên tòa chỉ hiện requirement gốc, nên nội dung của ba game này không dùng điều chỉ có trong `more`. Riêng mệnh đề Chưa rõ của Cửa khẩu thì hỏi đúng những điều đó.
 
 Ý nghĩa chi tiết của từng trường nằm trong `README.md` của game, riêng Chợ cá thì ở đầu `games/cho-ca/data.js`.

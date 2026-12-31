@@ -363,7 +363,7 @@
           ${level.objects.map(branch).join('')}</section>
         <aside class="side summary"><section class="card">
           <div class="score ${pass ? 'good' : ''}"><p>Kết quả</p><strong>${n}/${all} điểm</strong><p>Đúng ${right()} câu${lost ? `, trừ ${lost} câu sai kết quả` : ''}</p>
-            <p>${pass ? 'Đạt rồi, bạn có chìa Kịch bản. Muốn luyện thêm thì thử Chợ cá và Trùm Review trên bản đồ.' : `Cần ít nhất ${need} điểm để lấy chìa khóa. Xem lại rồi thử lần nữa nhé.`}</p></div>
+            <p>${pass ? 'Đạt rồi, bạn có chìa Kịch bản. Muốn luyện thêm thì thử Chợ cá và Phiên tòa trên bản đồ.' : `Cần ít nhất ${need} điểm để lấy chìa khóa. Xem lại rồi thử lần nữa nhé.`}</p></div>
           <div class="row"><button class="btn line" data-act="restart">Làm lại từ đầu</button><button class="btn" data-act="exit">Về bản đồ</button></div></section>
           ${others.length ? `<details class="card more"><summary>Câu ngoài bộ mẫu (${others.length})</summary><p class="hint">Không được cộng điểm, sai kết quả thì vẫn bị trừ.</p><ul class="answers">${others.map(s => { const g = gradeOne(s), c = cond(s.cond), [look, tag] = { also: ['ok', '✓ Đúng, không bắt buộc'], wrong: ['wrong', '✗ Sai kết quả'], none: ['none', '○ Cần xem lại'] }[g];
             return `<li class="${look}"><div><b>${line(s)}</b><span class="mark">${tag}</span></div><p>${g !== 'none' || !c.actions ? c.why : 'Hành động này không đi với điều kiện đó.'}</p></li>`; }).join('')}</ul></details>` : ''}</aside>

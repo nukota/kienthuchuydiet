@@ -1,23 +1,29 @@
 registerGame({
   id: 'scenario-inspector',
-  title: 'Review Test Scenario',
-  desc: 'Nghe đồng nghiệp trình bày scenario, rồi đồng ý hoặc phản đối kèm bằng chứng.',
+  title: 'Phiên tòa Scenario',
+  desc: 'Làm thẩm phán: nghe từng lời khai scenario, rồi chấp nhận hoặc bác bỏ kèm căn cứ.',
   stage: 'design',
-  kind: 'Phản biện',
+  kind: 'Nhập vai',
   icon: '⚖️',
-  how: [
-    { title: 'Nghe từng scenario rồi quyết định',
-      text: 'Đồng nghiệp trình bày từng test scenario và khẳng định không có lỗi. Bạn chọn Đồng ý, hoặc hô PHẢN ĐỐI!' },
-    { title: 'Phản đối thì nêu đúng lỗi và đưa bằng chứng',
-      kinds: [
-        { name: 'Trùng lặp', color: '#2459C4', text: 'Trùng với một scenario đã trình bày trước đó.' },
-        { name: 'Thiếu điều kiện', color: '#FFC93C', ink: '#1B2550', text: 'Chưa ghi đủ điều kiện để biết chắc kết quả.' },
-        { name: 'Sai nghiệp vụ', color: '#6B3FA8', text: 'Ghi thành công mà đúng ra phải thất bại, hoặc ngược lại.' },
-        { name: 'Nằm ngoài requirement', color: '#FF8A3D', ink: '#1B2550', text: 'Kiểm tra điều mà requirement không hề nói tới.' }
-      ] },
-    { title: 'Giữ 3 tim uy tín',
-      text: 'Phản đối sai, đưa bằng chứng sai hay để lọt lỗi đều mất 1 tim.' },
-    { title: 'Khắt khe hơn ải Viết scenario',
-      text: 'Ở đây scenario thành công phải ghi đủ mọi điều kiện, thiếu một điều kiện là lỗi.' }
-  ]
+  // Trang hướng dẫn riêng ở trang mở đầu của cổng, xem mục guide trong sdk/README.md. Đổi luật thì sửa cả ở đây.
+  guide: {
+    goal: 'Soi ra scenario trùng lặp, thiếu điều kiện, sai nghiệp vụ hay nằm ngoài requirement, trước khi đem đi test.',
+    role: 'Bạn là thẩm phán, xét từng lời khai của tác giả bộ scenario',
+    steps: [
+      { title: 'Nghe lời khai', says: 'Thưa tòa, bộ này không có lỗi!', text: 'Mỗi lời khai là một test scenario.' },
+      { title: 'Đối chiếu bộ luật rồi phán',
+        order: { title: 'Bộ luật chính là requirement', yes: ['Chấp nhận', 'Đúng và đủ điều kiện'], no: ['Bác bỏ', 'Có lỗi'] },
+        text: 'Cuối phiên, tuyên án: chọn các rule chưa có lời khai nào kiểm tra.' },
+      { title: 'Bác bỏ thì nêu lỗi và căn cứ',
+        kinds: [
+          { name: 'Trùng lặp', color: '#4F6F8F', text: 'Giống một lời khai trước đó' },
+          { name: 'Thiếu điều kiện', color: '#E6CC8B', ink: '#33291F', text: 'Chưa đủ để biết chắc kết quả' },
+          { name: 'Sai nghiệp vụ', color: '#75628C', text: 'Thành công ghi thành thất bại, hoặc ngược lại' },
+          { name: 'Nằm ngoài requirement', color: '#DDA67E', ink: '#33291F', text: 'Requirement không hề nói tới' }
+        ] }
+    ],
+    warn: 'Khắt khe hơn ải Viết scenario: thành công mà ghi thiếu một điều kiện cũng là lỗi!',
+    win: 'Xét xong bộ scenario mà còn ít nhất 1 tim uy tín',
+    lose: 'Hết 3 tim. Bác bỏ sai, sai căn cứ hay để lọt lỗi đều mất 1 tim'
+  }
 });
