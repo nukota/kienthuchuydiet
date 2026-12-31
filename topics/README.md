@@ -38,7 +38,7 @@ Mỗi file chỉ gọi `registerContent({...})`.
 | `gan-nhan.js` | `answers`: tên gọn (`text`) và lý do (`why`) của từng đoạn | Đủ mọi `id` trong `labels` |
 | `cua-khau.js` | `statements`: 18 mệnh đề, đúng 6 mệnh đề mỗi loại | `about` là `id` trong `labels`. Các mệnh đề Chưa rõ được trả lời trong `more` |
 | `ve-mindmap.js` | `cards`: lý do (`why`) và các chỗ khác cũng đúng (`also`) | Đủ mọi `id` trong `mindmap.cards` |
-| `viet-scenario.js` | `actions`, `results`, `conditions` | `card` là `id` trong `mindmap.cards`. Thẻ nào không phải Hành vi người dùng hay Hành vi hệ thống cũng cần ít nhất một điều kiện `need` |
+| `viet-scenario.js` | `actions`, `results`, `molds`, `conditions` | `card` và khóa của `molds` là `id` trong `mindmap.cards`. Thẻ nào không phải Hành vi người dùng hay Hành vi hệ thống cũng cần một mục trong `molds` và ít nhất một điều kiện `need`. `forms` chỉ dùng các mảnh có trong `molds` |
 | `cho-ca.js` | `ca`: 6 cá thường rồi tới 1 cá hiếm | `ghi` là `id` trong `conditions` |
 | `scenario-inspector.js` | `opp`, `open`, `sc`, `final` | `ev` là số thứ tự câu trong `requirement`, tính từ 0 |
 
