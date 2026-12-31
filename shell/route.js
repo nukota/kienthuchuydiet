@@ -48,9 +48,9 @@ window.ROUTE = {
       color: '#7FE0DA', fit: true,
       road: ['M955 174V290C955 345 890 345 828 372', 'M32 700C45 700 75 695 75 723'],
       intro: 'Câu scenario dài dòng dễ gây hiểu sai, cắt quá tay lại mất điều cần kiểm tra. Ở chợ cá, bỏ một từ thừa là bớt được một ngàn, miễn câu vẫn đủ hành động, kết quả và điều kiện.', spot: [69, 71, 75, 735] },
-    { game: 'scenario-inspector', mini: true, after: 'viet-scenario', title: 'Trùm Review', skill: 'Review scenario',
-      color: '#FFD25E', fit: true,
+    { game: 'scenario-inspector', mini: true, after: 'viet-scenario', title: 'Phiên tòa', skill: 'Review scenario',
+      color: '#E6CC8B',
       road: ['M955 174V290C955 345 1020 345 1080 372', 'M32 805C32 870 75 855 75 935'],
-      intro: 'Viết xong một bộ scenario chưa chắc nó đã đúng và đủ. Ở đây bạn ngồi ghế người review, vạch ra chỗ trùng lặp, thiếu điều kiện, sai nghiệp vụ hay nằm ngoài requirement trước khi đem đi test. Luyện được con mắt này, bạn cũng tự bắt được lỗi trong bộ scenario của chính mình.', spot: [90, 71, 75, 965] }
+      intro: 'Viết xong một bộ scenario chưa chắc nó đã đúng và đủ. Ở đây bạn ngồi ghế thẩm phán, đối chiếu từng lời khai với requirement để vạch ra chỗ trùng lặp, thiếu điều kiện, sai nghiệp vụ hay nằm ngoài requirement. Luyện được con mắt này, bạn cũng tự bắt được lỗi trong bộ scenario của chính mình.', spot: [90, 71, 75, 965] }
   ]
 };

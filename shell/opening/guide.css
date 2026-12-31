@@ -1,4 +1,4 @@
-/* Trang mở đầu có mục tiêu học (guide.js). Màu theo trạm gác của Cửa khẩu. */
+/* Trang mở đầu có mục tiêu học (guide.js). Màu gốc theo trạm gác của Cửa khẩu, chủ đề của game khác ở themes.css. */
 .guide{--k:#1D2B33;--red:#A3261C;flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:16px clamp(16px,5vw,90px);background:#EFA978 right center/cover;color:var(--k)}
 .guide p,.guide h1,.guide h2,.guide h3,.guide dl,.guide dd,.guide ol{margin:0;padding:0;list-style:none}
 .gd-card{display:flex;flex-direction:column;width:min(100%,1080px);max-height:100%;border:3px solid var(--k);border-radius:10px;background:#FBF3DF;box-shadow:0 14px 26px #1D2B3355}

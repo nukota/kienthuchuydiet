@@ -18,6 +18,8 @@ Trên máy tính, màn viết chia hai cột cao bằng nhau, tỉ lệ khoảng
 
 Màn hình thấp thì trang cuộn dọc, mindmap không bị ép nhỏ hơn mức tối thiểu. Trên điện thoại, các phần xếp thành một cột theo thứ tự ghép câu, mindmap, danh sách.
 
+Đang ghép trùng hành động và điều kiện với một câu đã viết thì câu đó nổi khung cam và danh sách tự cuộn tới. Mỗi tình huống chỉ có một kết quả, muốn đổi thì xóa câu cũ.
+
 Chip của Hành động và của Kết quả nằm riêng, mỗi mục xuống tối đa 2 dòng. Nhiều hơn thì cuộn ngang bằng nút ‹ › hoặc vuốt.
 
 Nút **Mở rộng** mở modal gom các câu theo đối tượng và thẻ trên mindmap, lọc được theo từng đối tượng hoặc chỉ xem thẻ chưa có scenario, xóa câu được ngay tại đó.

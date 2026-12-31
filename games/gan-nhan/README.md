@@ -41,7 +41,7 @@ Màn kết quả:
 
 ## Dữ liệu và file
 
-- `data.js`: `passRate` và 6 nhãn (`labels`: Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc), dùng cho mọi đề. `tip` là giải thích lúc gắn, `ask` là câu hỏi để nhận ra nhãn ở màn kết quả. Đổi tên nhãn thì đổi cả ở `topics/` và ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Trùm Review.
+- `data.js`: `passRate` và 6 nhãn (`labels`: Mục tiêu, Đối tượng, Hành vi người dùng, Hành vi hệ thống, Điều kiện, Ràng buộc), dùng cho mọi đề. `tip` là giải thích lúc gắn, `ask` là câu hỏi để nhận ra nhãn ở màn kết quả. Đổi tên nhãn thì đổi cả ở `topics/` và ở các game tô màu requirement: Cửa khẩu, Mindmap, Viết scenario, Chợ cá, Phiên tòa.
 - `topics/<đề>/topic.js`: requirement và đáp án gắn nhãn (`labels`). `topics/<đề>/gan-nhan.js`: `answers`, mỗi đoạn có `text` (tên gọn ghi lại cho các ải sau) và `why`. Xem `topics/README.md`.
 - `main.js`: luật chơi. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`: `marks` là nhãn của từng từ (`null` nếu chưa gắn), `done` là đã kiểm tra hay chưa.
