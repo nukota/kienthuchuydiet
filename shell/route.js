@@ -47,7 +47,7 @@ window.ROUTE = {
     { game: 'cho-ca', mini: true, after: 'viet-scenario', title: 'Chợ cá', skill: 'Rút gọn scenario',
       color: '#7FE0DA', fit: true,
       road: ['M955 174V290C955 345 890 345 828 372', 'M32 700C45 700 75 695 75 723'],
-      intro: 'Câu scenario dài dòng thì người đọc dễ hiểu sai, mà cắt quá tay lại mất luôn điều cần kiểm tra. Ở chợ cá, bỏ được một từ thừa là bớt được một ngàn, nên bạn sẽ quen tay gọt câu thật gọn mà vẫn giữ đủ hành động, kết quả và điều kiện.', spot: [69, 71, 75, 735] },
+      intro: 'Câu scenario dài dòng dễ gây hiểu sai, cắt quá tay lại mất điều cần kiểm tra. Ở chợ cá, bỏ một từ thừa là bớt được một ngàn, miễn câu vẫn đủ hành động, kết quả và điều kiện.', spot: [69, 71, 75, 735] },
     { game: 'scenario-inspector', mini: true, after: 'viet-scenario', title: 'Phiên tòa', skill: 'Review scenario',
       color: '#E6CC8B',
       road: ['M955 174V290C955 345 1020 345 1080 372', 'M32 805C32 870 75 855 75 935'],
