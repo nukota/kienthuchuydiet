@@ -1,4 +1,4 @@
-// Luật chơi của Viết test scenario. Nội dung bài nằm ở data.js, mô tả luật ở README.md.
+// Luật chơi của Viết test scenario. Nội dung đề nằm ở topics/<đề>/, ngưỡng đạt ở data.js, mô tả luật ở README.md.
 (function () {
   'use strict';
   const root = document.getElementById('game');
@@ -22,6 +22,15 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Người chơi có thể đã đặt thẻ vào đối tượng khác cũng được chấp nhận ở ải Mindmap: theo chỗ họ đặt.
   const objectOf = c => { const p = (found.find(n => n.id === c.id) || {}).place; return level.objects.includes(p) ? p : c.object; };
+
+  // Ghép phần chung của đề với bộ scenario mẫu. Mindmap là đáp án đúng của ải 2: thẻ hành vi chỉ để xem, thẻ còn lại có điều kiện để chọn.
+  function load(topic, content) {
+    const { goal, objects, cards } = topic.mindmap, sources = [...topic.labels, ...topic.more.labels];
+    const full = cards.map(c => { const [, label, quote] = sources.find(s => s[0] === c.id); return { ...c, label, quote, object: objects.find(o => o.id === c.object).name }; });
+    const isAct = c => c.label.startsWith('Hành vi');   // Hành vi người dùng hoặc Hành vi hệ thống
+    level = { title: topic.title, requirement: topic.requirement.join(' '), labels: topic.labels, more: topic.more, goal, objects: objects.map(o => o.name),
+      behaviors: full.filter(isAct), cards: full.filter(c => !isAct(c)), ...content };
+  }
 
   /* ---------- Chấm ---------- */
   function gradeOne(s) {
@@ -326,7 +335,7 @@
           ${level.objects.map(branch).join('')}</section>
         <aside class="side summary"><section class="card">
           <div class="score ${pass ? 'good' : ''}"><p>Kết quả</p><strong>${n}/${all} scenario đúng</strong>
-            <p>${pass ? 'Đạt rồi, bạn có chìa Kịch bản. Muốn luyện thêm thì thử Chợ cá và Trùm Review trên bản đồ.' : `Cần đúng ít nhất ${need} scenario để lấy chìa khóa. Xem lại rồi thử lần nữa nhé.`}</p></div>
+            <p>${pass ? 'Đạt rồi, bạn có chìa Kịch bản. Muốn luyện thêm thì thử Chợ cá và Phiên tòa trên bản đồ.' : `Cần đúng ít nhất ${need} scenario để lấy chìa khóa. Xem lại rồi thử lần nữa nhé.`}</p></div>
           <div class="row"><button class="btn line" data-act="restart">Làm lại từ đầu</button><button class="btn" data-act="exit">Về bản đồ</button></div></section>
           ${others.length ? `<details class="card more"><summary>Câu ngoài bộ mẫu (${others.length})</summary><p class="hint">Không cộng, không trừ điểm.</p><ul class="answers">${others.map(s => { const also = gradeOne(s) === 'also', c = cond(s.cond);
             return `<li class="${also ? 'ok' : 'none'}"><div><b>${line(s)}</b><span class="mark">${also ? '✓ Đúng, không bắt buộc' : '○ Cần xem lại'}</span></div><p>${also || !c.actions ? c.why : 'Hành động này không đi với điều kiện đó.'}</p></li>`; }).join('')}</ul></details>` : ''}</aside>
@@ -363,13 +372,12 @@
     if (act === 'exit') SkillLab.exit();
   });
 
-  // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
-  SkillLab.ready(({ save: saved, lesson, notes }) => {
-    level = DATA.levels.find(l => l.id === lesson) || DATA.levels[0];
+  SkillLab.ready(({ save: saved, topic, content, notes }) => {
+    load(topic, content);
     found = notes || [];
     const ok = saved && Array.isArray(saved.list) && saved.list.every(s => cond(s.cond) && level.actions.includes(s.action) && level.results.includes(s.result));
     state = ok ? saved : { list: [], done: false };
     render();
     if (state.done) writeNotes();
-  });
+  }, { topic: true });
 })();

@@ -1,4 +1,4 @@
-// Luật chơi của Vẽ mindmap. Nội dung bài nằm ở data.js, mô tả luật ở README.md.
+// Luật chơi của Vẽ mindmap. Nội dung đề nằm ở topics/<đề>/, ngưỡng đạt ở data.js, mô tả luật ở README.md.
 (function () {
   'use strict';
   const root = document.getElementById('game');
@@ -16,6 +16,13 @@
   // Nhánh đúng của thẻ: giữ chỗ người chơi đặt nếu được chấp nhận, không thì lấy đáp án chính.
   const homeOf = c => (fits(c, state.places[c.id]) ? state.places[c.id] : c.object);
   const nameOf = id => level.objects.find(o => o.id === id).name;
+
+  // Ghép phần chung của đề với đáp án riêng của ải. Nhãn và đoạn nguyên văn của thẻ lấy từ requirement đã gắn nhãn.
+  function load(topic, content) {
+    const { goal, objects, cards } = topic.mindmap, sources = [...topic.labels, ...topic.more.labels];
+    level = { title: topic.title, requirement: topic.requirement.join(' '), labels: topic.labels, more: topic.more, goal, objects,
+      cards: cards.map(c => { const [, label, quote] = sources.find(s => s[0] === c.id); return { ...c, label, quote, ...content.cards[c.id] }; }) };
+  }
 
   function fresh() {
     const order = level.cards.map(c => c.id);
@@ -200,13 +207,12 @@
   root.addEventListener('drop', ev => { const el = drop(ev); if (el) { ev.preventDefault(); place(ev.dataTransfer.getData('text/plain'), el.dataset.drop); } });
   root.addEventListener('dragend', () => root.querySelectorAll('.over').forEach(x => x.classList.remove('over')));
 
-  // Để cuối file: khi mở riêng game, ready gọi hàm này ngay lập tức.
-  SkillLab.ready(({ save: saved, lesson }) => {
-    level = DATA.levels.find(l => l.id === lesson) || DATA.levels[0];
+  SkillLab.ready(({ save: saved, topic, content }) => {
+    load(topic, content);
     const ok = saved && saved.places && Array.isArray(saved.order) && saved.order.length === level.cards.length && saved.order.every(card) &&
       Object.entries(saved.places).every(([c, o]) => card(c) && level.objects.some(x => x.id === o));
     state = ok ? saved : fresh();
     render();
     if (state.done) writeNotes();
-  });
+  }, { topic: true });
 })();
