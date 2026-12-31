@@ -116,6 +116,7 @@
 
   function render() {
     hideTip();
+    const list = root.querySelector('.tiles'), seenAt = list && [list.scrollLeft, list.scrollTop];
     const rest = waiting();
     const nodes = level.objects.map(o => {
       const inside = level.cards.filter(c => (state.done && showKey ? homeOf(c) : state.places[c.id]) === o.id);
@@ -133,9 +134,19 @@
       <div class="cols">
         <aside class="card"><h2>Thẻ cần xếp (${rest.length})</h2>
           ${rest.length ? '<p class="hint">Chọn một thẻ rồi chọn đối tượng, hoặc kéo thẻ thả vào.</p>' : '<p class="hint">Đã xếp hết. Bạn vẫn đổi chỗ được trước khi kiểm tra.</p>'}
-          ${rest.map(c => `<button class="tile ${LABELS[c.label]}" draggable="true" data-act="pick" data-id="${c.id}" aria-pressed="${picked === c.id}"><small>${c.label}</small>${c.text}${picked === c.id ? `<q>${c.quote}</q>` : ''}</button>`).join('')}</aside>
+          <div class="tiles">${rest.map(c => `<button class="tile ${LABELS[c.label]}" draggable="true" data-act="pick" data-id="${c.id}" aria-pressed="${picked === c.id}"><small>${c.label}</small>${c.text}${picked === c.id ? `<q>${c.quote}</q>` : ''}</button>`).join('')}</div></aside>
         ${map}
       </div>`;
+    // Danh sách thẻ cuộn riêng: vẽ lại thì giữ chỗ đang cuộn, thẻ vừa chọn dài ra thì kéo cho thấy trọn.
+    const tiles = root.querySelector('.tiles');
+    if (!tiles) return;
+    if (seenAt) [tiles.scrollLeft, tiles.scrollTop] = seenAt;
+    const on = tiles.querySelector('[aria-pressed=true]');
+    if (on) {
+      const a = tiles.getBoundingClientRect(), b = on.getBoundingClientRect();
+      if (b.bottom > a.bottom) tiles.scrollTop += b.bottom - a.bottom + 6;
+      if (b.right > a.right) tiles.scrollLeft += b.right - a.right + 6; else if (b.left < a.left) tiles.scrollLeft -= a.left - b.left + 6;
+    }
   }
 
   function viewResult(map) {
