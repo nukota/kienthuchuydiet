@@ -45,9 +45,12 @@
   }
   const right = () => needed().filter(c => gradeNeed(c) === 'ok').length;
 
+  // Câu đã viết có cùng hành động và điều kiện với câu đang ghép.
+  const twin = () => pick.action && pick.cond ? state.list.find(s => s.action === pick.action && s.cond === pick.cond) : undefined;
+
   function add() {
     if (!pick.action || !pick.result || !pick.cond) return;
-    const same = state.list.find(s => s.action === pick.action && s.cond === pick.cond);
+    const same = twin();
     if (same) {
       warning = same.result === pick.result ? 'Bạn đã có scenario này rồi.' : `Bạn đã viết "${line(same)}". Một tình huống chỉ có một kết quả, xóa câu cũ nếu muốn đổi.`;
       return render();
@@ -147,6 +150,13 @@
     // Giữ chỗ đang cuộn trong danh sách, vừa thêm câu mới thì về đầu, vì câu mới nhất nằm trên cùng.
     const list = root.querySelector('.mine');
     if (list) list.scrollTop = list.children.length > count ? 0 : top;
+    // Đưa câu trùng vào tầm nhìn, chỉ cuộn trong danh sách, không cuộn trang.
+    const same = list && list.querySelector('.twin');
+    if (same) {
+      const l = list.getBoundingClientRect(), r = same.getBoundingClientRect();
+      if (r.top < l.top) list.scrollTop -= l.top - r.top + 8;
+      else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom + 8;
+    }
   }
   const chip = (key, value, text) => {
     const used = key === 'cond' && state.list.some(s => s.cond === value);
@@ -204,7 +214,7 @@
             ${viewMap()}</section>
         </div>
         <section class="card written"><div class="head"><h2>Đã viết (${state.list.length})</h2><button class="btn line" data-act="list" ${state.list.length ? '' : 'disabled'}>Mở rộng</button></div>
-          ${state.list.length ? `<ol class="mine" tabindex="0" aria-label="Các scenario đã viết">${state.list.map(s => `<li><span>${line(s)}</span>${removeButton(s)}</li>`).reverse().join('')}</ol>` : '<p class="hint mine">Chưa có câu nào. Ghép đủ ba phần rồi bấm Thêm.</p>'}
+          ${state.list.length ? `<ol class="mine" tabindex="0" aria-label="Các scenario đã viết">${state.list.map(s => `<li class="${s === twin() ? 'twin' : ''}"><span>${s === twin() ? '<small>Trùng tình huống đang ghép</small>' : ''}${line(s)}</span>${removeButton(s)}</li>`).reverse().join('')}</ol>` : '<p class="hint mine">Chưa có câu nào. Ghép đủ ba phần rồi bấm Thêm.</p>'}
           <button class="btn" data-act="check" ${state.list.length ? '' : 'disabled'}>Kiểm tra</button></section>
       </div>`;
   }
