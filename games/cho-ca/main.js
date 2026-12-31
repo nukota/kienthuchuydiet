@@ -61,12 +61,12 @@ const ChoCa={mount(el,sap,opt={}){
  const thua=(i,rm)=>{const r=new Set(rm),out=new Set();for(let co=true;co;){co=false;for(let j=0;j<sap.ca[i].tu.length;j++)if(!r.has(j)&&docCau(sap.ca[i],new Set([...r,j]))===null){r.add(j);out.add(j);co=true}}return out};
  // câu trả bậy thiếu từ nào: tìm ít từ nhất cần lấy lại để bà hiểu
  const thieu_=(i,rm)=>{const c=sap.ca[i],a=[...rm].filter(j=>c.tu[j][1]);const thu_=(b,n)=>{if(!n)return docCau(c,new Set([...rm].filter(j=>!b.includes(j))))===null?b:null;for(const j of a)if(!b.length||j>b[b.length-1]){const z=thu_([...b,j],n-1);if(z)return z}return null};for(let n=1;n<=5;n++){const z=thu_([],n);if(z)return new Set(z)}return new Set()};
- // Câu còn lại sau khi gạch rm, ghi nhãn ngay dưới từ thừa (extra) và từ thiếu (lack). Các từ liền nhau cùng loại gộp một nhãn.
+ // Câu còn lại sau khi gạch rm, gạch ngang từ thừa (extra) và ghi nhãn ngay dưới từ thiếu (lack). Các từ liền nhau cùng loại gộp làm một.
  const sentence=(i,rm,{extra=new Set(),lack=new Set()}={})=>{const parts=[];
   sap.ca[i].tu.forEach(([text],j)=>{if(rm.has(j)&&!lack.has(j))return;const kind=lack.has(j)?'ins':extra.has(j)?'del':'',last=parts[parts.length-1];
    if(last&&last.kind===kind)last.text+=' '+text;else parts.push({kind,text})});
   if(parts.length)parts[0].text=parts[0].text[0].toUpperCase()+parts[0].text.slice(1);
-  return parts.map(({kind,text})=>kind?`<${kind}><span>${esc(text)}</span><small>${kind==='del'?'Thừa':'Thiếu'}</small></${kind}>`:esc(text)).join(' ')};
+  return parts.map(({kind,text})=>kind==='del'?`<del>${esc(text)}</del>`:kind?`<ins><span>${esc(text)}</span><small>Thiếu</small></ins>`:esc(text)).join(' ')};
  const spare=i=>S[i].st==='mua'?thua(i,S[i].rm):new Set();
  // Không bỏ thêm được từ nào nhưng gạch cách khác thì ngắn hơn: số từ chênh so với câu gọn nhất
  const longer=i=>sap.ca[i].tu.length-S[i].rm.size-re(i)/gt(i);
