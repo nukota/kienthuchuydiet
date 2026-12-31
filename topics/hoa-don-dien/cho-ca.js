@@ -27,7 +27,6 @@ ca: [
   khoi:[['tg','st'],['to','st'],['cu','ky']],can:'n',hoi:''},
  // cá hiếm: câu khó, mua bằng tiền dư sau khi đủ các con kia
  {id:'hiem',hiem:1,gia:2000,phu:0,kien:2,mau:'Thanh toán hóa đơn thất bại khi số dư đủ nhưng tài khoản chưa xác thực',
-  hay:'Ví đủ tiền mà vẫn bị chặn thì mới chắc là do chưa xác thực, không phải do thiếu tiền. Nhiều người quên ghi rõ điều này.',
   tu:[['Người dùng'],['thanh toán hóa đơn','n'],['điện'],['vẫn'],['thất bại','r'],['khi','k'],['số dư','sd'],['trong','tr'],['ví','vi'],['đủ','du'],['trả','tra'],['tiền hóa đơn','mg'],['nhưng','nh'],['tài khoản','tk'],['vẫn'],['chưa','ch'],['được'],['xác thực','xt']],
   lech:[{khong:['r'],loi:'Rồi trả được hay không được? Nói lửng lơ vậy sao tui biết!'},{khong:['n'],loi:'Thất bại cái gì? Nói rõ coi!'},{khong:['k'],loi:'Tui nghe dính chùm luôn. Khi nào thì mới vậy?'},
    {khong:['sd','du'],loi:'Con này tui bán cho cậu hồi nãy rồi! Con hiếm là ví còn đủ tiền mà vẫn bị chặn kìa!'},{khong:['tk','ch','xt'],loi:'Ví đủ tiền mà cũng thất bại hả? Vậy ai mà trả được nữa!'},
