@@ -39,11 +39,15 @@ h1{margin-bottom:4px;font-size:26px}h2{font-size:17px}h3{font-size:15px}
 .branches>li::before{left:-22px;top:50%;width:22px;border-top-width:3px}
 .branches>li::after{left:-22px;top:-7px;bottom:-7px;border-left-width:3px}
 .branches>li:first-child::after{top:50%}.branches>li:last-child::after{bottom:50%}
-.branches>.loose::before{border-top-style:dashed}.loose .node{border-style:dashed}
 .node{display:grid;gap:8px;padding:12px;border:3px solid var(--ink);border-radius:14px;background:#fff}
 .node:not(.open){cursor:zoom-in}.node:not(.open):hover,.node.open{border-color:var(--acc)}
 .node h3 button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:zoom-in}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.open .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+/* Khung ghép điều kiện, viền nét đứt là thẻ đang ghép */
+.mold{display:grid;gap:6px;padding:8px;border:2px dashed transparent;border-radius:10px;background:rgb(255 255 255/.55);font-size:14px}
+.mold.now{border-color:var(--acc);background:#fff}.from .mold b{color:var(--ink)}
+.mold .row{gap:6px}.mold .chip{min-height:38px;padding:4px 10px;font-size:14px}
 .from{align-content:start}.from small span{float:right}
 .build{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 8px 8px 12px;border:3px solid var(--ink);border-radius:14px;background:#fff}
 .build p{line-height:2}
