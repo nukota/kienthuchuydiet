@@ -86,8 +86,7 @@ const ChoCa={mount(el,sap,opt={}){
    ${row('Câu gốc',esc(cauGoc(i)),tien(goc(i)))}
    ${best?'':row('Gọn nhất',esc(cauGon(i)),tien(re(i)),'best')}
    ${attempts(i)}${lostBet(i)}
-   ${bought?row('Bạn mua',sentence(i,s.rm,{extra}),'','mine')+hint(i,extra):''}
-   ${la(i)&&bought?`<p class="why"><b>Vì sao hiếm:</b> ${esc(sap.ca[i].hay)}</p>`:''}</article>`}
+   ${bought?row('Bạn mua',sentence(i,s.rm,{extra}),'','mine')+hint(i,extra):''}</article>`}
  const NHAN_={mua:'Đã mua',mat:'Bà không bán',bo:'Đã bỏ qua'};
  function ve(){luuLai();if(xong)return ket(true);const s=S[cur],g=giaTra(cur),g0=goc(cur)+s.phu,doi=g<g0,y=s.hong!=null&&s.hong===ky(s),gio=S.map((x,i)=>i).filter(i=>S[i].st==='mua');
   el.innerHTML=`<div class="cho"><section class="sap"><div class="mai"></div><div class="quay"><div class="ba">${veBa(mat)}<p class="noi ${mat}" aria-live="polite">${esc(noi)}</p></div>

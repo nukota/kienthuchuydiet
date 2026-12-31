@@ -27,7 +27,6 @@ ca: [
   khoi:[],can:'n',hoi:''},
  // cá hiếm: câu khó, mua bằng tiền dư sau khi đủ các con kia
  {id:'hiem',hiem:1,gia:2000,phu:0,kien:2,mau:'Nạp tiền thất bại khi số dư đủ nhưng tổng trong ngày vượt hạn mức',
-  hay:'Ví đủ tiền mà vẫn bị chặn thì mới chắc là do hạn mức, không phải do thiếu tiền. Nhiều người quên ghi rõ điều này.',
   tu:[['Người dùng'],['nạp tiền','n'],['vẫn'],['thất bại','r'],['khi','k'],['số dư','sd'],['trong','tr'],['ví','vi'],['đủ','du'],['trả','tra'],['mệnh giá','mg'],['nhưng','nh'],['tổng','t'],['trong ngày','ng'],['đã'],['vượt','v'],['quá','q'],['hạn mức','hm']],
   lech:[{khong:['r'],loi:'Rồi nạp được hay không được? Nói lửng lơ vậy sao tui biết!'},{khong:['n'],loi:'Thất bại cái gì? Nói rõ coi!'},{khong:['k'],loi:'Tui nghe dính chùm luôn. Khi nào thì mới vậy?'},
    {khong:['sd','du'],loi:'Con này tui bán cho cậu hồi nãy rồi! Con hiếm là ví còn đủ tiền mà vẫn bị chặn kìa!'},{khong:['t','v','q','hm'],loi:'Ví đủ tiền mà cũng thất bại hả? Vậy ai mà nạp được nữa!'},
